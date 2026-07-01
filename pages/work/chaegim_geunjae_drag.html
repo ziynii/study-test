@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>책임근재보험 드래그앤드롭 빈칸</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+:root {
+  --bg: #f4f3ef;
+  --card: #fff;
+  --primary: #1a3a5c;
+  --accent: #e85d26;
+  --blue: #2d7dd2;
+  --green: #2a7a4b;
+  --green-bg: #e8f6ee;
+  --red: #c0392b;
+  --red-bg: #fdeaea;
+  --border: #ddd9d0;
+  --muted: #777;
+  --tag: #eef3f9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: #1a1a1a; }
+
+/* 헤더 */
+.header {
+  background: var(--primary);
+  color: #fff;
+  padding: 16px 20px 0;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.header h1 { font-size: 17px; font-weight: 800; }
+.header p { font-size: 11px; opacity: .65; margin-top: 2px; }
+.score-pill { background: rgba(255,255,255,.15); border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 700; }
+
+/* 챕터 탭 */
+.ch-tabs { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; padding-bottom: 0; }
+.ch-tabs::-webkit-scrollbar { display: none; }
+.ch-tab { background: rgba(255,255,255,.1); border: none; color: rgba(255,255,255,.65); padding: 8px 14px; border-radius: 8px 8px 0 0; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .2s; }
+.ch-tab:hover { background: rgba(255,255,255,.2); color: #fff; }
+.ch-tab.active { background: var(--bg); color: var(--primary); font-weight: 800; }
+
+/* 개념 서브탭 */
+.concept-nav {
+  background: #fff;
+  border-bottom: 2px solid var(--border);
+  padding: 0 16px;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: 105px; z-index: 100;
+}
+.concept-nav::-webkit-scrollbar { display: none; }
+.c-tab { background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 12px 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: .15s; margin-bottom: -2px; }
+.c-tab:hover { color: var(--primary); }
+.c-tab.active { color: var(--primary); border-bottom-color: var(--accent); }
+.c-tab.done { color: var(--green); }
+.c-tab.done.active { border-bottom-color: var(--green); }
+
+/* 메인 */
+.main { max-width: 800px; margin: 0 auto; padding: 20px 14px 80px; }
+.ch-panel { display: none; }
+.ch-panel.active { display: block; }
+.concept-panel { display: none; }
+.concept-panel.active { display: block; }
+
+/* 개념 카드 */
+.concept-card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  padding: 22px 20px 18px;
+  margin-bottom: 8px;
+  transition: border-color .2s;
+}
+.concept-card.all-correct { border-color: #7ec89a; background: #fafffe; }
+
+.concept-label { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: .8px; text-transform: uppercase; margin-bottom: 4px; }
+.concept-name { font-size: 17px; font-weight: 900; color: var(--primary); margin-bottom: 16px; line-height: 1.3; }
+
+/* 문제 문장 */
+.q-sentence {
+  font-size: 14px; line-height: 2.1;
+  margin-bottom: 14px; word-break: keep-all;
+}
+.q-sentence + .q-sentence { margin-top: -4px; }
+
+/* 드롭 존 */
+.drop-zone {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 80px; height: 32px;
+  border: 2px dashed var(--blue);
+  border-radius: 6px;
+  background: #f0f6ff;
+  padding: 0 10px;
+  vertical-align: middle;
+  font-size: 13px; font-weight: 700; color: #888;
+  cursor: pointer;
+  transition: .15s;
+  position: relative;
+}
+.drop-zone.drag-over { background: #d6eaff; border-color: var(--primary); transform: scale(1.03); }
+.drop-zone.filled { background: #e8f0fb; border-style: solid; color: var(--primary); cursor: pointer; }
+.drop-zone.correct { background: var(--green-bg); border-color: var(--green); border-style: solid; color: var(--green); }
+.drop-zone.wrong { background: var(--red-bg); border-color: var(--red); border-style: solid; color: var(--red); }
+.drop-zone.revealed { background: var(--green-bg); border-color: var(--green); border-style: solid; color: var(--green); }
+
+/* 단어 박스 */
+.word-pool {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  margin: 16px 0 18px;
+  padding: 14px;
+  background: #f7f6f2;
+  border-radius: 10px;
+  min-height: 48px;
+}
+.word-chip {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: grab;
+  user-select: none;
+  transition: .15s;
+  touch-action: none;
+}
+.word-chip:hover { background: #0f2540; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.word-chip.dragging { opacity: .4; }
+.word-chip.used { opacity: .3; cursor: not-allowed; pointer-events: none; }
+
+/* 버튼 */
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.btn-grade {
+  background: var(--primary); color: #fff; border: none;
+  border-radius: 8px; padding: 8px 18px;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: .15s;
+}
+.btn-grade:hover { background: #0f2540; }
+.btn-reveal {
+  background: #fff; color: var(--accent); border: 2px solid var(--accent);
+  border-radius: 8px; padding: 7px 14px;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: .15s;
+}
+.btn-reveal:hover { background: #fff3ee; }
+.btn-reset {
+  background: #fff; color: var(--muted); border: 2px solid var(--border);
+  border-radius: 8px; padding: 7px 14px;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: .15s;
+}
+.btn-reset:hover { border-color: var(--primary); color: var(--primary); }
+.result-msg { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: none; }
+.result-msg.show { display: inline-block; }
+.result-msg.ok { background: var(--green-bg); color: var(--green); }
+.result-msg.ng { background: var(--red-bg); color: var(--red); }
+
+/* 진행바 */
+.prog-wrap { height: 5px; background: var(--border); border-radius: 10px; margin-bottom: 18px; overflow: hidden; }
+.prog-bar { height: 100%; background: linear-gradient(90deg,var(--blue),var(--primary)); border-radius: 10px; transition: width .4s; width: 0; }
+.prog-text { font-size: 11px; color: var(--muted); text-align: right; margin-bottom: 4px; }
+
+/* 전체초기화 */
+.global-reset { display: block; margin: 0 auto 20px; background: #fff; border: 2px solid var(--border); color: var(--muted); border-radius: 8px; padding: 7px 18px; font-family: inherit; font-size: 12px; cursor: pointer; transition: .15s; }
+.global-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 점수 */
+#scoreDisplay { font-weight: 800; }
+
+/* 모바일 */
+@media(max-width:500px){
+  .concept-name { font-size: 15px; }
+  .q-sentence { font-size: 13px; }
+  .word-chip { font-size: 12px; padding: 5px 11px; }
+  .drop-zone { min-width: 60px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <h1>🎯 책임근재보험론 드래그앤드롭</h1>
+      <p>신체손해사정사 2차 | 단어를 빈칸으로 드래그하세요</p>
+    </div>
+    <div class="score-pill">✅ <span id="scoreDisplay">0/0</span></div>
+  </div>
+  <div class="ch-tabs">
+    <button class="ch-tab active" onclick="switchCh('c2',this)">Ch.2 책임법리</button>
+    <button class="ch-tab" onclick="switchCh('c3',this)">Ch.3 손해배상금</button>
+    <button class="ch-tab" onclick="switchCh('c4',this)">Ch.4 배상책임보험 총론</button>
+    <button class="ch-tab" onclick="switchCh('c5',this)">Ch.5 배상책임보험 약관</button>
+    <button class="ch-tab" onclick="switchCh('c6',this)">Ch.6 근재보험</button>
+    <button class="ch-tab" onclick="switchCh('c7',this)">Ch.7 중대재해</button>
+  </div>
+</div>
+
+<div id="concept-nav-wrap"><!-- 개념 서브탭 동적 삽입 --></div>
+
+<div class="main">
+  <button class="global-reset" onclick="resetAll()">🔄 전체 초기화</button>
+  <div class="prog-text" id="prog-text">0 / 0 개념 완료</div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+  <div id="panels-wrap"></div>
+</div>
+
+<script>
+// =============================================
+// 데이터 정의 — 각 챕터 > 개념 > 문제들
+// =============================================
+const DATA = {
+  c2: [
+    {
+      id:'c2_1', label:'Ch.2 책임법리', name:'배상책임 발생 근거 3가지',
+      items:[
+        { q:'배상책임의 발생 근거 3가지: ① [_]에 기한 손해배상책임, ② [_]에 기한 손해배상책임, ③ [_]에 기한 손해배상책임',
+          answers:['불법행위','채무불이행','법령'] }
+      ]
+    },
+    {
+      id:'c2_2', label:'Ch.2 책임법리', name:'일반 불법행위 성립요건 5가지',
+      items:[
+        { q:'불법행위 성립요건: ① [_] (고의 또는 과실), ② [_] (자기 행위 결과가 위법한 것임을 인식하는 정신능력), ③ [_] (비난 가능성 있는 반사회적 행위), ④ [_] (법적으로 보호할 가치 있는 이익의 침해), ⑤ [_] (가해행위와 손해 사이의 관계)',
+          answers:['과실책임','책임능력','위법행위','손해의 발생','인과관계'] }
+      ]
+    },
+    {
+      id:'c2_3', label:'Ch.2 책임법리', name:'손해 3분설',
+      items:[
+        { q:'손해 3분설: ① [_] (치료비, 개호비, 장례비 등 지출 증가), ② [_] (일실수입, 일실퇴직금 등 수입 감소), ③ [_] (위자료)',
+          answers:['적극적 손해','소극적 손해','정신적 손해'] }
+      ]
+    },
+    {
+      id:'c2_4', label:'Ch.2 책임법리', name:'사용자 배상책임 (민법 제756조)',
+      items:[
+        { q:'민법 제756조 사용자 책임의 성립요건: ① 피용자가 [_]에 있을 것, ② [_]의 행위일 것, ③ 사무 [_]에 관하여일 것, ④ [_]에게 손해를 줄 것',
+          answers:['사용 관계','불법행위','집행','제3자'] },
+        { q:'사용자가 면책되려면 [_] 및 [_]에 상당한 주의를 다하였거나, 그 주의를 다해도 손해가 발생했을 것을 [_]해야 한다.',
+          answers:['선임','감독','증명'] }
+      ]
+    },
+    {
+      id:'c2_5', label:'Ch.2 책임법리', name:'공작물책임 (민법 제758조)',
+      items:[
+        { q:'공작물 설치·보존 하자로 손해 발생 시, [_]가 1차적으로 손해배상 책임을 진다. 점유자가 자신에게 [_] 없음을 증명하면 [_]가 무과실 책임을 진다.',
+          answers:['점유자','과실','소유자'] },
+        { q:'공작물 점유자의 책임은 [_]책임주의에 해당하며, 소유자의 책임은 [_]책임주의에 해당한다.',
+          answers:['중간','무과실'] }
+      ]
+    },
+    {
+      id:'c2_6', label:'Ch.2 책임법리', name:'공동불법행위 (민법 제760조)',
+      items:[
+        { q:'공동불법행위자들은 피해자에게 [_]채무를 지며, 각자가 전액을 배상할 책임이 있다.',
+          answers:['부진정 연대'] },
+        { q:'공동불법행위 3가지 유형: ① [_] (2인 이상 공동 불법행위), ② [_] (교사·방조), ③ [_] (가해자 불명)',
+          answers:['협의의 공동불법행위','방조에 의한 공동불법행위','공동 불법행위의 의제'] }
+      ]
+    },
+    {
+      id:'c2_7', label:'Ch.2 책임법리', name:'과실책임주의의 수정 3가지',
+      items:[
+        { q:'과실책임주의의 수정 3가지: ① [_] (입증책임 전환, 예: 사용자책임·공작물점유자책임), ② [_] (과실 불문 배상, 예: 공작물 소유자, 환경오염), ③ [_] (보상기준에 따라 무조건 지급, 예: 자배법·화보법)',
+          answers:['중간책임주의','무과실책임주의','보상책임주의'] }
+      ]
+    },
+    {
+      id:'c2_8', label:'Ch.2 책임법리', name:'소멸시효 (민법 제766조)',
+      items:[
+        { q:'불법행위에 기한 손해배상청구권 소멸시효: 피해자가 손해와 가해자를 안 날로부터 [_], 불법행위가 있은 날로부터 [_].',
+          answers:['3년','10년'] },
+        { q:'채무불이행에 기한 손해배상청구권 소멸시효: 채권자가 권리를 행사할 수 있는 때로부터 [_], 채권이 발생한 때로부터 [_].',
+          answers:['10년','10년'] }
+      ]
+    },
+    {
+      id:'c2_9', label:'Ch.2 책임법리', name:'제조물책임법 결함 3가지',
+      items:[
+        { q:'제조물 결함 3가지: ① [_] (설계와 다르게 제조·가공), ② [_] (대체설계 채용 안 함), ③ [_] (표시·경고 미흡)',
+          answers:['제조상 결함','설계상 결함','표시상 결함'] },
+        { q:'결함 추정 3요건: ① [_]이 정상적으로 사용되다 손해 발생, ② [_]가 제조업자의 실질적 지배 영역 내에서 발생, ③ 손해가 제조물의 [_] 없이는 통상 발생하지 않는다는 점.',
+          answers:['제조물','손해','결함'] }
+      ]
+    },
+    {
+      id:'c2_10', label:'Ch.2 책임법리', name:'불법행위책임 vs 채무불이행책임',
+      items:[
+        { q:'불법행위책임: 고의·과실 입증책임은 [_]에게 있다. 채무불이행책임: 고의·과실 입증책임은 [_]에게 있다(부존재 증명).',
+          answers:['피해자(채권자)','채무자'] },
+        { q:'불법행위 손해배상 소멸시효는 [_]/[_], 채무불이행은 [_]이다.',
+          answers:['3년','10년','10년'] }
+      ]
+    },
+  ],
+
+  c3: [
+    {
+      id:'c3_1', label:'Ch.3 손해배상금', name:'일실수입 기본 산식',
+      items:[
+        { q:'일실수입 = [_] × [_] × [_]',
+          answers:['현실소득액','노동능력상실률','가동기간 호프만계수'] },
+        { q:'일용직 근로자의 현실소득액 기준: [_]. 월 가동일수: [_]일.',
+          answers:['도시 보통인부 일용노임','20'] }
+      ]
+    },
+    {
+      id:'c3_2', label:'Ch.3 손해배상금', name:'가동연한 · 가동기간',
+      items:[
+        { q:'2019년 대법원 전원합의체 판결로 육체노동 가동연한은 [_]세에서 [_]세로 변경되었다.',
+          answers:['60','65'] },
+        { q:'가동기간 = 가동연한 - [_]. 호프만계수는 사고일로부터 [_]기준으로 산정한다.',
+          answers:['사고 당시 나이','월'] }
+      ]
+    },
+    {
+      id:'c3_3', label:'Ch.3 손해배상금', name:'생계비 공제',
+      items:[
+        { q:'사망 사고에서 피해자 본인이 소비했을 [_]는 일실수입에서 공제한다. 공제 비율은 원칙적으로 [_]이다.',
+          answers:['생계비','1/3'] },
+        { q:'부상·장해 생존 피해자의 경우 생계비를 [_]. 세대주가 아닌 배우자·자녀도 생계비 공제를 [_].',
+          answers:['공제하지 않는다','적용하지 않는다'] }
+      ]
+    },
+    {
+      id:'c3_4', label:'Ch.3 손해배상금', name:'중간이자 공제 (호프만식)',
+      items:[
+        { q:'우리 법원은 중간이자 공제 시 [_]식을 사용하며, 이자율은 [_]%를 적용한다.',
+          answers:['호프만','5'] },
+        { q:'호프만식은 [_]식보다 피해자에게 유리하다. 호프만계수 = [_].',
+          answers:['라이프니츠','n/(1+0.05n)'] }
+      ]
+    },
+    {
+      id:'c3_5', label:'Ch.3 손해배상금', name:'복합장해율 (차감체증방식)',
+      items:[
+        { q:'복합장해율 산정은 [_] 방식을 사용한다. 첫 번째 장해 A, 두 번째 장해 B일 때 복합장해율 = [_].',
+          answers:['차감체증','A + (100-A)% × B'] },
+        { q:'세 번째 장해 C가 있을 때: 앞서 구한 복합장해율을 [_]로 두고, 동일 공식을 [_] 적용한다.',
+          answers:['A','반복'] }
+      ]
+    },
+    {
+      id:'c3_6', label:'Ch.3 손해배상금', name:'기왕증 기여도',
+      items:[
+        { q:'기왕증이란 사고 이전부터 있던 [_]을 말한다. 손해배상금 산정 시 기왕증 기여도만큼 [_]하여 산정한다.',
+          answers:['기존 질병·부상','참작(공제)'] },
+        { q:'단, 근로기준법·산재보험법상 [_] 산정 시에는 기왕증 기여도를 [_] (판례).',
+          answers:['재해보상금','적용하지 않는다'] }
+      ]
+    },
+    {
+      id:'c3_7', label:'Ch.3 손해배상금', name:'일실퇴직금',
+      items:[
+        { q:'일실퇴직금 산식: [(예상총퇴직금 × [_]) - 기근속퇴직금] × 노동능력상실률 × (1-과실%).',
+          answers:['현가율'] },
+        { q:'현가율 = [_]. 총 퇴직금 = 평균임금 × [_]일 × 총 재직기간(연수).',
+          answers:['1/(1+0.05×잔여재직기간)','30'] }
+      ]
+    },
+    {
+      id:'c3_8', label:'Ch.3 손해배상금', name:'위자료',
+      items:[
+        { q:'위자료는 법원이 [_]을 참작하여 직권으로 결정한다. 피해자에게 과실이 있어도 위자료에 [_]를 적용하는 것이 판례이다.',
+          answers:['제반 사정','과실상계'] },
+        { q:'사망 시 위자료는 [_]에게도 고유의 위자료청구권이 인정된다. 위자료는 산재보험에서 [_].',
+          answers:['유족(가족)','지급하지 않는다'] }
+      ]
+    },
+    {
+      id:'c3_9', label:'Ch.3 손해배상금', name:'공제 후 과실상계설',
+      items:[
+        { q:'2022년 대법원 전원합의체 판결: 산재보험금 공제 방식은 [_]에서 [_]로 변경되었다.',
+          answers:['과실상계 후 공제설','공제 후 과실상계설'] },
+        { q:'공제 후 과실상계 산식: (손해액 - [_]) × (1 - 과실%).',
+          answers:['산재보험급여'] }
+      ]
+    },
+  ],
+
+  c4: [
+    {
+      id:'c4_1', label:'Ch.4 배상책임보험 총론', name:'담보기준 3가지',
+      items:[
+        { q:'배상책임보험 담보기준 3가지: ① 사고 발생 시점 기준인 [_], ② 손해 청구 시점 기준인 [_], ③ 두 가지 요건을 모두 만족해야 하는 [_].',
+          answers:['손해사고기준증권(Occurrence)','배상청구기준증권(Claim-made)','혼합기준증권'] }
+      ]
+    },
+    {
+      id:'c4_2', label:'Ch.4 배상책임보험 총론', name:'배상청구기준증권 (Claim-made) 핵심',
+      items:[
+        { q:'배상청구기준증권에서 [_]란 소급담보일자 이후 사고 발생 + 보험기간 중 최초 청구 두 조건을 모두 충족해야 보상한다.',
+          answers:['보험사고'] },
+        { q:'보고연장기간(ERP) 3가지 적용 조건: ① 보험료 미납 없이 이 보험증권이 [_]되거나 갱신되지 않은 경우, ② 기존 배상청구기준증권을 손해사고기준으로 대체한 경우, ③ 배상청구기준이 아닌 보험증권으로 [_]한 경우.',
+          answers:['해지','대체'] }
+      ]
+    },
+    {
+      id:'c4_3', label:'Ch.4 배상책임보험 총론', name:'자기부담금 — 국문 vs 영문',
+      items:[
+        { q:'국문 배상책임보험 자기부담금: 손해배상금 - 자기부담금이 보상한도를 [_]할 때만 보험금 지급.',
+          answers:['초과'] },
+        { q:'영문(CGL) 자기부담금: 손해배상금 - 자기부담금이 보상한도 - [_]보다 클 경우, 보상한도 - 자기부담금까지만 지급. 즉 보험자의 최대 지급액 = 보상한도 - [_].',
+          answers:['자기부담금','자기부담금'] }
+      ]
+    },
+    {
+      id:'c4_4', label:'Ch.4 배상책임보험 총론', name:'비용손해 보상 — 보상한도 초과 전액 보상 3가지',
+      items:[
+        { q:'보상한도를 초과해도 전액 보상되는 비용손해 3가지: ① [_], ② [_], ③ [_].',
+          answers:['손해방지비용','대위권 보전비용','협력비용'] },
+        { q:'보상한도 내에서만 보상되는 비용손해: [_], [_], [_].',
+          answers:['소송비용','공탁보증보험료','기타 비용'] }
+      ]
+    },
+    {
+      id:'c4_5', label:'Ch.4 배상책임보험 총론', name:'보험금 분담방식 4가지',
+      items:[
+        { q:'보험금 분담방식 4가지: ① [_] (각 보험사 단독 책임 비례 분담), ② [_] (보험금액 비례 분담), ③ [_] (균등 분담 후 초과분 비례), ④ [_] (1차·2차 보험 구분)',
+          answers:['독립책임액 분담','가입금액 분담','균등액 분담','주계약·초과 분담'] }
+      ]
+    },
+    {
+      id:'c4_6', label:'Ch.4 배상책임보험 총론', name:'피해자 직접청구권',
+      items:[
+        { q:'피해자는 배상책임보험에서 보험자에게 직접 보험금을 청구할 수 있다. 이를 [_]라고 한다.',
+          answers:['직접청구권'] },
+        { q:'보험자는 피보험자에게 [_]가 있을 때만 피해자에게 보험금을 지급할 의무가 있다. 보험자는 피보험자에게 대항할 수 있는 사유로 [_]에게도 대항할 수 있다.',
+          answers:['배상책임','피해자'] }
+      ]
+    },
+  ],
+
+  c5: [
+    {
+      id:'c5_1', label:'Ch.5 주요약관', name:'시설소유(관리)자 특약 — 담보위험 2가지',
+      items:[
+        { q:'시설소유(관리)자 특약 담보위험: ① 시설의 [_]로 인한 손해배상책임 (법적 근거: 민법 제758조), ② 시설과 관련된 [_]로 인한 손해배상책임 (법적 근거: 민법 제750조·756조)',
+          answers:['설치·보존상 하자','업무 수행상의 과실'] }
+      ]
+    },
+    {
+      id:'c5_2', label:'Ch.5 주요약관', name:'도급업자 특약 vs 시설소유(관리)자 특약 비교',
+      items:[
+        { q:'보험기간: 시설소유(관리)자 특약은 [_] 기준, 도급업자 특약 개별계약은 [_]으로 설정.',
+          answers:['1년','공사기간'] },
+        { q:'사고 장소: 시설소유(관리)자 특약은 주로 [_], 도급업자 특약은 [_].',
+          answers:['시설 내','피보험자 시설 밖 공사현장'] },
+        { q:'도급업자 특약은 [_]만 담보하며, [_]은 담보하지 않는다.',
+          answers:['불법행위책임','채무불이행책임'] }
+      ]
+    },
+    {
+      id:'c5_3', label:'Ch.5 주요약관', name:'구내치료비 특약 vs CGL Medical Payments',
+      items:[
+        { q:'국문 구내치료비 특약: 피보험자의 법률상 배상책임이 [_] 경우에만 보상. 담보 장소: [_].',
+          answers:['없는','피보험자 사업장 구내'] },
+        { q:'CGL Medical Payments: 배상책임 [_] 보상. 담보 장소: 시설내 + [_].',
+          answers:['유무 관계없이','사업활동에 기인한 사고'] }
+      ]
+    },
+    {
+      id:'c5_4', label:'Ch.5 주요약관', name:'오염사고 추가 특약 vs 환경책임보험',
+      items:[
+        { q:'오염사고 추가 특약: [_] 오염사고만 담보. 담보기준: [_]. 책임법리: [_]. 의무/임의: [_].',
+          answers:['급격한','손해사고기준증권','과실책임주의','임의보험'] },
+        { q:'환경책임보험: [_] + [_] 오염사고 모두 담보. 담보기준: [_]. 책임법리: [_]. 의무/임의: [_].',
+          answers:['급격한','서서히 누적된','배상청구기준증권','무과실책임주의','의무보험'] }
+      ]
+    },
+    {
+      id:'c5_5', label:'Ch.5 주요약관', name:'가족 일상생활 배상책임 — 피보험자 4가지',
+      items:[
+        { q:'가족 일상생활 배상책임보험 피보험자 4가지: ① [_], ② 기명 피보험자의 [_], ③ 기명 피보험자 또는 배우자와 생계를 같이하고 보험증권에 기재된 주민등록상 동거중인 [_] (8촌 이내 혈족·4촌 이내 인척), ④ 기명 피보험자 또는 배우자와 생계를 같이하는 [_].',
+          answers:['기명 피보험자','배우자','친족','별거중인 미혼 자녀'] }
+      ]
+    },
+    {
+      id:'c5_6', label:'Ch.5 주요약관', name:'생산물 배상책임보험 — 제조물 vs 완성작업',
+      items:[
+        { q:'제조물(Product): 제조물책임법 적용 → [_]책임주의. 완성작업(Completed Operation): 민법 적용 → [_]책임주의.',
+          answers:['결함(무과실)','과실'] },
+        { q:'약관(Ⅰ)은 [_], 약관(Ⅱ)는 [_]에 해당한다.',
+          answers:['손해사고기준증권','배상청구기준증권'] }
+      ]
+    },
+    {
+      id:'c5_7', label:'Ch.5 주요약관', name:'특약부 화재보험 — 보상책임주의',
+      items:[
+        { q:'특약부 화재보험의 책임법리: [_]. 과실상계: [_]. 위자료: [_]. 중간이자 공제: [_].',
+          answers:['보상책임주의','미적용','미포함','없음'] },
+        { q:'"타인"의 개념: 특수건물 소유자 및 그와 주거를 같이하는 [_] 이외의 사람.',
+          answers:['직계가족(법인은 이사·업무집행기관)'] }
+      ]
+    },
+    {
+      id:'c5_8', label:'Ch.5 주요약관', name:'3대 화재 의무보험 책임법리 비교',
+      items:[
+        { q:'특약부 화재보험: [_]주의 / 다중이용업소 화재배상책임보험: [_]주의 (법령) / 재난배상책임보험: [_]주의 (약관).',
+          answers:['보상책임','무과실책임','무과실책임'] },
+        { q:'다중이용업소 화재배상책임보험 가입면제: [_]에 입점된 다중이용업소는 가입이 면제된다.',
+          answers:['화보법에 의한 특수건물'] }
+      ]
+    },
+    {
+      id:'c5_9', label:'Ch.5 주요약관', name:'가스사고 배상책임 — 액화석유가스 소비자보장 특약',
+      items:[
+        { q:'액화석유가스 소비자보장 특별약관 책임법리: [_]. 소비자 과실 여부: [_]. 피해자 과실상계: [_].',
+          answers:['보상책임주의','불문','미적용'] },
+        { q:'단, [_]에는 보상책임주의가 적용되지 않는다.',
+          answers:['재물손해'] }
+      ]
+    },
+    {
+      id:'c5_10', label:'Ch.5 주요약관', name:'CGL — Coverage A·B·C·Supplementary',
+      items:[
+        { q:'Coverage A: [_] / Coverage B: [_] / Coverage C: [_] / Supplementary Payments: [_]',
+          answers:['신체손해+재물손해','인격침해+광고침해','치료비(Medical Payments)','추가지급(보상한도 초과 보상)'] },
+        { q:'CGL 담보방식: [_]. 국문 영배책 담보방식: [_].',
+          answers:['포괄위험 담보방식','열거위험 담보방식'] }
+      ]
+    },
+    {
+      id:'c5_11', label:'Ch.5 주요약관', name:'의무배상책임보험 보상한도',
+      items:[
+        { q:'어린이놀이시설(2025.6.18 개정): 사망 [_] / 부상 1급 [_] / 후유장해 [_]~630만원.',
+          answers:['1억원','2,000만원','1억원'] },
+        { q:'기계식 주차장 배상책임보험: [_] 신설. 사망 [_] / 재물 [_].',
+          answers:['2025.1.1','1.5억원','1억원'] }
+      ]
+    },
+  ],
+
+  c6: [
+    {
+      id:'c6_1', label:'Ch.6 근재보험', name:'재해보상기준 비교 — 휴업보상',
+      items:[
+        { q:'휴업보상: 근로기준법 [_] / 산재보험법 [_] / 선원법 직무상 4개월까지 [_], 이후 [_] / 선원법 직무 외 [_].',
+          answers:['60%','70%','100%','70%','70%'] }
+      ]
+    },
+    {
+      id:'c6_2', label:'Ch.6 근재보험', name:'재해보상기준 비교 — 유족·장례비·일시보상',
+      items:[
+        { q:'유족보상: 근로기준법 [_] / 산재보험법 [_] / 선원법 직무상 [_] / 선원법 직무 외 [_].',
+          answers:['1,000일분','1,300일분','1,300일분','1,000일분'] },
+        { q:'장례비: 근로기준법 [_] / 산재보험법 [_] / 선원법 [_]. 일시보상: 근로기준법 [_] / 선원법 [_].',
+          answers:['90일분','120일분','120일분','1,340일분','1,474일분'] }
+      ]
+    },
+    {
+      id:'c6_3', label:'Ch.6 근재보험', name:'재해보상기준 비교 — 장해보상',
+      items:[
+        { q:'장해보상 일수: 근로기준법 1급 [_]~14급 [_] / 산재보험법 1급 [_]~14급 [_].',
+          answers:['1,340일','50일','1,474일','55일'] },
+        { q:'선원법 직무 외 재해의 경우 장해보상이 [_].',
+          answers:['없다'] }
+      ]
+    },
+    {
+      id:'c6_4', label:'Ch.6 근재보험', name:'장해등급 조정 (근로기준법)',
+      items:[
+        { q:'복수 장해등급 조정: 5급 이상 2개 이상 → [_] 인상 / 8급 이상 2개 이상 → [_] 인상 / 13급 이상 2개 이상 → [_] 인상.',
+          answers:['3등급','2등급','1등급'] },
+        { q:'예시: 7급+13급 = [_]급 / 5급+6급 = [_]급 / 4급+5급 = [_]급.',
+          answers:['6','3','1'] }
+      ]
+    },
+    {
+      id:'c6_5', label:'Ch.6 근재보험', name:'평균임금',
+      items:[
+        { q:'평균임금 = 산정사유 발생일 이전 [_]간 임금 총액 ÷ [_]간 총일수. 3개월 총일수는 [_].',
+          answers:['3개월','3개월','89~92일'] },
+        { q:'평균임금이 통상임금보다 적으면 [_]을 평균임금으로 한다.',
+          answers:['통상임금'] },
+        { q:'평균임금 산정 제외기간: ① 업무상 [_] 중 요양을 위한 휴업기간, ② [_] 전·후 휴가기간, ③ [_] 기간.',
+          answers:['부상·질병','출산','육아휴직'] }
+      ]
+    },
+    {
+      id:'c6_6', label:'Ch.6 근재보험', name:'통상임금',
+      items:[
+        { q:'2024년 12월 대법원 전원합의체 판결로 통상임금 요건에서 [_] 요건이 폐기되었다.',
+          answers:['고정성'] },
+        { q:'현재 통상임금 요건: [_] + [_]. 1년 1회 지급 조건부 상여금도 통상임금에 [_].',
+          answers:['정기성','일률성','해당한다'] }
+      ]
+    },
+    {
+      id:'c6_7', label:'Ch.6 근재보험', name:'통상근로계수',
+      items:[
+        { q:'일용직 근로자 평균임금 산정 시 적용하는 통상근로계수는 [_]이다.',
+          answers:['0.73'] },
+        { q:'통상근로계수 적용 제외: ① 근로관계가 [_] 이상 계속되는 경우, ② 근로형태가 [_]와 비슷한 경우.',
+          answers:['3개월','상용 근로자'] }
+      ]
+    },
+    {
+      id:'c6_8', label:'Ch.6 근재보험', name:'산재보험 상병보상연금',
+      items:[
+        { q:'상병보상연금 지급 조건: 요양 개시 후 [_]이 경과해도 미치유 + 중증요양상태등급 [_]~[_]급에 해당 + 취업 불가.',
+          answers:['2년','1','3'] },
+        { q:'상병보상연금 지급액: 1급 [_] / 2급 [_] / 3급 [_].',
+          answers:['329일분','291일분','257일분'] }
+      ]
+    },
+    {
+      id:'c6_9', label:'Ch.6 근재보험', name:'근로복지공단 구상권 — 공제 후 과실상계설',
+      items:[
+        { q:'2022년 대법원 전원합의체 판결로 공단 구상권 산정방식이 [_]에서 [_]으로 변경되었다.',
+          answers:['과실상계 후 공제설','공제 후 과실상계설'] },
+        { q:'구상권 행사 제한: 둘 이상 사업자가 [_]에서 하나의 사업을 분할 수행 중 발생한 경우, [_]의 행위로 같은 회사 근로자 재해 발생 시.',
+          answers:['같은 장소','동료 근로자'] }
+      ]
+    },
+    {
+      id:'c6_10', label:'Ch.6 근재보험', name:'사용자배상책임 특약 — 손익상계 대응표',
+      items:[
+        { q:'손해배상금 항목 vs 공제 항목 대응: 기발생 치료비 ↔ [_] / 치료기간 일실수입 ↔ [_] / 장해 일실수입 ↔ [_] / 사망 일실수입 ↔ [_].',
+          answers:['요양급여','휴업급여','장해급여','유족급여'] },
+        { q:'위자료는 산재보험·근재보험에서 [_]하므로 공제하지 [_].',
+          answers:['지급하지 않는다','않는다'] }
+      ]
+    },
+    {
+      id:'c6_11', label:'Ch.6 근재보험', name:'선원법 유족보상 순위',
+      items:[
+        { q:'선원법 유족보상 1순위: 사망 당시 [_]하고 있던 배우자(사실혼 포함)·자녀·부모·손·조부모. 2순위: [_] 같은 구성원.',
+          answers:['부양','부양하고 있지 아니한'] },
+        { q:'같은 순위 2인 이상 시 [_] 지급. 태아는 [_] 출생한 것으로 봄.',
+          answers:['등분','이미'] }
+      ]
+    },
+    {
+      id:'c6_12', label:'Ch.6 근재보험', name:'해외취업선원 특별보상금 (상선)',
+      items:[
+        { q:'해외취업선원 직무상 유족보상(상선): 기본보상 승선평균임금 1,300일분 + 특별보상금 최소 [_].',
+          answers:['USD 70,000'] },
+        { q:'현지 화장·매장 특별위로금(상선): 승선평균임금 [_]일분. 장해보상 특별보상금(상선): 산재법 등급일수 × [_].',
+          answers:['90','USD 30'] }
+      ]
+    },
+  ],
+
+  c7: [
+    {
+      id:'c7_1', label:'Ch.7 중대재해', name:'중대재해 — 산업재해 vs 시민재해',
+      items:[
+        { q:'중대 산업재해: ① 사망자 [_]명 이상, ② 동일 사고로 [_]개월 이상 치료 필요 부상자 [_]명 이상, ③ 동일 유해요인 직업성 질병자 [_]년 이내 [_]명 이상.',
+          answers:['1','6','2','1','3'] },
+        { q:'중대 시민재해: ① 사망자 [_]명 이상, ② 동일 사고로 [_]개월 이상 치료 부상자 [_]명 이상, ③ 동일 원인으로 [_]개월 이상 치료 질병자 [_]명 이상.',
+          answers:['1','2','10','3','10'] }
+      ]
+    },
+    {
+      id:'c7_2', label:'Ch.7 중대재해', name:'중대재해처벌법 적용대상 및 처벌기준',
+      items:[
+        { q:'적용: 상시 근로자 [_]인 이상 → 2022.1.27 시행 / [_]인 미만 → 2024.1.27 시행 / [_]인 미만 → 적용제외.',
+          answers:['50','50','5'] },
+        { q:'사망사고 처벌: 사업주·경영책임자 [_] 이상 징역 또는 [_]원 이하 벌금 / 법인 [_]원 이하 벌금.',
+          answers:['1년','10억','50억'] }
+      ]
+    },
+    {
+      id:'c7_3', label:'Ch.7 중대재해', name:'징벌적 배상책임 (제15조)',
+      items:[
+        { q:'중대재해처벌법 제15조: 고의 또는 [_]로 의무를 위반하여 중대재해를 발생시킨 경우 손해액의 [_]배를 넘지 않는 범위에서 배상책임을 진다.',
+          answers:['중대한 과실','5'] },
+        { q:'법인·기관이 [_]를 게을리하지 않은 경우에는 면책된다.',
+          answers:['상당한 주의와 감독'] }
+      ]
+    },
+    {
+      id:'c7_4', label:'Ch.7 중대재해', name:'기업 중대사고 배상책임보험',
+      items:[
+        { q:'이 보험의 담보기준증권은 [_]이다.',
+          answers:['배상청구기준증권(Claim-made)'] },
+        { q:'보통약관에서 [_]은 면책이나, [_] 특별약관 가입 시 보상 가능하다.',
+          answers:['징벌적 손해배상금','징벌적 손해배상책임'] }
+      ]
+    },
+    {
+      id:'c7_5', label:'Ch.7 중대재해', name:'형사방어비용 특약 보상 조건',
+      items:[
+        { q:'중대사고 형사방어비용 특별약관 보상 조건: 수사기관의 [_] 결정 또는 [_] 결정으로 수사가 종결되고, 주문이 [_] 또는 [_]인 경우에 한한다.',
+          answers:['불송치','불기소','혐의없음','죄가안됨'] }
+      ]
+    },
+    {
+      id:'c7_6', label:'Ch.7 중대재해', name:'위기관리 실행비용 특약',
+      items:[
+        { q:'위기관리 실행비용 특약은 [_]으로 기인한 경우에만 적용되며, [_]으로 기인한 경우에는 적용되지 않는다.',
+          answers:['중대 산업재해','중대 시민재해'] }
+      ]
+    },
+  ]
+};
+
+// =============================================
+// 렌더링 엔진
+// =============================================
+let dragSrc = null;
+let touchChip = null;
+let touchClone = null;
+
+function buildAll() {
+  const wrap = document.getElementById('panels-wrap');
+  wrap.innerHTML = '';
+  Object.keys(DATA).forEach(chId => {
+    const div = document.createElement('div');
+    div.id = chId;
+    div.className = 'ch-panel' + (chId==='c2' ? ' active' : '');
+    DATA[chId].forEach(concept => {
+      div.appendChild(buildConceptCard(concept));
+    });
+    wrap.appendChild(div);
+  });
+  buildConceptNav('c2');
+  updateScore();
+  updateProgress();
+}
+
+function buildConceptCard(concept) {
+  // 모든 answers 수집 & 셔플
+  let allAnswers = [];
+  concept.items.forEach(item => item.answers.forEach(a => allAnswers.push(a)));
+  const shuffled = shuffle([...allAnswers]);
+
+  const card = document.createElement('div');
+  card.className = 'concept-card';
+  card.id = 'card_' + concept.id;
+  card.dataset.conceptId = concept.id;
+
+  // 헤더
+  card.innerHTML = `<div class="concept-label">${concept.label}</div>
+    <div class="concept-name">${concept.name}</div>`;
+
+  // 문제 문장들
+  concept.items.forEach((item, si) => {
+    const pDiv = document.createElement('div');
+    pDiv.className = 'q-sentence';
+    let html = item.q;
+    item.answers.forEach((ans, ai) => {
+      const dzId = `dz_${concept.id}_${si}_${ai}`;
+      html = html.replace('[_]', `<span class="drop-zone" id="${dzId}" data-answer="${escAttr(ans)}">&nbsp;</span>`);
+    });
+    pDiv.innerHTML = html;
+    card.appendChild(pDiv);
+  });
+
+  // 단어 박스
+  const pool = document.createElement('div');
+  pool.className = 'word-pool';
+  pool.id = 'pool_' + concept.id;
+  shuffled.forEach(word => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = word;
+    chip.dataset.word = word;
+    chip.dataset.conceptId = concept.id;
+    chip.draggable = true;
+    chip.addEventListener('dragstart', chipDragStart);
+    chip.addEventListener('dragend', chipDragEnd);
+    chip.addEventListener('touchstart', chipTouchStart, {passive:false});
+    chip.addEventListener('touchmove', chipTouchMove, {passive:false});
+    chip.addEventListener('touchend', chipTouchEnd, {passive:false});
+    pool.appendChild(chip);
+  });
+  card.appendChild(pool);
+
+  // 버튼
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  actions.innerHTML = `
+    <button class="btn-grade" onclick="gradeCard('${concept.id}')">채점</button>
+    <button class="btn-reveal" onclick="revealCard('${concept.id}')">정답 보기</button>
+    <button class="btn-reset" onclick="resetCard('${concept.id}')">↺ 초기화</button>
+    <span class="result-msg" id="msg_${concept.id}"></span>`;
+  card.appendChild(actions);
+
+  return card;
+}
+
+// =============================================
+// 드래그 이벤트 (데스크탑)
+// =============================================
+function chipDragStart(e) {
+  dragSrc = this;
+  this.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', this.dataset.word);
+}
+function chipDragEnd(e) { this.classList.remove('dragging'); }
+
+// 드롭존 이벤트는 document 위임 방식으로 처리 (하단 참조)
+
+// =============================================
+// 터치 이벤트 (모바일)
+// =============================================
+function chipTouchStart(e) {
+  const chip = e.currentTarget;
+  if (chip.classList.contains('used')) return;
+  e.preventDefault();
+  touchChip = chip;
+  const rect = chip.getBoundingClientRect();
+  touchClone = chip.cloneNode(true);
+  touchClone.style.cssText = `position:fixed;z-index:9999;pointer-events:none;opacity:0.85;
+    width:${rect.width}px;left:${rect.left}px;top:${rect.top}px;margin:0;`;
+  document.body.appendChild(touchClone);
+  chip.style.opacity = '0.3';
+}
+function chipTouchMove(e) {
+  if (!touchClone) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  touchClone.style.left = (t.clientX - touchClone.offsetWidth/2) + 'px';
+  touchClone.style.top = (t.clientY - touchClone.offsetHeight/2) + 'px';
+  // 드롭존 하이라이트
+  document.querySelectorAll('.drop-zone').forEach(dz => dz.classList.remove('drag-over'));
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const dz = el ? el.closest('.drop-zone') : null;
+  if (dz) dz.classList.add('drag-over');
+}
+function chipTouchEnd(e) {
+  if (!touchClone || !touchChip) return;
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  document.querySelectorAll('.drop-zone').forEach(dz => dz.classList.remove('drag-over'));
+  if (touchClone.parentNode) touchClone.parentNode.removeChild(touchClone);
+  touchClone = null;
+  touchChip.style.opacity = '';
+
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const dz = el ? el.closest('.drop-zone') : null;
+  if (dz) {
+    placeWord(dz, touchChip.dataset.word, touchChip.dataset.conceptId);
+  }
+  touchChip = null;
+}
+
+// =============================================
+// 단어 배치 / 반환
+// =============================================
+function placeWord(dz, word, conceptId) {
+  // 이미 채워진 칸이면 기존 단어 반환
+  if (dz.dataset.placed) returnWordByText(dz.dataset.placed, dz.dataset.conceptId || conceptId);
+  // 칸이 이미 correct/revealed이면 무시
+  if (dz.classList.contains('correct') || dz.classList.contains('revealed')) return;
+
+  dz.textContent = word;
+  dz.dataset.placed = word;
+  dz.dataset.conceptId = conceptId;
+  dz.classList.remove('wrong');
+  dz.classList.add('filled');
+  // 원본 chip used 처리
+  markChipUsed(conceptId || dz.dataset.conceptId, word, true);
+}
+
+function returnWord(dz) {
+  const word = dz.dataset.placed;
+  const conceptId = dz.dataset.conceptId;
+  if (!word) return;
+  dz.innerHTML = '&nbsp;';
+  dz.classList.remove('filled','wrong','correct','revealed');
+  delete dz.dataset.placed;
+  markChipUsed(conceptId, word, false);
+}
+function returnWordByText(word, conceptId) {
+  markChipUsed(conceptId, word, false);
+}
+
+function markChipUsed(conceptId, word, used) {
+  const pool = document.getElementById('pool_' + conceptId);
+  if (!pool) return;
+  const chips = pool.querySelectorAll('.word-chip');
+  for (let c of chips) {
+    if (c.dataset.word === word && (used ? !c.classList.contains('used') : c.classList.contains('used'))) {
+      c.classList.toggle('used', used);
+      break;
+    }
+  }
+}
+
+// =============================================
+// 채점
+// =============================================
+function gradeCard(conceptId) {
+  const card = document.getElementById('card_' + conceptId);
+  const dzs = card.querySelectorAll('.drop-zone');
+  let allFilled = true, allCorrect = true;
+  dzs.forEach(dz => {
+    if (dz.classList.contains('revealed')) return;
+    if (!dz.dataset.placed) { allFilled = false; allCorrect = false; return; }
+    const correct = normalize(dz.dataset.placed) === normalize(dz.dataset.answer);
+    dz.classList.remove('filled','wrong','correct');
+    dz.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) allCorrect = false;
+  });
+  const msg = document.getElementById('msg_' + conceptId);
+  msg.classList.add('show');
+  if (!allFilled) {
+    msg.textContent = '⚠️ 빈칸을 모두 채워주세요';
+    msg.className = 'result-msg show ng';
+  } else if (allCorrect) {
+    msg.textContent = '✅ 모두 정답!';
+    msg.className = 'result-msg show ok';
+    card.classList.add('all-correct');
+    // 서브탭 done 처리
+    const tab = document.querySelector(`.c-tab[data-concept="${conceptId}"]`);
+    if (tab) tab.classList.add('done');
+  } else {
+    msg.textContent = '❌ 틀린 칸이 있어요';
+    msg.className = 'result-msg show ng';
+  }
+  updateScore();
+  updateProgress();
+}
+
+function revealCard(conceptId) {
+  const card = document.getElementById('card_' + conceptId);
+  card.querySelectorAll('.drop-zone').forEach(dz => {
+    dz.textContent = dz.dataset.answer;
+    dz.dataset.placed = dz.dataset.answer;
+    dz.classList.remove('filled','wrong','correct');
+    dz.classList.add('revealed');
+  });
+  const pool = document.getElementById('pool_' + conceptId);
+  pool.querySelectorAll('.word-chip').forEach(c => c.classList.add('used'));
+  card.classList.add('all-correct');
+  const msg = document.getElementById('msg_' + conceptId);
+  msg.textContent = '📖 정답 표시됨';
+  msg.className = 'result-msg show ng';
+  const tab = document.querySelector(`.c-tab[data-concept="${conceptId}"]`);
+  if (tab) tab.classList.add('done');
+  updateScore();
+  updateProgress();
+}
+
+function resetCard(conceptId) {
+  const card = document.getElementById('card_' + conceptId);
+  card.querySelectorAll('.drop-zone').forEach(dz => {
+    dz.innerHTML = '&nbsp;';
+    dz.classList.remove('filled','wrong','correct','revealed');
+    delete dz.dataset.placed;
+  });
+  const pool = document.getElementById('pool_' + conceptId);
+  pool.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+  card.classList.remove('all-correct');
+  const msg = document.getElementById('msg_' + conceptId);
+  msg.className = 'result-msg';
+  msg.textContent = '';
+  const tab = document.querySelector(`.c-tab[data-concept="${conceptId}"]`);
+  if (tab) tab.classList.remove('done');
+  updateScore();
+  updateProgress();
+}
+
+function resetAll() {
+  Object.keys(DATA).forEach(chId => {
+    DATA[chId].forEach(concept => resetCard(concept.id));
+  });
+}
+
+// =============================================
+// 탭 전환
+// =============================================
+function switchCh(chId, btn) {
+  document.querySelectorAll('.ch-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ch-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(chId).classList.add('active');
+  btn.classList.add('active');
+  buildConceptNav(chId);
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildConceptNav(chId) {
+  const navWrap = document.getElementById('concept-nav-wrap');
+  const concepts = DATA[chId];
+  if (!concepts || concepts.length <= 1) { navWrap.innerHTML=''; return; }
+  const nav = document.createElement('div');
+  nav.className = 'concept-nav';
+  concepts.forEach((concept, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'c-tab' + (i===0?' active':'');
+    btn.dataset.concept = concept.id;
+    btn.textContent = concept.name.length > 14 ? concept.name.slice(0,13)+'…' : concept.name;
+    const card = document.getElementById('card_' + concept.id);
+    if (card && card.classList.contains('all-correct')) btn.classList.add('done');
+    btn.onclick = () => {
+      document.querySelectorAll('.c-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('card_'+concept.id).scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    nav.appendChild(btn);
+  });
+  navWrap.innerHTML = '';
+  navWrap.appendChild(nav);
+}
+
+// =============================================
+// 점수 및 진행률
+// =============================================
+function updateScore() {
+  let total = 0, correct = 0;
+  Object.keys(DATA).forEach(chId => {
+    DATA[chId].forEach(concept => {
+      const card = document.getElementById('card_' + concept.id);
+      if (!card) return;
+      const dzs = card.querySelectorAll('.drop-zone');
+      dzs.forEach(dz => {
+        total++;
+        if (dz.classList.contains('correct') || dz.classList.contains('revealed')) correct++;
+      });
+    });
+  });
+  document.getElementById('scoreDisplay').textContent = `${correct}/${total}`;
+}
+
+function updateProgress() {
+  // 현재 활성 챕터
+  const activePanel = document.querySelector('.ch-panel.active');
+  if (!activePanel) return;
+  const chId = activePanel.id;
+  const concepts = DATA[chId] || [];
+  const total = concepts.length;
+  const done = concepts.filter(c => {
+    const card = document.getElementById('card_' + c.id);
+    return card && card.classList.contains('all-correct');
+  }).length;
+  document.getElementById('prog-text').textContent = `${done} / ${total} 개념 완료`;
+  document.getElementById('prog-bar').style.width = total ? (done/total*100)+'%' : '0%';
+}
+
+// =============================================
+// 유틸
+// =============================================
+function normalize(s) { return (s||'').replace(/\s/g,'').toLowerCase(); }
+function escAttr(s) { return s.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// 드롭존 이벤트 위임 (document 레벨)
+document.addEventListener('dragover', e => {
+  const dz = e.target.closest('.drop-zone');
+  if (!dz) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  dz.classList.add('drag-over');
+});
+document.addEventListener('dragleave', e => {
+  const dz = e.target.closest('.drop-zone');
+  if (!dz) return;
+  // relatedTarget이 dz 내부면 무시
+  if (dz.contains(e.relatedTarget)) return;
+  dz.classList.remove('drag-over');
+});
+document.addEventListener('drop', e => {
+  const dz = e.target.closest('.drop-zone');
+  if (!dz) return;
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+  const word = e.dataTransfer.getData('text/plain');
+  const conceptId = dragSrc ? dragSrc.dataset.conceptId : null;
+  placeWord(dz, word, conceptId);
+});
+document.addEventListener('click', e => {
+  const dz = e.target.closest('.drop-zone');
+  if (!dz) return;
+  if (!dz.classList.contains('filled')) return;
+  if (dz.classList.contains('correct') || dz.classList.contains('revealed')) return;
+  returnWord(dz);
+});
+
+// 초기화
+buildAll();
+</script>
+</body>
+</html>

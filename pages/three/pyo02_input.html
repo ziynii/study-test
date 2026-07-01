@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>장해분류표 빈칸채우기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --primary: #2c4a7c;
+    --primary-light: #e8eef7;
+    --accent: #e05c2e;
+    --accent-light: #fdf0eb;
+    --green: #2a7a4b;
+    --green-light: #e8f5ee;
+    --border: #dde3ee;
+    --text: #1a2236;
+    --text-secondary: #4a5568;
+    --note: #8a9ab5;
+    --correct: #2a7a4b;
+    --wrong: #c53030;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Sans KR", sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.75; }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: var(--primary); overflow-y: auto; z-index: 100;
+  }
+  #sidebar .sidebar-header { padding: 22px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  #sidebar .sidebar-header h2 { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; }
+  #sidebar .sidebar-header p { color: rgba(255,255,255,0.55); font-size: 11px; margin-top: 4px; }
+  #sidebar nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px; color: rgba(255,255,255,0.78);
+    text-decoration: none; font-size: 12.5px;
+    border-left: 3px solid transparent; transition: all 0.15s;
+  }
+  #sidebar nav a:hover, #sidebar nav a.active {
+    background: rgba(255,255,255,0.1); color: #fff; border-left-color: #e8a87c;
+  }
+  #sidebar nav a .num {
+    background: rgba(255,255,255,0.15); border-radius: 4px;
+    padding: 1px 6px; font-size: 10px; font-weight: 700;
+    color: rgba(255,255,255,0.9); flex-shrink: 0;
+  }
+  /* score badge in sidebar */
+  #sidebar nav a .sec-score {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    background: rgba(255,255,255,0.2); border-radius: 10px;
+    padding: 1px 7px; color: #fff; white-space: nowrap;
+  }
+  #sidebar nav a .sec-score.perfect { background: #2a7a4b; }
+  #sidebar nav a .sec-score.partial { background: #b07d2a; }
+
+  /* SIDEBAR TOGGLE BUTTON */
+  #sidebar-toggle {
+    position: fixed; top: 14px; left: 268px;
+    z-index: 200; width: 28px; height: 28px;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 0 6px 6px 0;
+    cursor: pointer; font-size: 13px; line-height: 28px;
+    text-align: center; transition: left 0.3s ease;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.15);
+  }
+  #sidebar-toggle:hover { background: #1e3560; }
+
+  /* SIDEBAR COLLAPSED STATE */
+  body.sidebar-collapsed #sidebar { transform: translateX(-260px); }
+  body.sidebar-collapsed #sidebar-toggle { left: 8px; }
+  body.sidebar-collapsed #main { margin-left: 0; }
+
+  /* Sidebar transition */
+  #sidebar { transition: transform 0.3s ease; }
+
+  /* MAIN */
+  #main { margin-left: 260px; padding: 32px 36px; max-width: 960px; transition: margin-left 0.3s ease; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid var(--border); }
+  .page-header h1 { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .page-header .subtitle { color: var(--text-secondary); font-size: 13px; margin-top: 6px; }
+
+  /* GLOBAL SCORE BAR */
+  .score-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 22px;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .score-bar .total-num {
+    font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1;
+  }
+  .score-bar .total-label { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+  .score-bar .progress-wrap { flex: 1; min-width: 160px; }
+  .score-bar .progress-track {
+    height: 10px; background: #e8eef7; border-radius: 99px; overflow: hidden;
+  }
+  .score-bar .progress-fill {
+    height: 100%; background: var(--primary); border-radius: 99px;
+    transition: width 0.4s ease; width: 0%;
+  }
+  .score-bar .progress-pct { font-size: 12px; color: var(--text-secondary); margin-top: 4px; text-align: right; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px; border-radius: 7px; border: none;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    font-family: "Noto Sans KR", sans-serif; transition: all 0.15s;
+  }
+  .btn-check { background: var(--primary); color: #fff; }
+  .btn-check:hover { background: #1e3560; }
+  .btn-reset { background: #f0f0f0; color: var(--text-secondary); }
+  .btn-reset:hover { background: #e0e0e0; }
+  .btn-show { background: var(--accent-light); color: var(--accent); border: 1px solid #f0a080; }
+  .btn-show:hover { background: #fde0d0; }
+
+  /* SECTION */
+  .section { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 28px; overflow: hidden; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 24px; background: var(--primary-light);
+    border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+  }
+  .section-header .sec-num { background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 9px; flex-shrink: 0; }
+  .section-header h2 { font-size: 15px; font-weight: 700; color: var(--primary); flex: 1; }
+  .section-header .sec-score-inline {
+    font-size: 12px; font-weight: 700; color: var(--text-secondary);
+    background: rgba(255,255,255,0.7); border-radius: 8px; padding: 2px 10px; white-space: nowrap;
+  }
+  .section-header .toggle { color: var(--primary); font-size: 18px; transition: transform 0.2s; }
+  .section-header.collapsed .toggle { transform: rotate(-90deg); }
+  .section-body { padding: 22px 24px; }
+  .section-body.hidden { display: none; }
+
+  /* section action row */
+  .sec-actions { display: flex; gap: 8px; margin-bottom: 18px; }
+  .btn-sec-check { background: var(--primary); color: #fff; padding: 6px 14px; font-size: 12px; }
+  .btn-sec-reset { background: #f0f0f0; color: var(--text-secondary); padding: 6px 14px; font-size: 12px; }
+
+  /* SUB */
+  .sub { margin-bottom: 22px; }
+  .sub:last-child { margin-bottom: 0; }
+  .sub-title {
+    font-size: 13px; font-weight: 700; color: var(--primary);
+    margin-bottom: 8px; padding: 6px 12px;
+    background: var(--primary-light); border-radius: 6px;
+    border-left: 3px solid var(--primary);
+  }
+
+  /* LISTS */
+  ul.content-list { list-style: none; padding: 0; }
+  ul.content-list > li { padding: 4px 0 4px 18px; position: relative; font-size: 13.5px; }
+  ul.content-list > li::before { content: "•"; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+  ul.content-list > li > ul { list-style: none; padding: 0; margin-top: 2px; }
+  ul.content-list > li > ul > li { padding: 3px 0 3px 18px; position: relative; color: var(--text-secondary); font-size: 13px; }
+  ul.content-list > li > ul > li::before { content: "◦"; position: absolute; left: 4px; color: var(--primary); }
+  ul.content-list > li > ul > li > ul { list-style: none; padding: 0; margin-top: 2px; }
+  ul.content-list > li > ul > li > ul > li { padding: 2px 0 2px 18px; position: relative; color: var(--text-secondary); font-size: 12.5px; }
+  ul.content-list > li > ul > li > ul > li::before { content: "▸"; position: absolute; left: 2px; color: var(--note); font-size: 10px; top: 5px; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; margin: 12px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--primary); color: #fff; }
+  thead th { padding: 10px 12px; text-align: center; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  tbody tr:hover { background: var(--primary-light); }
+  tbody td { padding: 9px 12px; text-align: center; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  tbody td:first-child { text-align: left; font-weight: 500; }
+
+  /* NOTE */
+  .note {
+    color: var(--note); font-size: 12px; line-height: 1.65;
+    margin-top: 8px; padding: 8px 12px;
+    background: #f8fafc; border-radius: 6px;
+    border-left: 3px solid #c8d3e8;
+  }
+  .note strong { color: #7a8fab; font-weight: 600; }
+
+  p { margin-bottom: 6px; font-size: 13.5px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* BLANK INPUT */
+  .blank {
+    display: inline-block;
+    border: none; border-bottom: 2px solid var(--primary);
+    background: var(--primary-light);
+    border-radius: 4px 4px 0 0;
+    padding: 1px 6px; margin: 0 2px;
+    font-size: 13px; font-family: "Noto Sans KR", sans-serif;
+    color: var(--text); text-align: center;
+    transition: all 0.15s; outline: none;
+    min-width: 60px;
+  }
+  .blank:focus { background: #dce6f5; border-bottom-color: var(--accent); }
+  .blank.correct { background: #e8f5ee; border-bottom-color: var(--correct); color: var(--correct); font-weight: 700; }
+  .blank.wrong { background: #fff0f0; border-bottom-color: var(--wrong); color: var(--wrong); }
+  .blank.revealed { background: #fffbe8; border-bottom-color: #b07d2a; color: #7a5010; font-weight: 700; font-style: italic; }
+
+  /* ANSWER HINT shown after wrong */
+  .ans-hint { display: none; font-size: 11px; color: var(--correct); font-weight: 700; margin-left: 3px; }
+  .ans-hint.show { display: inline; }
+
+  /* section result message */
+  .sec-result { font-size: 13px; font-weight: 600; margin-top: 10px; padding: 8px 14px; border-radius: 7px; display: none; }
+  .sec-result.show { display: block; }
+  .sec-result.perfect { background: var(--green-light); color: var(--green); }
+  .sec-result.partial { background: #fffbe8; color: #7a5010; }
+  .sec-result.zero { background: #fff0f0; color: var(--wrong); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <h2>장해분류표<br>빈칸채우기</h2>
+    <p>신체손해사정사 2차</p>
+  </div>
+  <nav id="sidenav">
+    <a href="#sec1"><span class="num">01</span>눈의 장해<span class="sec-score" id="nav-score-1">-</span></a>
+    <a href="#sec2"><span class="num">02</span>귀의 장해<span class="sec-score" id="nav-score-2">-</span></a>
+    <a href="#sec3"><span class="num">03</span>코의 장해<span class="sec-score" id="nav-score-3">-</span></a>
+    <a href="#sec4"><span class="num">04</span>씹기·말하기<span class="sec-score" id="nav-score-4">-</span></a>
+    <a href="#sec5"><span class="num">05</span>외모의 추상<span class="sec-score" id="nav-score-5">-</span></a>
+    <a href="#sec6"><span class="num">06</span>척추 장해<span class="sec-score" id="nav-score-6">-</span></a>
+    <a href="#sec7"><span class="num">07</span>체간골 장해<span class="sec-score" id="nav-score-7">-</span></a>
+    <a href="#sec8"><span class="num">08</span>팔·다리 장해<span class="sec-score" id="nav-score-8">-</span></a>
+    <a href="#sec9"><span class="num">09</span>손·발가락 장해<span class="sec-score" id="nav-score-9">-</span></a>
+    <a href="#sec10"><span class="num">10</span>흉·복부·비뇨<span class="sec-score" id="nav-score-10">-</span></a>
+    <a href="#sec11"><span class="num">11</span>신경계·정신행동<span class="sec-score" id="nav-score-11">-</span></a>
+  </nav>
+</aside>
+
+<button id="sidebar-toggle" onclick="toggleSidebar()" title="사이드바 접기/펼치기">◀</button>
+
+<main id="main">
+  <div class="page-header">
+    <h1>장해분류표 빈칸채우기</h1>
+    <div class="subtitle">핵심 수치·기준을 직접 입력하며 암기하세요</div>
+  </div>
+
+  <!-- GLOBAL SCORE BAR -->
+  <div class="score-bar">
+    <div>
+      <div class="total-num" id="global-score">0 / 0</div>
+      <div class="total-label">전체 정답</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="global-bar"></div></div>
+      <div class="progress-pct" id="global-pct">0%</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-check" onclick="checkAll()">전체 채점</button>
+      <button class="btn btn-show" onclick="showAll()">전체 정답 보기</button>
+      <button class="btn btn-reset" onclick="resetAll()">전체 초기화</button>
+    </div>
+  </div>
+
+  <div class="section" id="sec1">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">01</span>
+      <h2>눈의 장해 평가 기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-1">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(1)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(1)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 눈의 장해 구분</div><ul class="content-list"><li>① 시력장해</li><li>② 시야장해</li><li>③ 안구운동장해</li><li>④ 안구조절장해</li><li>⑤ 눈꺼풀 결손과 눈꺼풀 운동장해</li></ul><div class="note">암기: <strong>"시시안조눈"</strong> — 시력·시야·안구운동·조절·눈꺼풀</div></div><div class="sub"><div class="sub-title">(2) 시력장해</div><ul class="content-list"><li>① 공인된 시력검사표에 따라 최소 <input class="blank" id="b1" data-ans="3" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b1">▶ 3</span>회 이상 측정</li><li>② <input class="blank" id="b2" data-ans="교정시력" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b2">▶ 교정시력</span> 기준 평가</li><li>③ 각막이식술 받은 환자인 경우 각막이식술 <input class="blank" id="b3" data-ans="이전" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b3">▶ 이전</span>의 시력상태 기준 평가</li><li>④ 한 눈이 멀었을 때 : <input class="blank" id="b4" data-ans="광각무" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b4">▶ 광각무</span> 또는 <input class="blank" id="b5" data-ans="광각유" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b5">▶ 광각유</span></li><li>⑤ 한 눈의 교정시력이 <input class="blank" id="b6" data-ans="0.02" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b6">▶ 0.02</span> 이하로 된 때 : <input class="blank" id="b7" data-ans="안전수동" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b7">▶ 안전수동</span>과 <input class="blank" id="b8" data-ans="안전수지" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b8">▶ 안전수지</span> 상태 포함</li></ul><div class="tbl-wrap"><table><thead><tr><th>구분</th><th>양눈 실명</th><th>한눈 실명</th><th>0.02 이하</th><th>0.06 이하</th><th>0.1 이하</th><th>0.2 이하</th></tr></thead><tbody><tr><td>지급률(%)</td><td><input class="blank" id="b9" data-ans="100" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b9">▶ 100</span></td><td><input class="blank" id="b10" data-ans="50" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b10">▶ 50</span></td><td><input class="blank" id="b11" data-ans="35" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b11">▶ 35</span></td><td><input class="blank" id="b12" data-ans="25" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b12">▶ 25</span></td><td><input class="blank" id="b13" data-ans="15" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b13">▶ 15</span></td><td><input class="blank" id="b14" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b14">▶ 5</span></td></tr></tbody></table></div><div class="note"><strong>암기법</strong>: 100→50→35→25→15→5. "백오삼이일오" 리듬으로 외워. 시력이 낮을수록 장해가 심함 = 지급률 높음.</div></div><div class="sub"><div class="sub-title">(3) 시야 장해 (5%)</div><ul class="content-list"><li>① 공인된 시야검사방법(<input class="blank" id="b15" data-ans="골드만 시야검사" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b15">▶ 골드만 시야검사</span>)으로 측정</li><li>② <input class="blank" id="b16" data-ans="8" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b16">▶ 8</span>방향 시야범위 합계를 정상범위와 비교하여 평가</li><li>③ 뚜렷한 시야장해 : 정상시야범위 <input class="blank" id="b17" data-ans="60%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b17">▶ 60%</span> 이하로 제한</li></ul><div class="note">골드만 시야검사, 8방향 합산, 정상의 60% 이하 = 뚜렷한 시야장해(5%).</div></div><div class="sub"><div class="sub-title">(4) 안구 운동장해 (10%)</div><ul class="content-list"><li>① 장해 판정은 외상 후 <input class="blank" id="b18" data-ans="1년" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b18">▶ 1년</span> 이상 지난 후 평가</li><li>② 안구의 뚜렷한 운동장해<ul><li>한 눈의 안구의 주시야의 운동범위가 정상 <input class="blank" id="b19" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b19">▶ 1/2</span> 이하로 감소</li><li>중심 <input class="blank" id="b20" data-ans="20" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b20">▶ 20</span>도 이내에서 <input class="blank" id="b21" data-ans="복시" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b21">▶ 복시</span>를 남긴 경우</li></ul></li></ul><div class="note"><strong>복시(Diplopia)</strong>: 물체가 두 개로 보이는 증상. 중심 20도 이내 복시 = 뚜렷한 운동장해(10%). 외상 후 1년 기준.</div></div><div class="sub"><div class="sub-title">(5) 안구의 조절기능 장해 (10%)</div><ul class="content-list"><li>① 근시, 원시 및 빛의 양을 조절하는 조리개의 조절기능이 정상의 <input class="blank" id="b22" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b22">▶ 1/2</span>로 감소된 경우</li><li>② 조절력 감소를 무시할 수 있는 <input class="blank" id="b23" data-ans="50" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b23">▶ 50</span>세 이상의 경우 제외</li></ul><div class="note">50세 이상은 노안으로 원래 조절기능이 떨어지므로 장해 평가에서 제외.</div></div><div class="sub"><div class="sub-title">(6) 눈꺼풀 장해</div><ul class="content-list"><li>① 결손장해 : 눈꺼풀에 뚜렷한 결손으로 눈을 <input class="blank" id="b24" data-ans="감을" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b24">▶ 감을</span> 때 검은 눈동자가 완전히 덮이지 않는 경우 → 지급률 <input class="blank" id="b25" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b25">▶ 10%</span> (추상장해를 포함하여 장해를 평가한 것으로 본다)</li><li>② 운동장해 : 눈을 <input class="blank" id="b26" data-ans="떴을" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b26">▶ 떴을</span> 때 동공을 <input class="blank" id="b27" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b27">▶ 1/2</span> 이상 덮거나 또는 눈을 <input class="blank" id="b28" data-ans="감았을" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b28">▶ 감았을</span> 때 각막을 완전히 덮을 수 없는 경우 → 지급률 <input class="blank" id="b29" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b29">▶ 5%</span></li></ul><div class="note">결손(10%) vs 운동(5%). 결손=감을 때 눈동자 안 덮임. 운동=뜰 때 동공 1/2 이상 덮이거나 / 감을 때 각막 못 덮음.</div></div><div class="sub"><div class="sub-title">(7) 추상장해와 병합</div><ul class="content-list"><li>① 눈동자 적출 불가피 시: 의안삽입 가능 → <input class="blank" id="b30" data-ans="약간의 추상장해(5%)" style="width:184px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b30">▶ 약간의 추상장해(5%)</span> 가산, 의안삽입 불가 → <input class="blank" id="b31" data-ans="뚜렷한 추상장해(15%)" style="width:198px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b31">▶ 뚜렷한 추상장해(15%)</span> 가산</li><li>② 눈꺼풀에 뚜렷한 결손을 남긴 때와 추상장해 중 <input class="blank" id="b32" data-ans="유리한 것 하나만" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b32">▶ 유리한 것 하나만</span> 인정</li></ul><div class="note">의안 OK = +5%, 의안도 불가 = +15%. 눈꺼풀 결손 + 추상장해 동시 발생 시 유리한 것 하나만 (중복 X).</div></div>
+      <div class="sec-result" id="sec-result-1"></div>
+    </div>
+  </div>
+  <div class="section" id="sec2">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">02</span>
+      <h2>귀의 장해 평가 기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-2">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(2)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(2)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 귀의 장해 구분</div><ul class="content-list"><li>① 청력장해</li><li>② 귓바퀴 결손</li><li>③ 평형기능장해</li></ul><div class="note">암기: <strong>"청귓평"</strong></div></div><div class="sub"><div class="sub-title">(2) 청력장해</div><ul class="content-list"><li>① <input class="blank" id="b33" data-ans="3" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b33">▶ 3</span>회 이상의 청력 검사 실시 후 순음평균역치에 따라 적용 (3회 평균값 X)</li><li>② 각 측정치의 결과값 차이가 ±<input class="blank" id="b34" data-ans="10" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b34">▶ 10</span>dB 이상인 경우 <input class="blank" id="b35" data-ans="청성뇌간반응검사(ABR)" style="width:198px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b35">▶ 청성뇌간반응검사(ABR)</span></li><li>③ 순음청력검사 실시 곤란 또는 검사결과 검증 필요 시 : 언어청력검사, 임피던스 청력검사, <input class="blank" id="b36" data-ans="청성뇌간반응검사(ABR)" style="width:198px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b36">▶ 청성뇌간반응검사(ABR)</span>, 이음향방사검사</li></ul><div class="tbl-wrap"><table><thead><tr><th>구분</th><th>약간</th><th>심한</th><th>완전</th><th>완전+심한 두 귀</th><th>두 귀 완전</th></tr></thead><tbody><tr><td>결과값</td><td><input class="blank" id="b37" data-ans="70dB 이상" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b37">▶ 70dB 이상</span></td><td><input class="blank" id="b38" data-ans="80dB 이상" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b38">▶ 80dB 이상</span></td><td><input class="blank" id="b39" data-ans="90dB 이상" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b39">▶ 90dB 이상</span></td><td>—</td><td>—</td></tr><tr><td>지급률</td><td><input class="blank" id="b40" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b40">▶ 5%</span></td><td><input class="blank" id="b41" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b41">▶ 15%</span></td><td><input class="blank" id="b42" data-ans="25%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b42">▶ 25%</span></td><td><input class="blank" id="b43" data-ans="45%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b43">▶ 45%</span></td><td><input class="blank" id="b44" data-ans="80%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b44">▶ 80%</span></td></tr></tbody></table></div><div class="note"><strong>주의</strong>: 완전+심한 두 귀 = <strong>45%</strong> (25%+15%=40% 아님!). 두 귀 완전 = 80%. 3회 평균값이 아님도 주의.</div></div><div class="sub"><div class="sub-title">(2) 귓바퀴 결손</div><ul class="content-list"><li>① 귓바퀴의 대부분이 결손된 때 (<input class="blank" id="b45" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b45">▶ 10%</span>) - 귓바퀴의 연골부 <input class="blank" id="b46" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b46">▶ 1/2</span> 이상 결손</li><li>② 귓바퀴 연골부 1/2 미만 결손 + 청력이상 X → 외모의 추상 장해로만 평가<ul><li>귓바퀴 <input class="blank" id="b47" data-ans="1/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b47">▶ 1/4</span> 이상 1/2 미만 결손 + 청력이상 X → 외모에 약간의 추상을 남긴 때 (<input class="blank" id="b48" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b48">▶ 5%</span>)</li><li>귀의 기능장해와 귓바퀴의 결손 동반 시 → 둘 중 <input class="blank" id="b49" data-ans="높은" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b49">▶ 높은</span> 지급률 적용</li></ul></li></ul><div class="note">연골 1/2 이상=귀 장해(10%). 기능+결손 동시=높은 것 하나.</div></div><div class="sub"><div class="sub-title">(3) 평형기능장해 (10%)</div><ul class="content-list"><li>① <input class="blank" id="b50" data-ans="전정기관" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b50">▶ 전정기관</span> 이상으로 보행 등 일상생활이 어려운 상태로 평형장해 평가항목별 합산점수 <input class="blank" id="b51" data-ans="30" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b51">▶ 30</span>점 이상인 경우</li><li>② 장해판정 직전 <input class="blank" id="b52" data-ans="1년" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b52">▶ 1년</span> 이상 지속적인 치료 후 장해 고착 시 판정</li><li>③ 뇌병변 여부, 전정기능 이상 및 장해상태 평가 위해 뇌영상검사(CT, MRI)와 <input class="blank" id="b53" data-ans="온도안진검사" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b53">▶ 온도안진검사</span>, <input class="blank" id="b54" data-ans="전기안진검사" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b54">▶ 전기안진검사</span> 등 기초</li></ul><div class="note"><strong>전정기관</strong>: 귀 안쪽 균형 담당(세반고리관 등). 합산 30점 이상 + 1년 치료 후 고착 조건 모두 필요.</div></div>
+      <div class="sec-result" id="sec-result-2"></div>
+    </div>
+  </div>
+  <div class="section" id="sec3">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">03</span>
+      <h2>코의 장해 평가 기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-3">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(3)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(3)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 코의 장해 구분</div><ul class="content-list"><li>① 호흡기능(<input class="blank" id="b55" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b55">▶ 15%</span>)</li><li>② 후각기능(<input class="blank" id="b56" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b56">▶ 5%</span>)</li><li>→ 숨 쉬는 것이 냄새 맡는 것보다 더 중요하므로 지급률 더 높음</li></ul><div class="note">호흡(15%) > 후각(5%). 생존에 필수인 호흡이 더 높아.</div></div><div class="sub"><div class="sub-title">(2) 호흡기능 장해</div><p>일상생활에서 <input class="blank" id="b57" data-ans="구강호흡" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b57">▶ 구강호흡</span>의 보조를 받지 않는 상태에서 코로 숨을 쉬는 것만으로 정상적인 호흡을 할 수 없다는 것이 <input class="blank" id="b58" data-ans="비강통기도검사" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b58">▶ 비강통기도검사</span> 등 의학적으로 인정된 검사로 확인되는 경우</p><div class="note">포인트: 구강호흡 없이 코만으로 정상 호흡 불가한 상태.</div></div><div class="sub"><div class="sub-title">(3) 후각기능 장해</div><ul class="content-list"><li>① 후각신경의 손상으로 <input class="blank" id="b59" data-ans="양쪽" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b59">▶ 양쪽</span> 코의 후각기능을 <input class="blank" id="b60" data-ans="완전히" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b60">▶ 완전히</span> 잃은 경우</li><li>② <input class="blank" id="b61" data-ans="후각감퇴" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b61">▶ 후각감퇴</span>는 장해의 대상으로 하지 않음</li><li>③ 양쪽 코의 후각기능은 후각인지검사, 후각역치검사 등을 통해 <input class="blank" id="b62" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b62">▶ 6개월</span> 이상 고정된 후각의 완전손실이 확인되어야 함</li></ul><div class="note"><strong>감퇴는 장해 아님!</strong> 완전 손실만. 양쪽 코 모두 + 6개월 이상 고정 확인 필수.</div></div><div class="sub"><div class="sub-title">(4) 코의 추상 장해 수반 시</div><p>기능 장해 지급률과 추상 장해 지급률 <input class="blank" id="b63" data-ans="합산" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b63">▶ 합산</span>하여 지급</p><div class="note">코는 기능장해 + 추상장해를 합산! 눈꺼풀·귓바퀴와 달리 합산 적용.</div></div>
+      <div class="sec-result" id="sec-result-3"></div>
+    </div>
+  </div>
+  <div class="section" id="sec4">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">04</span>
+      <h2>씹어 먹거나 말하는 장해 평가기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-4">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(4)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(4)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 씹어 먹는 기능 장해</div><p>교합, 배열상태 및 개폐운동, 연하(삼킴) 운동 등에 따라 종합적으로 판단</p><div class="note"><strong>연하(嚥下)</strong>: 음식 삼키는 동작. 씹기 장해는 교합+개폐운동+삼키기 등 종합 판단.</div></div><div class="sub"><div class="sub-title">(2) 말하는 기능 장해</div><ul class="content-list"><li>① <input class="blank" id="b64" data-ans="1년" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b64">▶ 1년</span> 이상 지속적인 언어치료 시행 후 증상 고착되었을 때 객관적 검사 통해 평가</li><li>② 뇌·중추 신경계 손상(말하는 장해)과 신경계·정신행동 장해 중 <input class="blank" id="b65" data-ans="높은" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b65">▶ 높은</span> 지급률 인정</li><li>③ 뇌·중추 신경계 손상(씹어 먹는 장해)과 신경계·정신행동 장해 중 <input class="blank" id="b66" data-ans="높은" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b66">▶ 높은</span> 지급률 인정</li></ul></div><div class="sub"><div class="sub-title">(3) 치아의 결손 - <input class="blank" id="b67" data-ans="14" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b67">▶ 14</span>개 (<input class="blank" id="b68" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b68">▶ 20%</span>), <input class="blank" id="b69" data-ans="7" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b69">▶ 7</span>개 (<input class="blank" id="b70" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b70">▶ 10%</span>), <input class="blank" id="b71" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b71">▶ 5</span>개 (<input class="blank" id="b72" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b72">▶ 5%</span>)</div><ul class="content-list"><li>① 결손 인정 대상 : ⅰ) 치아의 상실 또는 발치, ⅱ) 치아의 일부 손상으로 금관치료 시행(<input class="blank" id="b73" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b73">▶ 1/2</span>개 인정), ⅲ) 사고로 결손 된 치아 수만 인정</li><li>② 치아상실 인정 불가 : ⅰ) 보철치료를 위해 발치한 정상치아, ⅱ) 노화로 인한 자연 발치, ⅲ) 보철(복합레진, 인레이, 온레이 등)한 치아, ⅳ) 기존 의치(틀니, <input class="blank" id="b74" data-ans="임플란트" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b74">▶ 임플란트</span>) 결손, ⅴ) 사고와 관계없는 새로운 치아의 결손</li><li>③ 후유장해 대상이 아닌 경우 : ⅰ) 어린이 <input class="blank" id="b75" data-ans="유치" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b75">▶ 유치</span>(선천적 영구치 결손 예외), ⅱ) 가철성 보철물 파손</li></ul><div class="note">치아 개수: <strong>14=20%, 7=10%, 5=5%</strong>. 금관치료는 0.5개 계산. 틀니·임플란트 자체 파손은 장해 아님.</div></div><div class="tbl-wrap"><table><thead><tr><th></th><th>심한</th><th>뚜렷한</th><th>약간</th></tr></thead><tbody><tr><td>씹 & 말</td><td><input class="blank" id="b76" data-ans="100%" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b76">▶ 100%</span></td><td><input class="blank" id="b77" data-ans="40%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b77">▶ 40%</span></td><td><input class="blank" id="b78" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b78">▶ 10%</span></td></tr><tr><td>씹 or 말</td><td><input class="blank" id="b79" data-ans="80% / 60%" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b79">▶ 80% / 60%</span></td><td><input class="blank" id="b80" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b80">▶ 20%</span></td><td><input class="blank" id="b81" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b81">▶ 5%</span></td></tr></tbody></table></div><div class="note">씹+말 동시: 100/40/10%. 씹 or 말 하나만: 심한은 씹 80% 말 60%. 씹는 게 말보다 지급률 약간 높아.</div><div class="sub"><div class="sub-title">씹어 먹는 장해 기준 상세</div><ul class="content-list"><li><strong>심한</strong> - <input class="blank" id="b82" data-ans="물, 음료" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b82">▶ 물, 음료</span> 외 섭취 불가</li><li><strong>뚜렷한</strong><ul><li>미음, 죽 외 섭취 불가</li><li>가운데 앞니 간 최대 개구운동 <input class="blank" id="b83" data-ans="1cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b83">▶ 1cm</span> 이하</li><li>부정교합(전방, 측방) <input class="blank" id="b84" data-ans="1.5cm" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b84">▶ 1.5cm</span> 이상</li><li>양측 <input class="blank" id="b85" data-ans="1개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b85">▶ 1개</span> 이하의 치아만 교합</li><li>연하기능 검사 상 연하장애 + 유동식 섭취 시 <input class="blank" id="b86" data-ans="흡인" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b86">▶ 흡인</span> 발생 + 연식 외에 섭취 불가 상태</li></ul></li><li><strong>약간</strong><ul><li>부드러운 고형식(빵, 밥 등)만 섭취 가능</li><li>가운데 앞니 간 최대 개구운동 <input class="blank" id="b87" data-ans="2cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b87">▶ 2cm</span> 이하</li><li>부정교합(전방, 측방) <input class="blank" id="b88" data-ans="1cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b88">▶ 1cm</span> 이상</li><li>양측 각 <input class="blank" id="b89" data-ans="1개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b89">▶ 1개</span> 또는 편측 <input class="blank" id="b90" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b90">▶ 2개</span> 이하의 치아만 교합</li><li>연하기능 검사 상 연하장애 + 유동식 섭취 <input class="blank" id="b91" data-ans="간헐적" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b91">▶ 간헐적</span> 흡인 발생 + 부드러운 고형식 외 섭취 불가 상태</li></ul></li></ul><div class="note">개구운동: <strong>뚜렷한=1cm 이하 / 약간=2cm 이하</strong>. 부정교합: <strong>뚜렷한=1.5cm 이상 / 약간=1cm 이상</strong>. 음식: 물=심한, 죽=뚜렷한, 밥=약간.</div></div><div class="sub"><div class="sub-title">말하는 장해 기준 상세</div><ul class="content-list"><li><strong>심한</strong><ul><li>언어평가 상 자음정확도 <input class="blank" id="b92" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b92">▶ 30%</span> 미만</li><li>전실어증, 운동성실어증으로 의사소통 불가</li></ul></li><li><strong>뚜렷한</strong><ul><li>언어평가 상 자음정확도 <input class="blank" id="b93" data-ans="50%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b93">▶ 50%</span> 미만</li><li>언어평가 상 표현언어지수 <input class="blank" id="b94" data-ans="25" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b94">▶ 25</span> 미만</li></ul></li><li><strong>약간</strong><ul><li>언어평가 상 자음정확도 <input class="blank" id="b95" data-ans="75%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b95">▶ 75%</span> 미만</li><li>언어평가 상 표현언어지수 <input class="blank" id="b96" data-ans="65" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b96">▶ 65</span> 미만</li></ul></li></ul><div class="note">자음정확도: <strong>30 미만=심한, 50 미만=뚜렷한, 75 미만=약간</strong>. 표현언어지수: 25 미만=뚜렷한, 65 미만=약간.</div></div>
+      <div class="sec-result" id="sec-result-4"></div>
+    </div>
+  </div>
+  <div class="section" id="sec5">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">05</span>
+      <h2>외모의 추상 판정기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-5">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(5)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(5)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 장해판정기준</div><ul class="content-list"><li>① 외모의 범위 : <input class="blank" id="b97" data-ans="얼굴" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b97">▶ 얼굴</span>(눈, 코, 귀, 입 포함), <input class="blank" id="b98" data-ans="머리" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b98">▶ 머리</span>, <input class="blank" id="b99" data-ans="목" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b99">▶ 목</span></li><li>② 추상장해 : 성형수술(반흔성형술, 레이저치료 등 포함)을 시행한 후에도 <input class="blank" id="b100" data-ans="영구히" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b100">▶ 영구히</span> 남게 되는 상태의 추상</li><li>③ 추상을 남긴 때 : 상처의 흔적, 화상 등으로 피부의 변색, 모발의 결손, 조직(뼈, 피부 등)의 결손 및 함몰 등으로 성형수술을 하여도 더 이상 추상이 없어지지 않는 경우</li><li>④ 추상의 평가<ul><li>각 판정부위(얼굴, 머리, 목) 내의 다발성 반흔의 길이 또는 면적 <input class="blank" id="b101" data-ans="합산" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b101">▶ 합산</span></li><li>길이 <input class="blank" id="b102" data-ans="5mm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b102">▶ 5mm</span> 미만 반흔 합산 대상에서 제외</li><li>얼굴과 머리 또는 목 부위에 걸쳐 있는 경우 : 머리 또는 목의 <input class="blank" id="b103" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b103">▶ 1/2</span>을 얼굴의 추상 간주</li></ul></li></ul><div class="note">5mm 미만 반흔은 합산 제외! 얼굴+머리에 걸친 흉터는 머리 부분의 1/2만 얼굴로 계산.</div></div><div class="sub"><div class="sub-title">(2) 부위별 기준 비교 & (3) 손바닥 크기</div><div class="tbl-wrap"><table><thead><tr><th>부위</th><th>항목</th><th>지급률(%)</th><th>손바닥</th><th>추상반흔</th><th>조직함몰</th><th>코의 결손</th></tr></thead><tbody><tr><td>얼굴</td><td>뚜렷한</td><td><input class="blank" id="b104" data-ans="15" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b104">▶ 15</span></td><td><input class="blank" id="b105" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b105">▶ 1/2</span></td><td><input class="blank" id="b106" data-ans="10cm" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b106">▶ 10cm</span></td><td><input class="blank" id="b107" data-ans="5cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b107">▶ 5cm</span></td><td><input class="blank" id="b108" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b108">▶ 1/2</span></td></tr><tr><td>얼굴</td><td>약간</td><td><input class="blank" id="b109" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b109">▶ 5</span></td><td><input class="blank" id="b110" data-ans="1/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b110">▶ 1/4</span></td><td><input class="blank" id="b111" data-ans="5cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b111">▶ 5cm</span></td><td><input class="blank" id="b112" data-ans="2cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b112">▶ 2cm</span></td><td><input class="blank" id="b113" data-ans="1/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b113">▶ 1/4</span></td></tr><tr><td>머리</td><td>뚜렷한</td><td><input class="blank" id="b114" data-ans="15" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b114">▶ 15</span></td><td><input class="blank" id="b115" data-ans="1" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b115">▶ 1</span></td><td>—</td><td>—</td><td>—</td></tr><tr><td>머리</td><td>약간</td><td><input class="blank" id="b116" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b116">▶ 5</span></td><td><input class="blank" id="b117" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b117">▶ 1/2</span></td><td>—</td><td>—</td><td>—</td></tr><tr><td>목</td><td>뚜렷한</td><td><input class="blank" id="b118" data-ans="15" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b118">▶ 15</span></td><td><input class="blank" id="b119" data-ans="1" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b119">▶ 1</span></td><td>—</td><td>—</td><td>—</td></tr><tr><td>목</td><td>약간</td><td><input class="blank" id="b120" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b120">▶ 5</span></td><td><input class="blank" id="b121" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b121">▶ 1/2</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>연령</th><th>손바닥 크기</th><th>1/2</th><th>1/4</th></tr></thead><tbody><tr><td>12세 이상 성인</td><td><input class="blank" id="b122" data-ans="8 × 10cm" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b122">▶ 8 × 10cm</span></td><td><input class="blank" id="b123" data-ans="40㎠" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b123">▶ 40㎠</span></td><td><input class="blank" id="b124" data-ans="20㎠" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b124">▶ 20㎠</span></td></tr><tr><td>6세~11세</td><td><input class="blank" id="b125" data-ans="6 × 8cm" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b125">▶ 6 × 8cm</span></td><td><input class="blank" id="b126" data-ans="24㎠" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b126">▶ 24㎠</span></td><td><input class="blank" id="b127" data-ans="12㎠" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b127">▶ 12㎠</span></td></tr><tr><td>6세 미만</td><td><input class="blank" id="b128" data-ans="4 × 6cm" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b128">▶ 4 × 6cm</span></td><td><input class="blank" id="b129" data-ans="12㎠" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b129">▶ 12㎠</span></td><td><input class="blank" id="b130" data-ans="6㎠" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b130">▶ 6㎠</span></td></tr></tbody></table></div><div class="note">얼굴·머리·목 모두 뚜렷한 15%, 약간 5%로 같음. 차이는 기준 면적. 얼굴=손바닥 1/2, 머리·목=손바닥 1개. 성인 손바닥=8×10=80㎠.</div></div>
+      <div class="sec-result" id="sec-result-5"></div>
+    </div>
+  </div>
+  <div class="section" id="sec6">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">06</span>
+      <h2>척추(등뼈)의 장해 평가 기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-6">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(6)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(6)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 운동장해 기준</div><div class="tbl-wrap"><table><thead><tr><th>등급</th><th>지급률</th><th>기준</th></tr></thead><tbody><tr><td><input class="blank" id="b131" data-ans="심한" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b131">▶ 심한</span></td><td><input class="blank" id="b132" data-ans="40%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b132">▶ 40%</span></td><td><input class="blank" id="b133" data-ans="4개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b133">▶ 4개</span> 이상 척추체 유합 또는 고정 / 머리뼈, 제1경추, 제2경추 모두 유합 또는 고정</td></tr><tr><td><input class="blank" id="b134" data-ans="뚜렷한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b134">▶ 뚜렷한</span></td><td><input class="blank" id="b135" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b135">▶ 30%</span></td><td><input class="blank" id="b136" data-ans="3개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b136">▶ 3개</span>의 척추체 유합 또는 고정 / 머리뼈+제1경추 유합 또는 고정 / 제1경추+제2경추 유합 또는 고정 / BDI 이상 전위 / ADI 이상 전위</td></tr><tr><td><input class="blank" id="b137" data-ans="약간" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b137">▶ 약간</span></td><td><input class="blank" id="b138" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b138">▶ 10%</span></td><td><input class="blank" id="b139" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b139">▶ 2개</span>의 척추체 유합 또는 고정(머리뼈와 상위목뼈 제외)</td></tr></tbody></table></div><ul class="content-list"><li>① 척추체에서 횡돌기 및 <input class="blank" id="b140" data-ans="극돌기" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b140">▶ 극돌기</span>는 제외</li><li>② 만곡변화는 <input class="blank" id="b141" data-ans="Cobb&#39;s Angle" style="width:184px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b141">▶ Cobb&#39;s Angle</span>에 따라 골절 척추체의 상·하 인접 정상 척추체를 포함하여 측정</li><li>③ 압박률 : 인접 상·하부 정상 척추체의 전방 높이의 <input class="blank" id="b142" data-ans="평균" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b142">▶ 평균</span>에 대한 골절된 척추체 전방 높이의 감소비</li><li>④ 두 개 이상의 운동단위에서 장해가 발생한 경우 그 중 <input class="blank" id="b143" data-ans="가장 높은" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b143">▶ 가장 높은</span> 지급률 적용</li></ul><div class="note">유합/고정 개수: 2개=약간(10%), 3개=뚜렷한(30%), 4개 이상=심한(40%). BDI/ADI 이상 전위 = 뚜렷한.</div></div><div class="sub"><div class="sub-title">(2) 기형장해</div><div class="tbl-wrap"><table><thead><tr><th>등급</th><th>지급률</th><th>전만/후만</th><th>측만</th><th>압박률</th></tr></thead><tbody><tr><td><input class="blank" id="b144" data-ans="심한" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b144">▶ 심한</span></td><td><input class="blank" id="b145" data-ans="50%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b145">▶ 50%</span></td><td><input class="blank" id="b146" data-ans="35° 이상" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b146">▶ 35° 이상</span></td><td><input class="blank" id="b147" data-ans="20° 이상" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b147">▶ 20° 이상</span></td><td>1개 <input class="blank" id="b148" data-ans="60" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b148">▶ 60</span> / 2개 이상 합 <input class="blank" id="b149" data-ans="90" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b149">▶ 90</span></td></tr><tr><td><input class="blank" id="b150" data-ans="뚜렷한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b150">▶ 뚜렷한</span></td><td><input class="blank" id="b151" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b151">▶ 30%</span></td><td><input class="blank" id="b152" data-ans="15° 이상" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b152">▶ 15° 이상</span></td><td><input class="blank" id="b153" data-ans="10° 이상" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b153">▶ 10° 이상</span></td><td>1개 <input class="blank" id="b154" data-ans="40" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b154">▶ 40</span> / 2개 이상 합 <input class="blank" id="b155" data-ans="60" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b155">▶ 60</span></td></tr><tr><td><input class="blank" id="b156" data-ans="약간" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b156">▶ 약간</span></td><td><input class="blank" id="b157" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b157">▶ 15%</span></td><td><input class="blank" id="b158" data-ans="경도" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b158">▶ 경도</span></td><td>—</td><td>1개 <input class="blank" id="b159" data-ans="20" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b159">▶ 20</span> / 2개 이상 합 <input class="blank" id="b160" data-ans="40" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b160">▶ 40</span></td></tr></tbody></table></div><div class="note">기형 최고 = 심한 50% (운동장해 40%보다 높음!). Cobb's Angle로 측정. 압박률: 1개 기준 20/40/60%, 2개 이상 합산 40/60/90%.</div></div><div class="sub"><div class="sub-title">(3) 추간판탈출증</div><ul class="content-list"><li>① 추간판탈출증으로 인한 신경 장해는 수술 또는 시술(비수술적 치료) 후 <input class="blank" id="b161" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b161">▶ 6개월</span> 이상 지난 후 평가</li><li>② 신경학적 검사 상 저린감이나 방사통 등 신경자극증상의 원인으로 CT, MRI 등 영상검사에서 추간판탈출증이 확인된 경우, 수술 여부에 관계없이 <input class="blank" id="b162" data-ans="운동장해" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b162">▶ 운동장해</span> 및 <input class="blank" id="b163" data-ans="기형장해" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b163">▶ 기형장해</span>로 평가하지 않는다.</li></ul><div class="tbl-wrap"><table><thead><tr><th>등급</th><th>지급률</th><th>기준</th></tr></thead><tbody><tr><td><input class="blank" id="b164" data-ans="심한" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b164">▶ 심한</span></td><td><input class="blank" id="b165" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b165">▶ 20%</span></td><td>추간판 <input class="blank" id="b166" data-ans="2마디" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b166">▶ 2마디</span> 이상(or 1마디 <input class="blank" id="b167" data-ans="2회" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b167">▶ 2회</span> 이상) 수술 + <input class="blank" id="b168" data-ans="마미신경증후군" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b168">▶ 마미신경증후군</span> + 하지의 현저한 마비(or 대소변 장해)</td></tr><tr><td><input class="blank" id="b169" data-ans="뚜렷한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b169">▶ 뚜렷한</span></td><td><input class="blank" id="b170" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b170">▶ 15%</span></td><td>추간판 <input class="blank" id="b171" data-ans="1마디" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b171">▶ 1마디</span> 수술 + 신경근 병증 소견 지속(신경생리검사) + 척추 신경근의 <input class="blank" id="b172" data-ans="불완전 마비" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b172">▶ 불완전 마비</span></td></tr><tr><td><input class="blank" id="b173" data-ans="약간" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b173">▶ 약간</span></td><td><input class="blank" id="b174" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b174">▶ 10%</span></td><td>추간판탈출증 확인 + <input class="blank" id="b175" data-ans="신경근 병증" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b175">▶ 신경근 병증</span> 소견 지속(신경생리검사)</td></tr></tbody></table></div><div class="note"><strong>디스크는 운동/기형 장해가 아니라 별도 항목!</strong> 마미신경증후군: 척수 끝 신경 눌려 하지마비·대소변 장해. 수술 없이도 신경근 병증 지속 시 약간(10%) 인정.</div></div>
+      <div class="sec-result" id="sec-result-6"></div>
+    </div>
+  </div>
+  <div class="section" id="sec7">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">07</span>
+      <h2>체간골의 장해 평가기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-7">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(7)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(7)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 체간골의 범위</div><p><input class="blank" id="b176" data-ans="어깨뼈(견갑골)" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b176">▶ 어깨뼈(견갑골)</span>, <input class="blank" id="b177" data-ans="골반뼈" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b177">▶ 골반뼈</span>(장골, 제2천추 이하의 천골, 미골, 좌골 포함), <input class="blank" id="b178" data-ans="빗장뼈(쇄골)" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b178">▶ 빗장뼈(쇄골)</span>, <input class="blank" id="b179" data-ans="가슴뼈(흉골)" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b179">▶ 가슴뼈(흉골)</span>, <input class="blank" id="b180" data-ans="갈비뼈(늑골)" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b180">▶ 갈비뼈(늑골)</span> - 모두 동일한 부위</p><div class="note">암기: <strong>"어골빗가갈"</strong> — 어깨뼈·골반뼈·빗장뼈·가슴뼈·갈비뼈. 팔다리 제외한 몸통 뼈들.</div></div><div class="sub"><div class="sub-title">(2) 갈비뼈의 기형</div><ul class="content-list"><li>① 그 개수와 정도, 부위 등 관계없이 전체를 일괄하여 <input class="blank" id="b181" data-ans="하나" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b181">▶ 하나</span>의 장해로 취급</li><li>② 다발성 늑골 기형의 경우 각각의 각 변형을 <input class="blank" id="b182" data-ans="합산하지 않고" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b182">▶ 합산하지 않고</span> 그 중 <input class="blank" id="b183" data-ans="높은" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b183">▶ 높은</span> 각 변형을 기준으로 평가</li></ul><div class="note">갈비뼈는 여러 개 망가져도 합산 안 하고 가장 심한 것 하나로만 평가.</div></div><div class="tbl-wrap"><table><thead><tr><th>항목</th><th>기준</th><th>지급률</th></tr></thead><tbody><tr><td>골반뼈의 뚜렷한 기형</td><td>천장관절 또는 치골문합부가 분리된 상태로 치유 / 좌골이 <input class="blank" id="b184" data-ans="2.5cm" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b184">▶ 2.5cm</span> 이상 분리된 부정유합 / 육안으로 변형을 명백하게 알 수 있을 정도(방사선 검사로 측정한 각 변형 <input class="blank" id="b185" data-ans="20°" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b185">▶ 20°</span> 이상) / 미골의 기형: 방사선 검사로 특정한 각 변형이 <input class="blank" id="b186" data-ans="70°" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b186">▶ 70°</span> 이상</td><td><input class="blank" id="b187" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b187">▶ 15%</span></td></tr><tr><td>어깨뼈의 뚜렷한 기형</td><td>방사선 검사로 측정한 각 변형이 <input class="blank" id="b188" data-ans="20°" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b188">▶ 20°</span> 이상</td><td><input class="blank" id="b189" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b189">▶ 15%</span></td></tr><tr><td>빗장뼈, 가슴뼈, 갈비뼈의 뚜렷한 기형</td><td>—</td><td><input class="blank" id="b190" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b190">▶ 10%</span></td></tr></tbody></table></div><div class="note">골반뼈·어깨뼈=15% / 빗장뼈·가슴뼈·갈비뼈=10%. 미골(꼬리뼈)은 70°로 기준이 훨씬 높음.</div>
+      <div class="sec-result" id="sec-result-7"></div>
+    </div>
+  </div>
+  <div class="section" id="sec8">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">08</span>
+      <h2>팔 & 다리의 장해 판정기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-8">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(8)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(8)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 장해 판정기준</div><ul class="content-list"><li>① 골절부에 금속내고정물이 기능장해의 원인이 되는 때에는 그 내고정물 등이 <input class="blank" id="b191" data-ans="제거된 후" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b191">▶ 제거된 후</span> 장해를 판정. 단, 제거가 불가능한 경우에는 고정물이 있는 상태에서 장해 평가</li><li>② 관절을 사용하지 않아 발생한 <input class="blank" id="b192" data-ans="일시적인" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b192">▶ 일시적인</span> 기능장해는 장해평가 제외</li><li>③ 판정부위<ul><li>팔의 3대 관절 : <input class="blank" id="b193" data-ans="어깨관절(견관절)" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b193">▶ 어깨관절(견관절)</span>, <input class="blank" id="b194" data-ans="팔꿈치관절(주관절)" style="width:156px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b194">▶ 팔꿈치관절(주관절)</span>, <input class="blank" id="b195" data-ans="손목관절(완관절)" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b195">▶ 손목관절(완관절)</span></li><li>다리의 3대 관절 : <input class="blank" id="b196" data-ans="엉덩이관절(고관절)" style="width:156px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b196">▶ 엉덩이관절(고관절)</span>, <input class="blank" id="b197" data-ans="무릎관절(슬관절)" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b197">▶ 무릎관절(슬관절)</span>, <input class="blank" id="b198" data-ans="발목관절(족관절)" style="width:142px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b198">▶ 발목관절(족관절)</span></li></ul></li><li>④ 1상지(팔&손가락) 또는 1하지(다리&발가락)의 후유장해 지급률은 각각 합산하되, 지급률은 <input class="blank" id="b199" data-ans="60%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b199">▶ 60%</span> 한도</li></ul><div class="note">팔: 어깨-팔꿈치-손목 / 다리: 엉덩이-무릎-발목. 1상지/1하지 합산 상한 = 60%.</div></div><div class="sub"><div class="sub-title">(2) 절단장해</div><p><input class="blank" id="b200" data-ans="손목" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b200">▶ 손목</span>(<input class="blank" id="b201" data-ans="발목" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b201">▶ 발목</span>)관절부터 심장에 가까운 쪽에서 절단된 때를 말하며, <input class="blank" id="b202" data-ans="팔꿈치" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b202">▶ 팔꿈치</span>(<input class="blank" id="b203" data-ans="무릎" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b203">▶ 무릎</span>)관절 상부에서 절단된 경우 포함</p></div><div class="sub"><div class="sub-title">(3)~(4) 관절기능장해 / 가관절장해</div><div class="tbl-wrap"><table><thead><tr><th>운동장해</th><th>동요장해(다리만)</th><th>근전도 & 근력</th><th>지급률</th></tr></thead><tbody><tr><td><input class="blank" id="b204" data-ans="완전 강직" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b204">▶ 완전 강직</span></td><td>—</td><td>완전손상 & <input class="blank" id="b205" data-ans="0" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b205">▶ 0</span>등급</td><td><input class="blank" id="b206" data-ans="완전(30%)" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b206">▶ 완전(30%)</span></td></tr><tr><td><input class="blank" id="b207" data-ans="1/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b207">▶ 1/4</span> 이하 제한 or 인공관절 or 인공골두</td><td><input class="blank" id="b208" data-ans="15mm" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b208">▶ 15mm</span> 이상</td><td>완전손상 & <input class="blank" id="b209" data-ans="1" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b209">▶ 1</span>등급</td><td><input class="blank" id="b210" data-ans="심한(20%)" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b210">▶ 심한(20%)</span></td></tr><tr><td><input class="blank" id="b211" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b211">▶ 1/2</span> 이하 제한</td><td><input class="blank" id="b212" data-ans="10mm" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b212">▶ 10mm</span> 이상</td><td>불완전손상 & <input class="blank" id="b213" data-ans="2" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b213">▶ 2</span>등급</td><td><input class="blank" id="b214" data-ans="뚜렷한(10%)" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b214">▶ 뚜렷한(10%)</span></td></tr><tr><td><input class="blank" id="b215" data-ans="3/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b215">▶ 3/4</span> 이하 제한</td><td><input class="blank" id="b216" data-ans="5mm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b216">▶ 5mm</span> 이상</td><td>불완전손상 & <input class="blank" id="b217" data-ans="3" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b217">▶ 3</span>등급</td><td><input class="blank" id="b218" data-ans="약간(5%)" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b218">▶ 약간(5%)</span></td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>가관절장해</th><th>대상</th><th>지급률</th></tr></thead><tbody><tr><td><input class="blank" id="b219" data-ans="양쪽" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b219">▶ 양쪽</span></td><td>두 팔의 손목 이상, 두 다리의 발목 이상</td><td><input class="blank" id="b220" data-ans="100%" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b220">▶ 100%</span></td></tr><tr><td><input class="blank" id="b221" data-ans="한쪽" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b221">▶ 한쪽</span></td><td>한 팔의 손목 이상, 한 다리의 발목 이상</td><td><input class="blank" id="b222" data-ans="60%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b222">▶ 60%</span></td></tr></tbody></table></div><div class="note"><strong>가관절</strong>: 뼈가 붙지 않고 가짜 관절처럼 움직이는 상태(불유합). 동요장해: 5/10/15mm 기준 외워.</div></div><div class="sub"><div class="sub-title">(5) 기형장해</div><div class="tbl-wrap"><table><thead><tr><th></th><th>뚜렷한 기형</th><th>약한 기형</th><th>지급률</th></tr></thead><tbody><tr><td>팔</td><td>상완골, 요골과 척골의 <input class="blank" id="b223" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b223">▶ 2개</span> 뼈 모두</td><td>요골과 척골 중 어느 한 뼈</td><td>뚜렷 <input class="blank" id="b224" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b224">▶ 20%</span> / 약간 <input class="blank" id="b225" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b225">▶ 10%</span></td></tr><tr><td>다리</td><td>대퇴골, 경골과 비골의 <input class="blank" id="b226" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b226">▶ 2개</span> 뼈 모두</td><td>경골과 종아리뼈 중 어느 한 뼈</td><td>뚜렷 <input class="blank" id="b227" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b227">▶ 20%</span> / 약간 <input class="blank" id="b228" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b228">▶ 10%</span></td></tr></tbody></table></div><ul class="content-list"><li>① 팔 - 상완골 or 요골과 척골에 변형이 남아 정상에 비해 부정유합된 각 변형이 <input class="blank" id="b229" data-ans="15°" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b229">▶ 15°</span> 이상</li><li>② 다리 - 대퇴골 or 경골(<input class="blank" id="b230" data-ans="비골X" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b230">▶ 비골X</span>)에 기형이 남아 정상에 비해 부정유합된 각 변형이 <input class="blank" id="b231" data-ans="15°" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b231">▶ 15°</span> 이상</li></ul></div><div class="sub"><div class="sub-title">(6) 단축장해(다리만 해당)</div><p>다리 길이의 단축 또는 과신장은 <input class="blank" id="b232" data-ans="스캐노그램" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b232">▶ 스캐노그램</span>을 통하여 측정</p><div class="tbl-wrap"><table><thead><tr><th>기준</th><th>지급률</th></tr></thead><tbody><tr><td>한 다리가 <input class="blank" id="b233" data-ans="5cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b233">▶ 5cm</span> 이상 짧아지거나 길어진 때</td><td><input class="blank" id="b234" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b234">▶ 30%</span></td></tr><tr><td>한 다리가 <input class="blank" id="b235" data-ans="3cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b235">▶ 3cm</span> 이상 짧아지거나 길어진 때</td><td><input class="blank" id="b236" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b236">▶ 15%</span></td></tr><tr><td>한 다리가 <input class="blank" id="b237" data-ans="1cm" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b237">▶ 1cm</span> 이상 짧아지거나 길어진 때</td><td><input class="blank" id="b238" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b238">▶ 5%</span></td></tr></tbody></table></div><div class="note">단축장해는 다리만! 스캐노그램으로 측정. 5cm=30%, 3cm=15%, 1cm=5%.</div></div>
+      <div class="sec-result" id="sec-result-8"></div>
+    </div>
+  </div>
+  <div class="section" id="sec9">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">09</span>
+      <h2>손가락 & 발가락의 장해 판정기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-9">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(9)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(9)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 절단장해</div><ul class="content-list"><li>① 전부상실 : <input class="blank" id="b239" data-ans="제1지관절" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b239">▶ 제1지관절</span>(첫 번째에서는 지관절)로부터 심장에서 <input class="blank" id="b240" data-ans="가까운" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b240">▶ 가까운</span> 쪽으로 절단</li><li>② 일부상실<ul><li><input class="blank" id="b241" data-ans="제1지관절" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b241">▶ 제1지관절</span>(엄지에서는 지관절)로부터 심장에서 <input class="blank" id="b242" data-ans="먼" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b242">▶ 먼</span> 쪽으로 절단</li><li>제외 : 뼈 단면 불규칙해진 상태, 손(발)가락 길이 단축 없이 <input class="blank" id="b243" data-ans="골편" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b243">▶ 골편</span>만 떨어진 상태</li></ul></li><li>③ <input class="blank" id="b244" data-ans="리스프랑관절" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b244">▶ 리스프랑관절</span> 이상 : 족근-중족골간 관절 이상에서 절단</li></ul><div class="note">전부상실=DIP 기준 심장 쪽. 일부상실=끄트머리만. 리스프랑=발 중간 관절 이상 절단.</div></div><div class="sub"><div class="sub-title">(2) 운동장해</div><ul class="content-list"><li>① 손가락의 뚜렷한 장해<ul><li>엄지 : 중수지관절 또는 지관절의 굴신운동영역이 정상 운동영역의 <input class="blank" id="b245" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b245">▶ 1/2</span> 이하</li><li>기타 : 제1, 제2지관절의 굴신운동영역을 합산하여 정상운동영역의 <input class="blank" id="b246" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b246">▶ 1/2</span> 이하 또는 중수지관절의 굴신운동영역이 정상운동영역의 1/2 이하</li></ul></li><li>② 발가락의 뚜렷한 장해<ul><li>엄지 : 중족지관절과 지관절의 굴신운동범위 합계가 정상 운동가능영역의 <input class="blank" id="b247" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b247">▶ 1/2</span> 이하</li><li>기타 : 중족지관절의 <input class="blank" id="b248" data-ans="신전(배굴)" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b248">▶ 신전(배굴)</span>운동범위가 정상의 1/2 이하</li></ul></li><li>③ 한 손(발)가락에 장해가 생기고 다른 손(발)가락에 장해가 발생한 경우 지급률은 <input class="blank" id="b249" data-ans="각각 적용하여 합산" style="width:156px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b249">▶ 각각 적용하여 합산</span></li></ul></div><div class="tbl-wrap"><table><thead><tr><th></th><th>전부상실</th><th>일부상실</th><th>리스프랑관절 이상</th><th>운동장해(뚜렷)-엄지</th><th>운동장해(뚜렷)-기타</th></tr></thead><tbody><tr><td>손가락</td><td><input class="blank" id="b250" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b250">▶ 15%</span></td><td><input class="blank" id="b251" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b251">▶ 10%</span></td><td>—</td><td><input class="blank" id="b252" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b252">▶ 10%</span></td><td><input class="blank" id="b253" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b253">▶ 5%</span></td></tr><tr><td>발가락</td><td><input class="blank" id="b254" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b254">▶ 10%</span></td><td><input class="blank" id="b255" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b255">▶ 5%</span></td><td><input class="blank" id="b256" data-ans="8%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b256">▶ 8%</span></td><td><input class="blank" id="b257" data-ans="8%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b257">▶ 8%</span></td><td><input class="blank" id="b258" data-ans="3%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b258">▶ 3%</span></td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>운동장해</th><th>손가락</th><th>발가락</th></tr></thead><tbody><tr><td>한 손/발의 첫 번째 손(발)가락에 뚜렷한 장해</td><td><input class="blank" id="b259" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b259">▶ 10%</span></td><td><input class="blank" id="b260" data-ans="8%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b260">▶ 8%</span></td></tr><tr><td>한 손/발의 첫 번째 손(발)가락 외에 뚜렷한 장해</td><td><input class="blank" id="b261" data-ans="5%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b261">▶ 5%</span></td><td><input class="blank" id="b262" data-ans="3%" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b262">▶ 3%</span></td></tr><tr><td>한 손/발의 5개 손(발)가락 모두에 뚜렷한 장해</td><td><input class="blank" id="b263" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b263">▶ 30%</span></td><td><input class="blank" id="b264" data-ans="20%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b264">▶ 20%</span></td></tr></tbody></table></div><div class="note">손 > 발 지급률. 엄지 > 나머지. 5개 전부 운동장해: 손 30%, 발 20%.</div>
+      <div class="sec-result" id="sec-result-9"></div>
+    </div>
+  </div>
+  <div class="section" id="sec10">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">10</span>
+      <h2>흉·복부 장기 및 비뇨생식기의 장해 판정기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-10">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(10)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(10)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">판정 시 유의사항</div><ul class="content-list"><li>① 장해항목에 명기되지 않은 기타 장해상태에 대해서는 <input class="blank" id="b265" data-ans="ADLs 제한 장해평가표" style="width:198px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b265">▶ ADLs 제한 장해평가표</span>에 해당하는 장해가 있을 때 해당 장해 지급률 준용</li><li>② 장기간의 간병이 필요한 <input class="blank" id="b266" data-ans="만성질환" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b266">▶ 만성질환</span>(만성간질환, 만성폐쇄성폐질환 등)은 장해의 평가 대상으로 인정 X</li><li>③ 흉복부, 비뇨생식기계 장해는 질병 또는 외상의 <input class="blank" id="b267" data-ans="직접 결과" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b267">▶ 직접 결과</span>로 인한 장해 의미</li><li>④ <input class="blank" id="b268" data-ans="노화" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b268">▶ 노화</span>에 의한 기능장해 또는 질병이나 외상이 없는 상태에서 <input class="blank" id="b269" data-ans="예방적" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b269">▶ 예방적</span>으로 장기를 절제, 적출한 경우는 장해 X</li></ul><div class="note">만성질환·예방적 절제는 장해 아님. ADLs: 일상생활 수행 능력.</div></div><div class="tbl-wrap"><table><thead><tr><th>등급</th><th>지급률</th><th>해당 상태</th></tr></thead><tbody><tr><td><input class="blank" id="b270" data-ans="심장기능상실" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b270">▶ 심장기능상실</span></td><td><input class="blank" id="b271" data-ans="100%" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b271">▶ 100%</span></td><td>심장 이식을 한 경우</td></tr><tr><td><input class="blank" id="b272" data-ans="기능상실" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b272">▶ 기능상실</span></td><td><input class="blank" id="b273" data-ans="75%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b273">▶ 75%</span></td><td>폐, 신장 또는 간장의 장기이식을 한 경우 / 혈액투석, 복막투석 등 의료처치를 <input class="blank" id="b274" data-ans="평생토록" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b274">▶ 평생토록</span> 받아야 할 때 / 방광의 저장기능과 배뇨기능 완전 상실</td></tr><tr><td><input class="blank" id="b275" data-ans="심한 장해" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b275">▶ 심한 장해</span></td><td><input class="blank" id="b276" data-ans="50%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b276">▶ 50%</span></td><td>위, 대장 또는 췌장의 <input class="blank" id="b277" data-ans="전부" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b277">▶ 전부</span> 절제 / 소장 <input class="blank" id="b278" data-ans="3/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b278">▶ 3/4</span> 이상 절제 또는 절제한 소장 길이 <input class="blank" id="b279" data-ans="3m" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b279">▶ 3m</span> 이상 / 간장 <input class="blank" id="b280" data-ans="3/4" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b280">▶ 3/4</span> 이상 절제 / 양쪽 고환 또는 양쪽 난소 상실</td></tr><tr><td><input class="blank" id="b281" data-ans="뚜렷한 장해" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b281">▶ 뚜렷한 장해</span></td><td><input class="blank" id="b282" data-ans="30%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b282">▶ 30%</span></td><td>한쪽 폐 또는 한쪽 신장 전부 절제 / 방광 기능상실로 영구적인 요도루, 방광루, 요관 장문합 상태 / 위, 췌장 <input class="blank" id="b283" data-ans="50%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b283">▶ 50%</span> 이상 절제 / 대장절제 항문 괄약근 기능장해로 영구적으로 장루, 인공항문 설치 / 심장기능 이상으로 <input class="blank" id="b284" data-ans="인공심박동기" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b284">▶ 인공심박동기</span> 영구 삽입 / 요도괄약근 기능장해로 영구적으로 <input class="blank" id="b285" data-ans="인공요도괄약근" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b285">▶ 인공요도괄약근</span> 설치</td></tr><tr><td><input class="blank" id="b286" data-ans="약간의 장해" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b286">▶ 약간의 장해</span></td><td><input class="blank" id="b287" data-ans="15%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b287">▶ 15%</span></td><td>영구적인 간헐적 인공요도 필요(방광 용량 <input class="blank" id="b288" data-ans="50cc" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b288">▶ 50cc</span> 이하 위축, 요도협착, 배뇨기능 상실) / 음경 <input class="blank" id="b289" data-ans="1/2" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b289">▶ 1/2</span> 이상 결손 또는 질구 협착으로 성생활 불가 / 폐질환 후 폐기능 검사(PFT) 상 폐환기 기능이 정상예측치의 <input class="blank" id="b290" data-ans="40%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b290">▶ 40%</span> 이하로 저하</td></tr></tbody></table></div><div class="note">심장이식만 100%. 다른 장기이식=75%. 소장: 3/4 이상 OR 3m 이상=심한(50%). 한쪽 폐·신장 전부=뚜렷한(30%). 폐기능 40% 이하=약간(15%).</div>
+      <div class="sec-result" id="sec-result-10"></div>
+    </div>
+  </div>
+  <div class="section" id="sec11">
+    <div class="section-header" onclick="toggleSection(this)">
+      <span class="sec-num">11</span>
+      <h2>신경계·정신행동 장해 평가기준</h2>
+      <span class="sec-score-inline" id="sec-score-inline-11">?</span>
+      <span class="toggle">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="sec-actions">
+        <button class="btn btn-sec-check btn" onclick="checkSection(11)">이 파트 채점</button>
+        <button class="btn btn-sec-reset btn" onclick="resetSection(11)">이 파트 초기화</button>
+      </div><div class="sub"><div class="sub-title">(1) 신경계 장해</div><ul class="content-list"><li>① 뇌, 척수 및 말초신경계 손상으로 ADLs 제한 장해평가표의 <input class="blank" id="b291" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b291">▶ 5</span>가지 기본동작 중 <input class="blank" id="b292" data-ans="하나" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b292">▶ 하나</span> 이상의 동작이 제한되었을 때를 의미</li><li>② ADLs 제한 장해평가표 상 지급률이 <input class="blank" id="b293" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b293">▶ 10%</span> 미만인 경우 보장대상 장해 인정 X</li><li>③ 신경계의 장해로 발생하는 다른 신체부위의 장해(눈, 귀, 코, 팔, 다리 등)는 해당 장해로도 평가하고 그 중 <input class="blank" id="b294" data-ans="높은" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b294">▶ 높은</span> 지급률 적용</li><li>④ 뇌졸중, 뇌손상, 척수 및 신경계 질환 등은 발병 또는 외상 후 <input class="blank" id="b295" data-ans="12개월" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b295">▶ 12개월</span> 동안 지속적 치료 후 장해 평가</li><li>⑤ 장해 평가 유보 : <input class="blank" id="b296" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b296">▶ 6개월</span> 범위에서<ul><li><input class="blank" id="b297" data-ans="12개월" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b297">▶ 12개월</span>이 지났다고 하더라도 뚜렷하게 기능 향상이 진행되고 있는 경우</li><li>단기간 내에 <input class="blank" id="b298" data-ans="사망" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b298">▶ 사망</span>이 예상되는 경우</li></ul></li><li>⑥ 장해진단 전문의 : <input class="blank" id="b299" data-ans="재활의학과" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b299">▶ 재활의학과</span>, <input class="blank" id="b300" data-ans="신경외과" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b300">▶ 신경외과</span> 또는 <input class="blank" id="b301" data-ans="신경과" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b301">▶ 신경과</span></li></ul><div class="note">ADLs 10% 미만은 장해 인정 X. 12개월 치료 후 평가 원칙 + 계속 회복 중이면 최대 6개월 유보 가능.</div></div><div class="sub"><div class="sub-title">(2) 정신행동 장해</div><ul class="content-list"><li>① 판정시기 : 뇌의 질병 또는 상해 후 <input class="blank" id="b302" data-ans="18개월" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b302">▶ 18개월</span>이 지난 후 판정<ul><li>예외 : 의식상실이 <input class="blank" id="b303" data-ans="1개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b303">▶ 1개월</span> 이상 지속된 경우 <input class="blank" id="b304" data-ans="12개월" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b304">▶ 12개월</span> 지난 후 판정 가능</li></ul></li><li>② 판정원칙 : 장해판정 직전 <input class="blank" id="b305" data-ans="1년" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b305">▶ 1년</span> 이상 충분한 정신건강의학과의 전문적 치료를 받은 후 치료에도 불구하고 장해가 고착되었을 때 판정 → 치료 없이 고정되거나 중하게 된 장해 인정 X</li><li>③ 장해지급률 : 장해판정 직전 1년 이상 지속적인 정신건강의학과 치료(<input class="blank" id="b306" data-ans="3개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b306">▶ 3개월</span> 이상 약물치료 중단 X)</li><li>* 능력장해측정기준 항목 (<input class="blank" id="b307" data-ans="6" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b307">▶ 6</span>가지) : ⅰ) 적절한 <input class="blank" id="b308" data-ans="음식섭취" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b308">▶ 음식섭취</span>, ⅱ) <input class="blank" id="b309" data-ans="청결 유지" style="width:86px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b309">▶ 청결 유지</span>, ⅲ) 적절한 <input class="blank" id="b310" data-ans="대화기술 및 대인관계" style="width:170px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b310">▶ 대화기술 및 대인관계</span>, ⅳ) 규칙적인 <input class="blank" id="b311" data-ans="통원·약물 복용" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b311">▶ 통원·약물 복용</span>, ⅴ) <input class="blank" id="b312" data-ans="금전관리" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b312">▶ 금전관리</span>나 적절한 구매행위, ⅵ) <input class="blank" id="b313" data-ans="대중교통" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b313">▶ 대중교통</span>이나 일반공공시설의 이용</li><li>⑥ 평가 근거 : 뇌자기공명촬영, 뇌전산화촬영, 뇌파 등 <input class="blank" id="b314" data-ans="객관적" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b314">▶ 객관적</span> 근거 기초 → 보호자나 환자의 진술, 감정의의 추정, <input class="blank" id="b315" data-ans="뇌 SPECT" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b315">▶ 뇌 SPECT</span> 등은 인정 X</li><li>⑦ 보상 대상 : 각종 <input class="blank" id="b316" data-ans="기질성" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b316">▶ 기질성</span> 정신장해와 <input class="blank" id="b317" data-ans="외상 후 간질" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b317">▶ 외상 후 간질</span>에 한하여 보상</li><li>⑧ 보장 제외 대상 : <input class="blank" id="b318" data-ans="외상후 스트레스장애" style="width:156px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b318">▶ 외상후 스트레스장애</span>, <input class="blank" id="b319" data-ans="우울증(반응성)" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b319">▶ 우울증(반응성)</span>, 정신분열증(조현병), 편집증, <input class="blank" id="b320" data-ans="조울증(양극성장애)" style="width:156px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b320">▶ 조울증(양극성장애)</span>, 불안장애, 전환장애, 공포장애, 강박장애 등 각종 신경증 및 각종 <input class="blank" id="b321" data-ans="인격장애" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b321">▶ 인격장애</span></li></ul><div class="note">정신행동=18개월 후 판정 (신경계 12개월보다 늦음). <strong>"음청대복금교"</strong> 6가지 능력장해. SPECT 인정 안 됨. PTSD·우울증·조현병·조울증 등은 보장 제외.</div></div><div class="tbl-wrap"><table><thead><tr><th>GAF 점수</th><th>등급</th><th>지급률</th></tr></thead><tbody><tr><td><input class="blank" id="b322" data-ans="30점 이하" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b322">▶ 30점 이하</span></td><td><input class="blank" id="b323" data-ans="극심한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b323">▶ 극심한</span></td><td><input class="blank" id="b324" data-ans="100%" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b324">▶ 100%</span></td></tr><tr><td><input class="blank" id="b325" data-ans="40점 이하" style="width:100px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b325">▶ 40점 이하</span></td><td><input class="blank" id="b326" data-ans="심한" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b326">▶ 심한</span></td><td><input class="blank" id="b327" data-ans="75%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b327">▶ 75%</span></td></tr><tr><td><input class="blank" id="b328" data-ans="50점" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b328">▶ 50점</span> 이하 + 능력장해 <input class="blank" id="b329" data-ans="3개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b329">▶ 3개</span> 이상 독립적 수행 불가</td><td><input class="blank" id="b330" data-ans="뚜렷한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b330">▶ 뚜렷한</span></td><td><input class="blank" id="b331" data-ans="50%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b331">▶ 50%</span></td></tr><tr><td><input class="blank" id="b332" data-ans="60점" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b332">▶ 60점</span> 이하 + 능력장해 <input class="blank" id="b333" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b333">▶ 2개</span> 이상 독립적 수행 불가</td><td><input class="blank" id="b334" data-ans="약간" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b334">▶ 약간</span></td><td><input class="blank" id="b335" data-ans="25%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b335">▶ 25%</span></td></tr><tr><td><input class="blank" id="b336" data-ans="70점" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b336">▶ 70점</span> 이하 + 능력장해 <input class="blank" id="b337" data-ans="2개" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b337">▶ 2개</span> 이상 독립적 수행 불가</td><td><input class="blank" id="b338" data-ans="경미한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b338">▶ 경미한</span></td><td><input class="blank" id="b339" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b339">▶ 10%</span></td></tr></tbody></table></div><div class="note"><strong>GAF</strong>: 전반적 기능 평가 척도. 낮을수록 심함. 30이하=극심(100%), 70이하=경미(10%). 뚜렷한부터는 GAF+능력장해 항목 수 조건 둘 다 필요.</div><div class="sub"><div class="sub-title">(3) 치매</div><ul class="content-list"><li>① 정의 : 정상적으로 성숙한 뇌가 질병이나 외상 후 기질성 손상으로 파괴되어 한 번 획득한 지적기능이 지속적 또는 전반적으로 저하되는 것</li><li>② 평가 시기 : <input class="blank" id="b340" data-ans="18개월" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b340">▶ 18개월</span> 이상 지속적인 치료 후 평가<ul><li>예외 : 이미 극심한 또는 심한 치매로 진행된 경우 <input class="blank" id="b341" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b341">▶ 6개월</span> 지속 치료 후 평가</li></ul></li><li>③ 장해평가 : 전문의(정신건강의학과, 신경과)에 의한 <input class="blank" id="b342" data-ans="임상치매척도(CDR)" style="width:170px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b342">▶ 임상치매척도(CDR)</span> 검사결과에 따름</li></ul><div class="tbl-wrap"><table><thead><tr><th>CDR 척도</th><th>등급</th><th>지급률</th></tr></thead><tbody><tr><td><input class="blank" id="b343" data-ans="5점" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b343">▶ 5점</span></td><td><input class="blank" id="b344" data-ans="극심한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b344">▶ 극심한</span></td><td><input class="blank" id="b345" data-ans="100%" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b345">▶ 100%</span></td></tr><tr><td><input class="blank" id="b346" data-ans="4점" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b346">▶ 4점</span></td><td><input class="blank" id="b347" data-ans="심한" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b347">▶ 심한</span></td><td><input class="blank" id="b348" data-ans="80%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b348">▶ 80%</span></td></tr><tr><td><input class="blank" id="b349" data-ans="3점" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b349">▶ 3점</span></td><td><input class="blank" id="b350" data-ans="뚜렷한" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b350">▶ 뚜렷한</span></td><td><input class="blank" id="b351" data-ans="60%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b351">▶ 60%</span></td></tr><tr><td><input class="blank" id="b352" data-ans="2점" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b352">▶ 2점</span></td><td><input class="blank" id="b353" data-ans="약간" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b353">▶ 약간</span></td><td><input class="blank" id="b354" data-ans="40%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b354">▶ 40%</span></td></tr></tbody></table></div><div class="note"><strong>CDR</strong>: 임상치매척도. CDR 1(경도치매)은 장해 해당 안 됨. CDR 2(약간, 40%)부터 인정. 지급률: 5→100%, 4→80%, 3→60%, 2→40% — 20%씩 차이.</div></div><div class="sub"><div class="sub-title">(4) 뇌전증(간질)</div><ul class="content-list"><li>① 정의 : 돌발적 뇌파이상을 나타내는 뇌질환으로 발작(경련, 의식장해 등) 반복하는 것</li><li>② 빈도 및 양상 : 지속적인 <input class="blank" id="b355" data-ans="항간질제" style="width:72px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b355">▶ 항간질제</span> 약물로도 조절 불가, 진료기록에 기재되어 객관적으로 확인되는 내용 기준</li><li>* 중증발작 : ⅰ) 전신경련 동반 발작 + 쓰러지는 발작, ⅱ) 의식장해 <input class="blank" id="b356" data-ans="3분" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b356">▶ 3분</span> 이상 지속 발작</li><li>* 경증발작 : ⅰ) 운동장해 발생 + 스스로 신체 균형 유지, ⅱ) <input class="blank" id="b357" data-ans="3분" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b357">▶ 3분</span> 이내 정상 회복</li></ul><div class="tbl-wrap"><table><thead><tr><th>등급</th><th>지급률</th><th>기준</th></tr></thead><tbody><tr><td><input class="blank" id="b358" data-ans="심한 간질발작" style="width:114px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b358">▶ 심한 간질발작</span></td><td><input class="blank" id="b359" data-ans="70%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b359">▶ 70%</span></td><td>월 <input class="blank" id="b360" data-ans="8" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b360">▶ 8</span>회 이상의 중증발작 + 연 <input class="blank" id="b361" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b361">▶ 6개월</span> 이상 기간 걸쳐 발생 + 발작 시 유발된 호흡장해, 흡인성 폐렴 등으로 요양관리 필요</td></tr><tr><td><input class="blank" id="b362" data-ans="뚜렷한 간질발작" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b362">▶ 뚜렷한 간질발작</span></td><td><input class="blank" id="b363" data-ans="40%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b363">▶ 40%</span></td><td>월 <input class="blank" id="b364" data-ans="5" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b364">▶ 5</span>회 이상 중증발작 or 월 <input class="blank" id="b365" data-ans="10" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b365">▶ 10</span>회 이상 경증발작 + 연 <input class="blank" id="b366" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b366">▶ 6개월</span> 이상 기간 걸쳐 발생</td></tr><tr><td><input class="blank" id="b367" data-ans="약간의 간질발작" style="width:128px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b367">▶ 약간의 간질발작</span></td><td><input class="blank" id="b368" data-ans="10%" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b368">▶ 10%</span></td><td>월 <input class="blank" id="b369" data-ans="1" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b369">▶ 1</span>회 이상 중증발작 or 월 <input class="blank" id="b370" data-ans="2" style="width:50px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b370">▶ 2</span>회 이상 경증발작 + 연 <input class="blank" id="b371" data-ans="6개월" style="width:58px" autocomplete="off" spellcheck="false"><span class="ans-hint" id="hint-b371">▶ 6개월</span> 이상 기간 걸쳐 발생</td></tr></tbody></table></div><div class="note">중증발작 기준: 쓰러지거나 의식장해 3분 이상. 심한=월8회(70%), 뚜렷한=중증5/경증10(40%), 약간=중증1/경증2(10%). 모두 연 6개월 이상 조건 공통.</div></div>
+      <div class="sec-result" id="sec-result-11"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Toggle sidebar ──
+function toggleSidebar() {
+  const collapsed = document.body.classList.toggle("sidebar-collapsed");
+  document.getElementById("sidebar-toggle").textContent = collapsed ? "▶" : "◀";
+}
+
+// ── Toggle section ──
+function toggleSection(header) {
+  header.classList.toggle("collapsed");
+  header.nextElementSibling.classList.toggle("hidden");
+}
+
+// ── Normalize answer for comparison ──
+function normalize(s) {
+  return s.trim()
+    .replace(/\s+/g, "")
+    .replace(/％/g, "%")
+    .replace(/（/g, "(").replace(/）/g, ")")
+    .replace(/　/g, "")
+    .toLowerCase();
+}
+
+// ── Get all blanks (optionally within a section id) ──
+function getBlanks(secNum) {
+  if (secNum) return document.querySelectorAll(`#sec${secNum} .blank`);
+  return document.querySelectorAll(".blank");
+}
+
+// ── Grade one blank ──
+function gradeBlank(input) {
+  const correct = normalize(input.dataset.ans);
+  const given = normalize(input.value);
+  const hint = document.getElementById("hint-" + input.id);
+  if (input.dataset.revealed === "1") return;
+  if (!given) return;
+  if (given === correct) {
+    input.classList.add("correct");
+    input.classList.remove("wrong");
+    if (hint) hint.classList.remove("show");
+  } else {
+    input.classList.add("wrong");
+    input.classList.remove("correct");
+    if (hint) hint.classList.add("show");
+  }
+}
+
+// ── Check section ──
+function checkSection(num) {
+  const blanks = getBlanks(num);
+  blanks.forEach(gradeBlank);
+  updateSectionScore(num);
+  updateGlobalScore();
+}
+
+// ── Reset section ──
+function resetSection(num) {
+  const blanks = getBlanks(num);
+  blanks.forEach(inp => {
+    inp.value = "";
+    inp.classList.remove("correct","wrong","revealed");
+    inp.dataset.revealed = "";
+    inp.disabled = false;
+    const hint = document.getElementById("hint-" + inp.id);
+    if (hint) hint.classList.remove("show");
+  });
+  const result = document.getElementById(`sec-result-${num}`);
+  if (result) { result.classList.remove("show","perfect","partial","zero"); result.textContent = ""; }
+  document.getElementById(`sec-score-inline-${num}`).textContent = "?";
+  const navScore = document.getElementById(`nav-score-${num}`);
+  if (navScore) { navScore.textContent = "-"; navScore.classList.remove("perfect","partial"); }
+  updateGlobalScore();
+}
+
+// ── Update section score display ──
+function updateSectionScore(num) {
+  const blanks = getBlanks(num);
+  let total = blanks.length, correct = 0;
+  blanks.forEach(inp => { if (inp.classList.contains("correct")) correct++; });
+  const answered = [...blanks].filter(i => i.value.trim() !== "").length;
+
+  const inline = document.getElementById(`sec-score-inline-${num}`);
+  if (inline) inline.textContent = `${correct}/${total}`;
+
+  const navScore = document.getElementById(`nav-score-${num}`);
+  if (navScore) {
+    navScore.textContent = `${correct}/${total}`;
+    navScore.classList.remove("perfect","partial");
+    if (answered > 0) {
+      if (correct === total) navScore.classList.add("perfect");
+      else navScore.classList.add("partial");
+    }
+  }
+
+  const result = document.getElementById(`sec-result-${num}`);
+  if (result && answered > 0) {
+    result.classList.add("show");
+    result.classList.remove("perfect","partial","zero");
+    if (correct === total) {
+      result.classList.add("perfect");
+      result.textContent = `✓ 완벽! ${correct}/${total} 정답`;
+    } else if (correct > 0) {
+      result.classList.add("partial");
+      result.textContent = `△ ${correct}/${total} 정답 — 틀린 것(빨간 칸)을 다시 확인해봐`;
+    } else {
+      result.classList.add("zero");
+      result.textContent = `✗ 0/${total} — 정답 힌트(▶)를 참고해`;
+    }
+  }
+}
+
+// ── Update global score ──
+function updateGlobalScore() {
+  const all = document.querySelectorAll(".blank");
+  let total = all.length, correct = 0;
+  all.forEach(inp => { if (inp.classList.contains("correct")) correct++; });
+  document.getElementById("global-score").textContent = `${correct} / ${total}`;
+  const pct = total ? Math.round(correct / total * 100) : 0;
+  document.getElementById("global-bar").style.width = pct + "%";
+  document.getElementById("global-pct").textContent = pct + "%";
+}
+
+// ── Check all ──
+function checkAll() {
+  for (let i = 1; i <= 11; i++) {
+    checkSection(i);
+  }
+}
+
+// ── Show all answers ──
+function showAll() {
+  if (!confirm("전체 정답을 표시하면 해당 빈칸이 잠깁니다. 계속할까요?")) return;
+  for (let i = 1; i <= 11; i++) showSection(i);
+  updateGlobalScore();
+}
+
+function showSection(num) {
+  const blanks = getBlanks(num);
+  blanks.forEach(inp => {
+    if (!inp.classList.contains("correct")) {
+      inp.value = inp.dataset.ans;
+      inp.classList.remove("wrong","correct");
+      inp.classList.add("revealed");
+      inp.dataset.revealed = "1";
+      const hint = document.getElementById("hint-" + inp.id);
+      if (hint) hint.classList.remove("show");
+    }
+  });
+  updateSectionScore(num);
+}
+
+// ── Reset all ──
+function resetAll() {
+  if (!confirm("전체를 초기화할까요?")) return;
+  for (let i = 1; i <= 11; i++) resetSection(i);
+}
+
+// ── Enter key moves to next blank ──
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    const blanks = [...document.querySelectorAll(".blank")];
+    const idx = blanks.indexOf(document.activeElement);
+    if (idx >= 0 && idx < blanks.length - 1) {
+      blanks[idx + 1].focus();
+    }
+  }
+});
+
+// ── Sidebar active on scroll ──
+const sections = document.querySelectorAll(".section");
+const navLinks = document.querySelectorAll("#sidenav a");
+window.addEventListener("scroll", () => {
+  let current = "";
+  sections.forEach(sec => { if (window.scrollY >= sec.offsetTop - 80) current = sec.id; });
+  navLinks.forEach(a => {
+    a.classList.remove("active");
+    if (a.getAttribute("href") === "#" + current) a.classList.add("active");
+  });
+});
+
+// ── Init score display ──
+updateGlobalScore();
+</script>
+</body>
+</html>

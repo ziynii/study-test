@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자동차보험 약술풀이 통합본 | CH01-03</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f8fa; --sidebar-bg: #1e2a3a; --sidebar-text: #c8d4e3;
+    --sidebar-active: #4a9eff; --sidebar-hover: #2a3a4e; --accent: #2563eb;
+    --text-main: #1a202c; --text-sub: #4a5568; --border: #e2e8f0;
+    --summary-bg: #f0f7ff; --summary-border: #bfdbfe;
+    --note-bg: #f8f8f8; --q-bg: #fff8e1; --q-border: #f59e0b;
+    --sidebar-width: 290px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Noto Sans KR", sans-serif; background: var(--bg); color: var(--text-main); font-size: 15px; line-height: 1.8; }
+  #app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  #sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto; transition: transform 0.3s ease; z-index: 100; display: flex; flex-direction: column; }
+  body.sidebar-collapsed #sidebar { transform: translateX(calc(-1 * var(--sidebar-width))); }
+  .sidebar-header { padding: 20px 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-header .title-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--sidebar-active); text-transform: uppercase; margin-bottom: 6px; }
+  .sidebar-header h2 { font-size: 13px; font-weight: 500; color: #e2eaf4; line-height: 1.5; }
+  .sidebar-nav { padding: 8px 0 20px; flex: 1; }
+  .ch-group-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    color: #4a9eff; text-transform: uppercase;
+    padding: 14px 18px 6px; margin-top: 4px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-item { display: block; padding: 9px 18px; cursor: pointer; color: var(--sidebar-text); font-size: 12.5px; line-height: 1.5; border-left: 3px solid transparent; transition: all 0.18s; }
+  .nav-item:hover { background: var(--sidebar-hover); color: #e8f0fc; }
+  .nav-item.active { background: rgba(74,158,255,0.12); border-left-color: var(--sidebar-active); color: #e8f4ff; font-weight: 500; }
+  .nav-item .num { font-size: 10px; font-weight: 700; color: var(--sidebar-active); margin-right: 5px; opacity: 0.8; }
+  .nav-item .year { font-size: 11px; color: #7a92b0; display: block; margin-top: 1px; }
+
+  /* TOGGLE */
+  #toggle-btn { position: fixed; top: 14px; left: calc(var(--sidebar-width) + 12px); z-index: 200; background: var(--sidebar-bg); border: none; color: var(--sidebar-text); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: left 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  #toggle-btn:hover { background: #2a3a4e; }
+  body.sidebar-collapsed #toggle-btn { left: 12px; }
+
+  /* MAIN */
+  #main { margin-left: var(--sidebar-width); flex: 1; padding: 40px 48px 80px; transition: margin-left 0.3s ease; max-width: 900px; }
+  body.sidebar-collapsed #main { margin-left: 0; }
+
+  .problem-section { display: none; }
+  .problem-section.active { display: block; }
+
+  /* PROBLEM HEADER */
+  .problem-header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
+  .prob-num { background: var(--accent); color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+  .prob-title { font-size: 18px; font-weight: 700; }
+  .prob-year { font-size: 13px; color: var(--text-sub); margin-left: auto; }
+  .score-badge { display: inline-block; background: #fef3c7; color: #b45309; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-left: 8px; }
+
+  /* QUESTION */
+  .question-box { background: var(--q-bg); border-left: 4px solid var(--q-border); border-radius: 8px; padding: 18px 22px; margin-bottom: 24px; }
+  .question-box .q-label { font-size: 11px; font-weight: 700; color: var(--q-border); letter-spacing: 0.1em; margin-bottom: 8px; }
+  .question-box p { font-size: 14.5px; line-height: 1.85; }
+
+  /* TIP */
+  .tip-box { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 8px; padding: 14px 20px; margin-bottom: 28px; }
+  .tip-box .tip-label { font-size: 11px; font-weight: 700; color: #16a34a; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .tip-box p, .tip-box li { font-size: 13.5px; color: #166534; line-height: 1.75; }
+  .tip-box ul { padding-left: 18px; }
+  .tip-box li { margin-bottom: 4px; }
+
+  /* CASE / REF */
+  .case-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; font-size: 14px; line-height: 1.85; }
+  .case-box ul { padding-left: 20px; margin: 0; }
+  .case-box li { margin-bottom: 6px; }
+  .ref-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 13.5px; color: #0c4a6e; line-height: 1.75; }
+  .ref-box strong { display: block; font-size: 11px; letter-spacing: 0.1em; color: #0369a1; margin-bottom: 6px; }
+
+  /* ANSWER */
+  .answer-content h3 { font-size: 15.5px; font-weight: 700; color: var(--accent); margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .answer-content h4 { font-size: 14.5px; font-weight: 700; color: var(--text-main); margin: 16px 0 8px; }
+  .answer-content h5 { font-size: 14px; font-weight: 600; color: #374151; margin: 12px 0 6px; }
+  .answer-content p { font-size: 14.5px; line-height: 1.85; margin-bottom: 10px; padding-left: 4px; }
+  .answer-content ol, .answer-content ul { padding-left: 22px; margin-bottom: 10px; }
+  .answer-content li { font-size: 14.5px; line-height: 1.85; margin-bottom: 6px; }
+
+  /* SUMMARY */
+  .summary-box { background: var(--summary-bg); border: 1px solid var(--summary-border); border-radius: 10px; padding: 18px 22px; margin: 24px 0 8px; }
+  .summary-box .sum-label { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.12em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .summary-box .sum-label::before { content: ""; width: 14px; height: 2px; background: var(--accent); display: inline-block; }
+  .summary-box table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .summary-box table th { background: #dbeafe; color: #1e40af; font-weight: 700; padding: 8px 12px; text-align: left; font-size: 13px; }
+  .summary-box table td { padding: 8px 12px; border-bottom: 1px solid #e0eeff; vertical-align: top; line-height: 1.7; }
+  .summary-box table tr:last-child td { border-bottom: none; }
+  .summary-box .sum-points { font-size: 13.5px; line-height: 1.8; padding-left: 18px; }
+  .summary-box .sum-points li { margin-bottom: 6px; }
+
+  /* NOTE */
+  .note { background: var(--note-bg); border-radius: 8px; padding: 16px 20px; margin: 6px 0 18px; }
+  .note .note-label { font-size: 11px; font-weight: 700; color: #aaa; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .note p, .note li { font-size: 13.5px; color: #888; line-height: 1.8; }
+  .note ul { padding-left: 18px; }
+  .note li { margin-bottom: 4px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 48px; padding: 18px 0 0; border-top: 1px solid var(--border); }
+  .bottom-nav button { background: var(--sidebar-bg); color: #c8d4e3; border: none; padding: 10px 22px; border-radius: 8px; font-family: "Noto Sans KR", sans-serif; font-size: 14px; cursor: pointer; transition: background 0.2s; }
+  .bottom-nav button:hover { background: #2a3a4e; }
+  .bottom-nav button:disabled { background: #e2e8f0; color: #aaa; cursor: default; }
+  #nav-info { font-size: 13px; color: var(--text-sub); }
+
+  .sub-prob { background: #f9fafb; border-left: 3px solid #cbd5e1; border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 12px 0 20px; }
+  .update-notice { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #856404; }
+
+  @media (max-width: 768px) {
+    #main { margin-left: 0 !important; padding: 20px 18px 60px; }
+    #sidebar { transform: translateX(calc(-1 * var(--sidebar-width))); }
+    body:not(.sidebar-collapsed) #sidebar { transform: translateX(0); }
+    #toggle-btn { left: 12px; }
+    body:not(.sidebar-collapsed) #toggle-btn { left: calc(var(--sidebar-width) + 12px); }
+  }
+</style>
+</head>
+<body class="sidebar-collapsed">
+<div id="app">
+
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="title-badge">자동차보험 약술풀이</div>
+    <h2>CH01 · CH02 · CH03<br>통합본 (총 47문제)</h2>
+  </div>
+  <div class="sidebar-nav">
+
+    <div class="ch-group-label">CH 01 · 자동차보험과 관계된 법률</div>
+<div class="nav-item active" onclick="showSection(0)">
+      <span class="num">01</span>운행자·보유자·피보험자 비교
+      <span class="year">제34회 (2011-2)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(1)">
+      <span class="num">02</span>합의 후 후발적 손해 보상처리
+      <span class="year">제35회 (2012-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(2)">
+      <span class="num">03</span>운행자책임과 불법행위책임
+      <span class="year">제39회 (2016-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(3)">
+      <span class="num">04</span>보험사기방지특별법
+      <span class="year">제40회 (2017-5)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(4)">
+      <span class="num">05</span>손해배상책임 주체와 법적 근거
+      <span class="year">제41회 (2018-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(5)">
+      <span class="num">06</span>피해자 보호에 관한 사항
+      <span class="year">제41회 (2018-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(6)">
+      <span class="num">07</span>C·D에 대한 손해배상책임
+      <span class="year">제42회 (2019-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(7)">
+      <span class="num">08</span>형사처벌 특례 (교통사고처리특례법)
+      <span class="year">제42회 (2019-5)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(8)">
+      <span class="num">09</span>자배법과 민법상 책임 비교
+      <span class="year">제43회 (2020-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(9)">
+      <span class="num">10</span>자동차사고피해지원사업
+      <span class="year">제44회 (2021-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(10)">
+      <span class="num">11</span>대리운전업자 사고 배상책임
+      <span class="year">제45회 (2022-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(11)">
+      <span class="num">12</span>다른사람(타인)
+      <span class="year">제46회 (2023-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(12)">
+      <span class="num">13</span>자배법 제3조 발생요건·면책요건
+      <span class="year">제48회 (2025-1)</span>
+    </div>
+    <div class="ch-group-label">CH 02 · 자동차보험약관 보통/특별약관</div>
+<div class="nav-item active" onclick="showSection(13)">
+      <span class="num">01</span>피해자 직접청구건 조치사항
+      <span class="year">제34회 (2011-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(14)">
+      <span class="num">02</span>보험금청구권자·청구권 성립요건
+      <span class="year">제35회 (2012-2)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(15)">
+      <span class="num">03</span>자기신체사고 피보험자·지급보험금
+      <span class="year">제35회 (2012-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(16)">
+      <span class="num">04</span>대인배상1·2 보상책임 비교
+      <span class="year">제37회 (2014-2)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(17)">
+      <span class="num">05</span>음주·무면허 운전사고 약관규정
+      <span class="year">제37회 (2014-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(18)">
+      <span class="num">06</span>다른자동차운전담보 특별약관
+      <span class="year">제39회 (2016-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(19)">
+      <span class="num">07</span>운전자의 법률상·약관상 지위
+      <span class="year">제40회 (2017-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(20)">
+      <span class="num">08</span>담보별 피보험자 범위
+      <span class="year">제41회 (2018-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(21)">
+      <span class="num">09</span>직접청구권·보험금청구권 소멸시효
+      <span class="year">제41회 (2018-6)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(22)">
+      <span class="num">10</span>피해자 직접청구권 및 약관상 유의사항
+      <span class="year">제43회 (2020-2)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(23)">
+      <span class="num">11</span>유상운송 면책
+      <span class="year">제43회 (2020-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(24)">
+      <span class="num">12</span>피보험자동차의 양도
+      <span class="year">제43회 (2020-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(25)">
+      <span class="num">13</span>사고부담금 의의·약관규정
+      <span class="year">제44회 (2021-1)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(26)">
+      <span class="num">14</span>대인배상 피보험자개별적용
+      <span class="year">제44회 (2021-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(27)">
+      <span class="num">15</span>제3자에 대한 보험자대위
+      <span class="year">제44회 (2021-5)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(28)">
+      <span class="num">16</span>승낙피보험자
+      <span class="year">제45회 (2022-5)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(29)">
+      <span class="num">17</span>위법계약의 해지
+      <span class="year">제45회 (2022-7)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(30)">
+      <span class="num">18</span>무보험자동차·다른자동차 비교
+      <span class="year">제46회 (2023-4)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(31)">
+      <span class="num">19</span>출퇴근 중 자동차사고 산재보상·자동차보험
+      <span class="year">제47회 (2024-2)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(32)">
+      <span class="num">20</span>개인형이동장치(PM) 및 보상책임
+      <span class="year">제47회 (2024-3)</span>
+    </div>
+    <div class="nav-item" onclick="showSection(33)">
+      <span class="num">21</span>자동차보험계약의 청약철회
+      <span class="year">제48회 (2025-5)</span>
+    </div>
+    <div class="ch-group-label">CH 03 · 자동차보험금 지급기준</div>
+<div class="nav-item active" onclick="showSection(34)"><span class="num">01</span>한시장해 인정<span class="year">제34회 (2011-3)</span></div>
+    <div class="nav-item" onclick="showSection(35)"><span class="num">02</span>신뢰의 원칙<span class="year">제34회 (2011-4)</span></div>
+    <div class="nav-item" onclick="showSection(36)"><span class="num">03</span>손익상계 개념·유형<span class="year">제35회 (2012-4)</span></div>
+    <div class="nav-item" onclick="showSection(37)"><span class="num">04</span>가해자 과실 vs 피해자 과실 비교<span class="year">제36회 (2013-2)</span></div>
+    <div class="nav-item" onclick="showSection(38)"><span class="num">05</span>외국인 취업가능월수 계산방법<span class="year">제36회 (2013-3)</span></div>
+    <div class="nav-item" onclick="showSection(39)"><span class="num">06</span>후유장해 평가방법<span class="year">제36회 (2013-4)</span></div>
+    <div class="nav-item" onclick="showSection(40)"><span class="num">07</span>현실소득액 산정방법<span class="year">제37회 (2014-4)</span></div>
+    <div class="nav-item" onclick="showSection(41)"><span class="num">08</span>대인배상1 사망·부상·후유장해 산정기준<span class="year">제37회 (2014-5)</span></div>
+    <div class="nav-item" onclick="showSection(42)"><span class="num">09</span>과실상계 우선적용 사고 유형<span class="year">제38회 (2015-5)</span></div>
+    <div class="nav-item" onclick="showSection(43)"><span class="num">10</span>척추손상 상해급별·한도·상해내용<span class="year">제39회 (2016-2)</span></div>
+    <div class="nav-item" onclick="showSection(44)"><span class="num">11</span>가정간호비 인정기준·판례 비교<span class="year">제39회 (2016-3)</span></div>
+    <div class="nav-item" onclick="showSection(45)"><span class="num">12</span>부상·후유장해 지급기준 변경내용<span class="year">제40회 (2017-3)</span></div>
+    <div class="nav-item" onclick="showSection(46)"><span class="num">13</span>과실상계·손익상계·동승자감액·기왕증 공제<span class="year">제41회 (2018-2)</span></div>
+
+  </div>
+</nav>
+
+<button id="toggle-btn" onclick="toggleSidebar()" title="사이드바 접기/펼치기">☰</button>
+
+<main id="main">
+<section class="problem-section active" id="sec-0">
+  <div class="problem-header">
+    <span class="prob-num">01</span>
+    <span class="prob-title">운행자·보유자·피보험자 비교</span>
+    <span class="prob-year">제34회 (2011-2) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차손해배상보장법상 '자기를 위하여 자동차를 운행하는 자'와 '자동차보유자' 그리고 자동차보험약관 대인배상Ⅰ·Ⅱ에서의 '피보험자'를 비교하여 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>운행자, 보유자, 피보험자에 대해 각각 비교설명, 개념정리 형식으로 답안 작성 (15점)</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 운행자</h3>
+    <p>자배법상 운행자란 자기를 위하여 피보험자동차를 운행하는 자로, 무단·절취운전자도 피보험자동차를 자기를 위하여 운행하는 자에 해당하므로 운행자이다.</p>
+
+    <h3>Ⅱ. 보유자</h3>
+    <p>자배법상 보유자란 자동차소유자 또는 사용할 권리가 있는 자로, 피보험자동차를 자기를 위하여 운행하는 자이다. 따라서 무단·절취운전자는 보유자에 해당하지 않는다.</p>
+
+    <h3>Ⅲ. 피보험자</h3>
+    <p>피보험자는 보험회사에 보험금을 청구할 수 있는 자로, 대인배상1의 피보험자는 기명, 친족, 승낙, 사용자, 운전자가 피보험자이며, 대인배상2의 피보험자는 기명, 친족, 승낙, 사용자, 운전자가 피보험자이나, 자동차취급(업)자는 대인배상2의 피보험자에 포함되지 않는다.</p>
+
+    <h3>Ⅳ. 비교설명</h3>
+
+    <h4>1. 배상책임 주체</h4>
+    <p>운행자와 보유자, 피보험자는 운행 또는 소유·사용·관리 중의 사고로 배상책임을 지는 경우 각각 자배법 또는 민법상 배상책임의 주체가 된다.</p>
+
+    <h4>2. 배상책임 법적근거</h4>
+    <p>운행자, 보유자, 기명·승낙·친족·사용자 피보험자는 자배법 및 민법상의 책임을 지며, 운전자피보험자는 민법상의 책임을 진다.</p>
+
+    <h4>3. 무단·절취운전자</h4>
+    <p>모든 운행자가 반드시 보유자가 되는 것은 아니다. 즉, 소유자 또는 사용할 권리가 있는 자로, 자기를 위하여 자동차를 운행하는 경우에 한하여 보유자가 된다. 따라서, 무단·절취운전자는 운행자는 될 수 있어도 보유자는 되지 못한다.</p>
+
+    <h4>4. 자동차취급업자</h4>
+    <p>자동차취급업자는 자기를 위하여 자동차를 운행하는 지위에 있으므로 운행자 및 보유자의 지위에 있지만, 자동차보험약관 대인2의 승낙, 운전자 피보험자의 지위에 있지는 않다. 다만, 대인배상1의 피보험자에는 해당한다.</p>
+
+    <h4>운전자피보험자</h4>
+    <p>자배법상 운전자는 타인(보유자)을 위하여 운전을 하는 자로, 자배법상 운행자 및 보유자에는 해당하지 않으나, 대인배상1·2의 피보험자에는 해당한다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr>
+        <th>구분</th>
+        <th>정의</th>
+        <th>무단·절취운전자</th>
+        <th>법적 근거</th>
+      </tr>
+      <tr>
+        <td><strong>운행자</strong></td>
+        <td>자기를 위해 자동차를 운행하는 자</td>
+        <td>✅ 해당</td>
+        <td>자배법 + 민법</td>
+      </tr>
+      <tr>
+        <td><strong>보유자</strong></td>
+        <td>소유자 또는 사용 권리가 있는 자</td>
+        <td>❌ 해당 안 됨</td>
+        <td>자배법 + 민법</td>
+      </tr>
+      <tr>
+        <td><strong>피보험자(대인1)</strong></td>
+        <td>기명·친족·승낙·사용자·운전자</td>
+        <td>✅ 운전자로 해당 가능</td>
+        <td>자배법 + 민법</td>
+      </tr>
+      <tr>
+        <td><strong>피보험자(대인2)</strong></td>
+        <td>기명·친족·승낙·사용자·운전자<br>(취급업자 제외)</td>
+        <td>✅ 운전자로 해당 가능</td>
+        <td>자배법 + 민법</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>운행자랑 보유자가 헷갈리는 경우가 많아. 핵심 차이는 이거야:</p>
+    <ul>
+      <li><strong style="color:#555">운행자</strong>는 범위가 더 넓어 — 실제로 차를 굴리고 있으면 돼. 차 주인이 아니어도, 심지어 차 훔쳐서 몰아도 운행자야.</li>
+      <li><strong style="color:#555">보유자</strong>는 '적법한 권리'가 있어야 해 — 소유자이거나, 임차·허가 등으로 사용권을 가진 경우. 그래서 무단절취범은 절대 보유자 못 돼.</li>
+      <li><strong style="color:#555">자동차취급업자</strong>(카센터, 주차업체 등)는 차 주인 위해 관리하는 거라 운행자·보유자 지위엔 있는데, 대인2 피보험자에선 빠져. 대인1엔 포함돼. 이 차이 꼭 기억해!</li>
+      <li><strong style="color:#555">운전자(피보험자)</strong>는 보유자를 위해 운전하는 사람 — 대리기사, 고용운전기사 등. 자배법상으론 운행자/보유자 아니지만, 대인1·2 피보험자에는 다 포함돼.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-1">
+  <div class="problem-header">
+    <span class="prob-num">02</span>
+    <span class="prob-title">합의 후 후발적 손해 보상처리</span>
+    <span class="prob-year">제35회 (2012-3) <span class="score-badge">20점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>대인배상에서 합의 후 피해자에게 발생한 '후발적 손해'에 대한 보상처리에 관하여 기술하시오. (20점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>배점이 20점으로, 합의효력과 제한의 근거, 후발적 손해에 대한 합의효력의 제한과 관련하여 작성하고, 배점에 따라 답안 작성 분량 조정</li>
+      <li>10점인 경우에는 '1. 의의 2. 합의효력의 제한을 간략히 3. 후발적 손해 보상처리' 순으로 작성 (실무적 이슈, 분쟁이슈 사항)</li>
+    </ul>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>사고에 대하여 당사자간 합의로 법률관계는 확정(확정적 효력)되고, 종래의 법률관계와 관계없이 새로운 법률 효과(창설적 효력)가 발생한다. 따라서 더 이상 합의와 관련하여 다툴 수 없게 된다(부제소효력). 다만, 후발적 손해 등 일정한 경우에는 합의효력이 제한된다.</p>
+
+    <h3>Ⅱ. 합의효력제한의 근거</h3>
+    <h4>1. 무효</h4>
+    <p>당사자의 궁박, 경솔 또는 무경험을 이용하여 현저하게 공정을 잃은 법률행위는 무효로 한다.</p>
+
+    <h4>2. 취소</h4>
+    <p>화해계약은 착오를 이유로 취소를 하지 못한다. 그러나 화해 당사자의 자격 또는 화해 목적인 분쟁 이외의 사항에 착오가 있는 때에는 취소할 수 있다.</p>
+
+    <h4>3. 후발손해 (판례)</h4>
+    <p>당사자간 합의를 착오를 이유로 취소한 인정사례도 있지만, 법원은 합의내용 중 권리포기 조항을 제한적으로 해석하여 합의시 인식·예견 가능한 손해에 대해서만 포기한 것으로 본다.</p>
+
+    <h3>Ⅲ. 후발적 손해</h3>
+    <h4>1. 합의효력의 제한</h4>
+    <p>당사자간 합의 후 예상하지 못하였던 손해가 추가로 발생하거나 확대된 손해에 대하여는 당사자간의 합의효력이 제한되어 추가 청구가 가능하다.</p>
+
+    <h4>2. 근거</h4>
+    <p>무효나 취소사항에 해당하지 않는다면, 판례의 취지에 따라 합의시 인식·예견 가능한 손해 외의 손해에 대하여는 포기한 것으로 보지 않는다.</p>
+
+    <h4>3. 인정이유</h4>
+    <p>합의시 인식·예견하지 못한 손해에 대한 합의효력제한으로 피해자보호를 위하여 인정된다.</p>
+
+    <h4>4. 인정요건</h4>
+    <ol>
+      <li>합의가 손해의 범위를 정확하게 확인하기 어려운 상황에서 된 경우</li>
+      <li>합의시에 후발손해를 예상하기 불가능한 경우</li>
+      <li>후발손해를 예상하였다면 동일 기준으로 합의하지 않았을 정도로 그 손해가 중대한 경우</li>
+      <li>후발손해가 사고와 인과관계가 있는 경우</li>
+    </ol>
+
+    <h4>5. 청구기간</h4>
+    <p>후발손해가 인정된 때로부터 손해배상청구를 할 수 있다. 따라서, 후발손해는 민법 제766조 제1항 '손해를 안 날로부터 3년'에 의한 소멸시효기간이 진행된다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <ul class="sum-points">
+      <li>합의의 기본효력: 확정적 효력 + 창설적 효력 + 부제소효력</li>
+      <li>합의효력 제한 3가지: ① 불공정행위로 무효 ② 착오(자격/목적 외 사항)로 취소 ③ 후발손해 판례</li>
+      <li>후발손해 인정요건 4가지 모두 충족해야 함</li>
+      <li>청구기간: 후발손해 인정된 때부터 3년 (민법 제766조 제1항)</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>합의를 했다고 무조건 끝나는 게 아니야. 합의 후에 전혀 예상 못했던 후유증이 생기거나 장해가 생기면 다시 청구할 수 있어.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 논리</strong>: 합의할 때 포기한 건 '그때 알고 있던 손해'뿐이야. 몰랐던 손해는 포기한 것도 아니라는 게 판례 입장이야.</li>
+      <li><strong style="color:#555">인정요건 4개</strong> 중 제일 중요한 건 ②번(예상 불가)과 ③번(중대성)이야. 그냥 치료비 조금 더 나온 것 가지고 후발손해라 우기는 건 안 돼.</li>
+      <li><strong style="color:#555">소멸시효</strong>: 사고 났을 때가 아니라, 후발손해가 인정된 때(= 알게 된 날)부터 3년이 시작돼. 이게 일반 손해배상청구랑 다른 점이야.</li>
+      <li>20점짜리 문제면 각 항목별로 충분히 써야 해 — 의의/합의효력제한 근거/후발손해 요건·근거·청구기간 모두 다 서술해야 점수 받을 수 있어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-2">
+  <div class="problem-header">
+    <span class="prob-num">03</span>
+    <span class="prob-title">운행자책임과 불법행위책임</span>
+    <span class="prob-year">제39회 (2016-1) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제 (사고내용 및 과실)</div>
+    <div class="case-box">
+      <ul>
+        <li>2016.08.01. 09:00경 A는 자신의 아버지 소유의 승용차 열쇠를 허락 없이 가지고 나와 자신의 친구인 B와 함께 놀러가기로 하고, B가 운전하여 가던 중 신호등 없는 교차로에서 C가 운전하는 화물차와 충돌하여 A는 부상하고, B와 C는 사망하였다.</li>
+        <li>각 차량의 과실비율은 승용차 90%, 화물차 10%로 최종 확정되었다.<br>(A는 20세 성인으로서 자동차운전면허가 없고, 평소 위 승용차를 운전한 적이 없으며, A의 아버지도 A에게 평소 운전을 허락한 바가 없음. B, C는 적격 운전면허 소지자.)</li>
+      </ul>
+    </div>
+    <p>1) A, B, C의 책임에 관하여, 운행자책임과 불법행위책임으로 나누어 각 상대방에 대한 손해배상책임을 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>사례에 대한 각 배상의무자의 법률상 배상책임(자배법 또는 민법)</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 사례검토</h3>
+    <p>아버지 차량을 무단으로 사용한 A, A가 가지고 나온 차량을 무단 운전한 B, 대인1만 가입한 자신의 차량을 운전한 C 간의 쌍방과실 사고에 대하여 공동운행자 및 운전자의 법률상 손해배상 책임 및 보상책임에 대한 사항이다.</p>
+
+    <h3>Ⅱ. 운행자책임</h3>
+    <h4>1. 자배법 제3조</h4>
+    <p>자기를 위하여 자동차를 운행하는 자는 그 운행으로 다른사람을 사상케 한 경우에는 그 손해를 배상할 책임이 있다. 다만, 승객의 경우에는 고의·자살, 승객이 아닌 경우에는 3면책요건(자기 또는 운전자가 자동차 운행에 주의를 게을리하지 않았고, 피해자 또는 제3자의 고의·과실이 있으며, 자동차구조상의 결함이나 기능상 장애가 없음)을 입증한 경우에는 책임을 지지 않는다.</p>
+
+    <h4>2. 공동운행자</h4>
+    <p>운행자가 복수로 존재하는 경우 공동운행자를 바로 타인성을 부정하는 것이 아니고, 사고 당시 구체적인 운행지배와 운행이익을 비교하여 간접적·추상적인 운행자는 직접적·구체적인 운행자에게 타인성을 주장할 수 있다.</p>
+
+    <h3>Ⅲ. 불법행위책임</h3>
+    <h4>1. 일반불법행위책임</h4>
+    <p>고의 또는 과실에 의한 위법행위로 타인을 사상하여 손해를 입힌 자는 그 손해를 배상할 책임이 있다(민법 제750조).</p>
+
+    <h4>2. 특수불법행위책임</h4>
+    <p>책임무능력자에 대한 감독자책임, 사용자책임, 도급인책임, 공작물 등의 점유자·소유자책임, 동물점유자(보관자)책임, 공동불법행위자의 책임을 진다(민법 제755조~제760조).</p>
+
+    <h3>Ⅳ. 상대방에 대한 손해배상책임</h3>
+
+    <h4>1. A</h4>
+    <h5>가. 책임근거</h5>
+    <p>A는 아버지의 차량을 무단으로 사용한 자로 자배법 제3조의 운행자책임을 진다. 다만, 직접 운전한 자가 아니므로 민법상 일반불법행위 및 특수불법행위책임은 지지 않는다.</p>
+    <h5>나. B, C에 대한 책임</h5>
+    <ol>
+      <li>B는 직접 운전자로 A보다 더 직접적·구체적으로 운행지배와 운행이익 또는 동일한 운행지배와 운행이익을 가지고 있으므로 타인성이 인정되지 않아 배상책임을 지지 않는다.</li>
+      <li>C는 다른사람에 해당하므로 자배법 제3조의 운행자책임을 진다.</li>
+    </ol>
+
+    <h4>2. B</h4>
+    <h5>가. 책임근거</h5>
+    <p>B는 피보험차량을 직접 운행한 자로, 자배법 제3조의 운행자책임과 민법 제750조의 일반불법행위책임을 진다.</p>
+    <h5>나. A, C에 대한 책임</h5>
+    <ol>
+      <li>공동운행자인 A는 직접 차량을 가지고 나온 사실, 같이 놀러 가는 중 발생한 사고인 점 등을 종합할 시, 동등한 운행지배와 운행이익을 가지고 있으므로 자배법상 타인에 해당하지 않아 자배법상의 운행자책임은 지지 않으나, 직접 가해자로 민법 제750조의 일반불법행위책임을 진다.</li>
+      <li>C는 다른사람에 해당하므로 자배법 제3조 및 민법 제750조의 배상책임을 진다.</li>
+    </ol>
+
+    <h4>3. C</h4>
+    <h5>가. 책임근거</h5>
+    <p>C는 자기를 위하여 차량을 운행하는 자 및 직접 운전자로, 다른사람에 대하여 자배법 제3조의 운행자책임 및 민법 제750조의 일반불법행위책임을 진다.</p>
+    <h5>나. A, B에 대한 책임</h5>
+    <p>상대차량의 운전자 및 탑승자인 B, A에 대하여 자배법 제3조의 운행자책임 및 민법 제750조의 불법행위책임을 진다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr>
+        <th>인물</th>
+        <th>지위</th>
+        <th>B에 대한 책임</th>
+        <th>C에 대한 책임</th>
+      </tr>
+      <tr>
+        <td><strong>A</strong></td>
+        <td>무단사용자(운행자)</td>
+        <td>❌ (B = 타인성 부정)</td>
+        <td>✅ 자배법 제3조</td>
+      </tr>
+      <tr>
+        <td><strong>B</strong></td>
+        <td>직접운전자(운행자)</td>
+        <td>A에 대해: 자배법❌ 민법750✅</td>
+        <td>✅ 자배법+민법750</td>
+      </tr>
+      <tr>
+        <td><strong>C</strong></td>
+        <td>상대차 운행자+직접운전자</td>
+        <td>✅ 자배법+민법750</td>
+        <td>A에 대해: 자배법+민법750</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 문제의 핵심은 <strong style="color:#555">공동운행자 간의 타인성</strong>이야.</p>
+    <ul>
+      <li>A와 B는 둘 다 운행자인데, 서로가 서로에게 타인이 될 수 있냐는 게 쟁점이야.</li>
+      <li>A는 차를 가지고 나왔지만 직접 운전은 안 했어. B는 직접 운전했어. B가 운행지배·이익이 더 직접적이고 구체적이야 → A는 B에게 타인성 주장 못 해.</li>
+      <li>반대로 B가 A에게 타인성 주장할 수 있냐 → A도 동등한 운행지배(함께 놀러 가는 중)를 가지고 있으므로 A에게도 타인성 부정 → 자배법 책임 없음. 하지만 B는 직접 운전해서 민법 750조 불법행위책임은 지게 돼.</li>
+      <li>C는 제3자(다른 차 운전자)니까 A, B 둘 다에게 자배법+민법 책임을 져.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-3">
+  <div class="problem-header">
+    <span class="prob-num">04</span>
+    <span class="prob-title">보험사기방지특별법</span>
+    <span class="prob-year">제40회 (2017-5) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>2016년부터 시행되고 있는 '보험사기방지특별법'에 관하여 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>각 제도개선 사항에 대하여, 현재와 개선사항, 기대효과 순으로 작성</p>
+    <div style="margin-top:10px; font-size:13px; color:#166534;">
+      <strong>[2024.8.14. 시행 보험사기 행위에 대한 처벌 강화]</strong><br>
+      1. 보험사기 행위의 알선·유인·권유·광고 금지 : 보험사기방지법 제5조의2, 제8조 제1항 제2호<br>
+      2. 금융위원회 자료제공 요청권 도입<br>
+      3. 보험범죄 실행 착수단계 구분<br>
+      4. 건강보험심평가원의 입원 적정성 심사처리기준 마련과 공고
+    </div>
+  </div>
+
+  <div class="answer-content">
+    <p style="color:#888; font-style:italic; font-size:13.5px;">※ 이 문제는 법 시행 이후 업데이트된 내용(2024.8.14.)이 있어 최신 개정 내용도 함께 숙지해야 합니다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 보험사기방지특별법 주요 내용</div>
+    <ul class="sum-points">
+      <li><strong>목적</strong>: 보험사기 행위를 효율적으로 방지하고 보험계약자 등의 권익 보호</li>
+      <li><strong>보험사기 행위 정의</strong>: 보험사고를 위장·과장하거나 허위로 보험금을 청구하는 행위</li>
+      <li><strong>처벌 강화</strong>: 보험사기죄 성립 시 10년 이하 징역 또는 5,000만원 이하 벌금</li>
+      <li><strong>알선·유인·권유 금지</strong>(2024.8.14. 신설): 보험사기를 알선·유인·권유·광고하는 행위 금지, 위반 시 처벌</li>
+      <li><strong>금융위원회 자료제공 요청권</strong>(2024.8.14. 신설): 조사에 필요한 자료 요청 가능</li>
+      <li><strong>보험범죄 착수단계 구분</strong>(2024.8.14.): 실행 착수 단계도 처벌 대상</li>
+      <li><strong>건강보험심평가원</strong>: 입원 적정성 심사처리기준 마련·공고 의무화</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>보험사기방지특별법은 2016년에 처음 시행됐는데, 2024년 8월에 크게 개정됐어. 시험에서 최신 개정 내용이 나올 수 있으니 2024년 개정 내용 위주로 잘 봐둬.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 변화</strong>: 예전엔 '보험사기 실행'만 처벌했는데, 이제는 <em>알선·유인·권유</em>하는 것도 처벌 대상이야. SNS에서 "같이 보험사기 하자"고 광고하는 것도 범죄가 되는 거야.</li>
+      <li><strong style="color:#555">착수단계 구분</strong>: 실제로 보험금 받기 전이라도, 보험사기를 실행하려는 단계에 착수하면 처벌받아.</li>
+      <li>답안 작성 시 현행 문제점 → 개선사항 → 기대효과 순서로 서술하는 게 포인트야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-4">
+  <div class="problem-header">
+    <span class="prob-num">05</span>
+    <span class="prob-title">손해배상책임 주체와 법적 근거</span>
+    <span class="prob-year">제41회 (2018-1) <span class="score-badge">30점 중 10점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제 (사고 내용)</div>
+    <div class="case-box">
+      2018년 8월 1일 15:00경 건물 외벽 청소업자 A는 자신과 아무런 인적관계가 없는 자동차임대업자 B로부터 고소작업차를 임차한 후, 고소작업차의 작업대(바스켓)에서 직접 청소작업 중 추락하여 중상을 입었다. 사고 당시 정차한 상태에서 B의 고용 운전자 C가 고소작업차의 작업대를 운전(조종)하고 있었으며, 그 운전상의 과실이 인정되었다. A는 자동차손해배상보장법 시행령에서 정한 상해급별 1급과 장애급별 1급이 인정되었으며, 위 사고발생과 관련한 A의 과실은 50%이다. 아울러 A는 사업주로서, 산업재해보상보험법상의 재해보상을 받을 수 없다.
+    </div>
+    <p>1) A에 대한 손해배상책임의 주체와 그 법률상 근거를 약술하시오. (10점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>피해자(승낙피보험자)에 대한 법률상 손해배상책임을 배상책임 주체와 근거로 작성</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 쟁점사항</h3>
+    <p>운전자를 포함하여 임차한 승낙피보험자의 부상에 대한 배상책임의 주체와 법적근거 사항이다.</p>
+
+    <h3>Ⅱ. 배상책임 주체와 법적근거</h3>
+    <h4>1. 배상책임의 주체</h4>
+    <p>자기를 위하여 자동차를 운행하는 자는 그 운행으로 타인을 사상한 때에는 그 손해에 대하여 자배법 제3조의 배상책임 주체가 된다. 또한 타인을 위하여 운전한 자는 민법 제750조의 배상책임의 주체가 되며, 피용자가 사용자의 업무수행 중 타인을 사상케 한 때는 사용자는 민법 제756조의 사용자책임의 주체가 된다.</p>
+
+    <h4>2. 임차인의 타인성</h4>
+    <p>임차인은 승낙피보험자로 기명피보험자 및 운전자피보험자에 대하여 타인성을 주장할 수 없는 것이 원칙이다. 다만, 임차인이 운전자를 포함하여 피보험자동차를 임차한 때, 임대인이 운전한 때는 타인성을 주장할 수 있다.</p>
+
+    <h4>3. 사례의 적용</h4>
+    <h5>가. B</h5>
+    <p>B는 피보험차량의 기명피보험자 겸 임대인으로 임차인 A의 손해에 대하여 자배법 제3조의 운행자책임 및 피용자 C의 사용자로 C의 업무 중 사고에 대하여 민법 제756조의 사용자책임을 진다.</p>
+    <h5>나. C</h5>
+    <p>C는 사고에 대한 불법행위자로 민법 제750조의 불법행위책임을 진다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr>
+        <th>책임자</th>
+        <th>지위</th>
+        <th>책임 근거</th>
+      </tr>
+      <tr>
+        <td><strong>B (임대업자)</strong></td>
+        <td>기명피보험자, 임대인, C의 사용자</td>
+        <td>자배법 제3조(운행자) + 민법 제756조(사용자책임)</td>
+      </tr>
+      <tr>
+        <td><strong>C (운전자)</strong></td>
+        <td>B의 피용자, 직접 가해자</td>
+        <td>민법 제750조(불법행위)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 사례의 핵심 포인트는 <strong style="color:#555">임차인(A)의 타인성</strong>이야.</p>
+    <ul>
+      <li>원칙: 임차인은 승낙피보험자이므로 기명피보험자(B)에게 타인성을 주장 못 해.</li>
+      <li>예외(이 사례에 해당): 운전자(C)를 포함해서 차를 임차한 경우 → 임대인(B)이 직접적으로 운행을 지배하고 있다고 볼 수 있어. 그래서 A는 B에게 타인성 주장 가능!</li>
+      <li>B는 두 가지 책임을 동시에 져: ① 운행자로서 자배법 책임 ② C의 사용자로서 민법 756조 사용자책임</li>
+      <li>C는 직접 가해자(과실로 조종 실수)로 민법 750조 불법행위책임. C는 타인을 위해 운전한 거라 자배법 운행자 책임은 없어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-5">
+  <div class="problem-header">
+    <span class="prob-num">06</span>
+    <span class="prob-title">피해자 보호에 관한 사항</span>
+    <span class="prob-year">제41회 (2018-3) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차손해배상보장법 및 자동차보험약관상 피해자의 보호에 관한 사항들을 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>자배법 및 자동차보험약관에서 피해자의 보호에 관한 사항을 작성</li>
+      <li>전체적인 학습의 이해와 학습의 정도에 대한 평가로, 자배법과 약관상 피해자보호제도를 최대한 도출</li>
+    </ul>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>민법의 특별법인 자배법과 자동차보험약관에서 교통사고 피해자보호를 위한 다수의 제도가 있다.</p>
+
+    <h3>Ⅱ. 자배법상 피해자보호제도</h3>
+
+    <h4>1. 배상책임 주체의 확대</h4>
+    <p>배상책임 주체가 자기를 위하여 자동차를 운행하는 자, 즉, 불법행위자 외 자동차보유자도 배상책임 주체가 되어 배상책임 주체로 피해자 보호를 하고 있다.</p>
+
+    <h4>2. 조건부 무과실책임주의의 적용</h4>
+    <p>자배법상 운행자책임은 조건부 무과실책임주의로 민법상의 과실책임주의보다 피해자를 폭 넓게 보호하고 있다.</p>
+
+    <h4>3. 입증책임의 전환</h4>
+    <p>민법에서는 피해자가 입증책임이 있으나, 자배법은 운행자의 면책요건을 운행자가 입증하도록 하여 피해자보호를 하고 있다.</p>
+
+    <h4>4. 보험가입의 강제</h4>
+    <p>자동차를 운행하고자 하는 자는 책임보험이나 책임공제에 가입해야 한다. 자배법상 자동차에 해당하면 의무보험 가입 예외에 해당하지 않는 한 가입이 강제된다.</p>
+
+    <h4>5. 피해자 직접청구권 및 가불금청구권의 인정</h4>
+    <p>피해자는 가해자의 협조가 없어도 보험회사에 책임보험금을 직접 청구할 수 있고, 이는 가해자의 고의사고에도 인정된다. 또한 진료수가는 전액을, 그 외는 50% 내에서 가불금으로 지급을 청구할 수 있다.</p>
+
+    <h4>6. 압류 및 양도금지</h4>
+    <p>피해자의 직접청구권, 가불금청구권, 정부에 대한 손해배상청구권 등은 압류 또는 양도할 수 없다. 또한 이들 청구권에 대하여 가해자나 보험회사 등이 상계로서 항변할 수 없다.</p>
+
+    <h4>7. 정부보장사업</h4>
+    <p>보유자불명사고, 책임보험 미가입자동차에 의한 사고, 무단·절취운전 등으로 보유자가 손해 배상책임을 면한 사고의 피해자 중에서 대인배상1의 보상을 받지 못하는 피해자에 대하여 대인배상1 수준으로 보상해 준다.</p>
+
+    <h4>8. 진료수가의 법제화 및 지불보증제도</h4>
+    <p>교통사고 환자는 고시된 의료수가에 의해서 치료받을 수 있으며, 의료기관이 보험회사 등에 진료수가를 청구할 수 있는 경우에는 교통사고 환자에게 진료비를 청구할 수 없도록 규정하고 있다.</p>
+
+    <h4>9. 양도 후 강제보험의 일시담보</h4>
+    <p>의무보험에 가입된 자동차가 양도된 경우에 그 자동차의 양도일부터 자동차소유권 이전등록 신청기간이 끝나는 날까지의 기간은 양수인이 의무보험의 계약에 관한 양도인의 권리의무를 승계한다고 규정하고 있다.</p>
+
+    <h4>10. 과실상계 후 최저보상제도(사망, 부상)</h4>
+    <p>사망한 경우 피해자에게 발생한 손해액이 2,000만원 미만인 경우 2,000만원의 최저보험금을 보장하고, 부상의 경우 피해자에게 발생한 손해액이 자동차보험진료수가에 관한 기준에 따라 산출한 진료비 해당액에 미달하는 경우에는 각 상해급수 한도 내에서 그 진료비 해당액으로 한다.</p>
+
+    <h4>11. 민법보다 우선적용</h4>
+    <p>자동차사고에서는 자배법이 민법에 우선하여 적용된다. 또한 자동차손해배상보장법상의 손해배상책임이 인정되지 않는 경우에도 민법상의 불법행위책임을 인정할 수는 있다.</p>
+
+    <h3>Ⅲ. 자동차보험약관상 피해자보호제도</h3>
+
+    <h4>1. 고의사고</h4>
+    <h5>가. 대인1</h5>
+    <p>피보험자의 고의사고에 대하여 피해자가 직접 청구시 우선지급하고, 지급금액에 대하여 고의사고 운전자에게 구상한다.</p>
+    <h5>나. 대인2</h5>
+    <p>보험계약자 및 기명피보험자 외 피보험자의 고의사고에 대하여 배상책임을 지는 다른 피보험자가 있을 때에는 보상한다.</p>
+    <h5>다. 자기신체사고, 무보험차상해담보</h5>
+    <p>보험계약자, 기명피보험자의 고의나, 피보험자가 고의로 그 본인이 상해를 입은 때, 보험금을 받을 자의 고의 외에는 보상처리가 된다.</p>
+
+    <h4>2. 피보험자 개별적용</h4>
+    <p>배상책임을 부담하는 피보험자가 복수로 존재하는 경우, 배상책임 조항의 보상책임 및 면책규정 등은 각 피보험자마다 개별적으로 적용하여 피해자를 보호하고 있다.</p>
+
+    <h4>3. 가지급금의 지급</h4>
+    <p>보험회사가 피해자에 대한 손해배상책임을 확정하기 전에 자동차보험약관에 따라 산출한 금액의 일부를 피해자에게 미리 지급한다.</p>
+
+    <h4>4. 피해자직접청구권과 우선지급</h4>
+    <p>피보험자가 법률상 손해배상책임을 지는 사고가 생긴 경우, 손해배상청구권자가 보험회사에 직접 손해배상금을 청구할 수 있고, 보험금청구권보다 우선지급된다.</p>
+
+    <h4>5. 정기금의 지급</h4>
+    <p>피해자의 요청이 있는 경우, 정기금을 지급한다.</p>
+
+    <h4>6. 치료관계비 및 간병비 보상</h4>
+    <p>가. 대인배상1 부상보험금액에 과실상계 후 금액이 치료관계비와 간병비의 합산액에 미달하면 치료관계비(입원환자 식대 포함)와 간병비를 보상한다.</p>
+    <p>나. 대인배상2 또는 무보험자동차에 의한 상해에서 사망보험금, 부상보험금, 후유장해보험금을 합산한 금액에 대하여 과실상계 후 금액이 치료관계비와 간병비의 합산액에 미달하면 치료관계비(입원환자 식대 포함)와 간병비를 지급한다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 피해자 보호제도 분류</div>
+    <table>
+      <tr>
+        <th>구분</th>
+        <th>주요 제도</th>
+      </tr>
+      <tr>
+        <td><strong>자배법</strong></td>
+        <td>① 배상책임주체 확대 ② 조건부 무과실책임 ③ 입증책임 전환 ④ 강제보험 ⑤ 직접청구권·가불금 ⑥ 압류·양도금지 ⑦ 정부보장사업 ⑧ 진료수가 법제화 ⑨ 양도 후 일시담보 ⑩ 최저보상제도 ⑪ 민법보다 우선</td>
+      </tr>
+      <tr>
+        <td><strong>약관</strong></td>
+        <td>① 고의사고 우선지급 후 구상 ② 피보험자 개별적용 ③ 가지급금 ④ 피해자직접청구·우선지급 ⑤ 정기금 지급 ⑥ 치료관계비·간병비 최저보상</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 문제는 자배법 + 약관 두 파트를 합쳐서 써야 해. 최대한 많이 나열하는 게 득점 전략이야.</p>
+    <ul>
+      <li><strong style="color:#555">자배법의 핵심 특징</strong>: 민법보다 피해자를 더 넓게 보호하기 위해 만든 특별법이야. 무과실책임 + 입증책임 전환이 가장 중요한 차이야.</li>
+      <li><strong style="color:#555">직접청구권 vs 가불금</strong>: 직접청구권은 확정된 보험금을 청구하는 것, 가불금은 확정 전에 미리 받는 것. 둘 다 피해자를 빠르게 보호하기 위한 제도야.</li>
+      <li><strong style="color:#555">최저보상제도</strong>: 과실이 커도 최소한의 보상은 해줘 — 사망은 최저 2천만원, 부상은 진료비 해당액은 반드시 보상.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-6">
+  <div class="problem-header">
+    <span class="prob-num">07</span>
+    <span class="prob-title">C·D에 대한 법률상 손해배상책임</span>
+    <span class="prob-year">제42회 (2019-1) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제 (사고 내용)</div>
+    <div class="case-box">
+      2019년 7월 14일 11:00경 A와 B는 각각 자가용승용차를 운전 중 교차로에서 충돌하는 사고를 야기하였다. A는 직장동료 C의 요청으로 C 소유자동차를 운전하였는데 C와 동료직원 D가 동승하였으며, 다른 동료직원의 결혼식장에 함께 가던 중이었다(업무관련성 없음). 이 사고로 C는 사고 현장에서 사망하였고 D는 후유장애(상해1급, 장애7급)가 남게 되었다. A:B의 과실비율은 80%:20%이며, 동승과정상 과실을 포함한 D의 호의동승감액비율은 50%이다. (법률상 손해배상책임에만 대하여만 풀이)
+    </div>
+    <p>1) C 및 D에 대한 법률상 손해배상책임 및 각 보험회사의 담보별 보상책임을 설명하시오. (15점)</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 법률상 배상책임</h3>
+    <h4>1. 운행자책임</h4>
+    <p>자기를 위하여 자동차를 운행하는 자는 그 운행으로 다른사람을 사상케 한 경우에는 자배법 제3조에 따라 배상할 책임을 진다. 승객에 대하여는 고의·자살 사고, 승객 외는 3면책요건을 입증한 때에는 법률상 책임을 지지 않는다. 다만, 자동차소유자는 해당 자동차의 운전자에 대하여 타인성이 인정되지 않는다.</p>
+
+    <h4>2. 불법행위책임</h4>
+    <p>고의 또는 과실로 인한 위법행위로 타인에게 손해를 가한 자는 민법 제750조의 일반불법행위책임을 지고, 업무수행 중 피용인의 사고에 대하여 사용자는 민법 제756조의 사용자책임을 진다.</p>
+
+    <h3>Ⅱ. C 및 D에 대한 손해배상책임</h3>
+
+    <h4>3. C 및 D에 대한 손해배상책임</h4>
+    <h5>가. A</h5>
+    <p>직접운전자로 D에 대하여 자배법 제3조의 운행자책임과 민법 제750조의 불법행위책임을 진다. 다만, C는 자배법상 타인에 해당하지 않으나 불법행위 당사자가 아니므로 민법 제750조의 불법행위책임을 지지 않는다.</p>
+    <h5>나. B</h5>
+    <p>B는 직접 운전자로 자배법 제3조의 운행자책임과 민법 제750조의 불법행위책임을 C, D에게 진다.</p>
+    <h5>다. C</h5>
+    <p>C는 A운전 차량의 소유자로 D에 대하여 자배법 제3조의 운행자책임을 진다. 단, 직접 가해운전자가 아니고, 업무 중 사고도 아니므로 민법 제750조 및 제756조의 사용자책임을 지지 않는다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr>
+        <th>배상의무자</th>
+        <th>C에 대한 책임</th>
+        <th>D에 대한 책임</th>
+      </tr>
+      <tr>
+        <td><strong>A</strong></td>
+        <td>자배법❌ 민법750❌<br>(C는 타인 아님, 불법행위 당사자 아님)</td>
+        <td>자배법 제3조 + 민법 제750조</td>
+      </tr>
+      <tr>
+        <td><strong>B</strong></td>
+        <td>자배법 제3조 + 민법 제750조</td>
+        <td>자배법 제3조 + 민법 제750조</td>
+      </tr>
+      <tr>
+        <td><strong>C</strong></td>
+        <td>—</td>
+        <td>자배법 제3조 (민법책임 없음)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">A vs C 관계</strong>: C가 A에게 차 빌려줬고, A가 직접 운전했어. C는 차 소유자로 자배법상 운행자야. 그런데 A는 C의 차를 운전하고 있으니까, C는 A에 대해 타인이 아니야 (운전자에게 타인성 부정 원칙). → A는 C에 대해 자배법 책임 없음.</li>
+      <li><strong style="color:#555">A가 C에게 민법 불법행위 책임도 없는 이유</strong>: A는 C 차량의 운전자로 C와 같은 편이야. 직접적인 불법행위 관계라기 보다는 같이 이동하다 사고난 경우라 구조적으로 맞지 않아.</li>
+      <li><strong style="color:#555">C는 D에게 자배법 책임만</strong>: C는 직접 운전하거나 C가 A를 고용한 것도 아니야(업무관련성 없음). 그냥 자기 차 소유자로서 운행자책임만 져.</li>
+      <li>호의동승감액(D의 50% 감액)은 법률상 배상책임 계산 시 반영돼 — 이 문제에서 법률상 책임 파트 풀이에서는 구조만 파악하면 돼.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-7">
+  <div class="problem-header">
+    <span class="prob-num">08</span>
+    <span class="prob-title">형사처벌 특례 (교통사고처리특례법)</span>
+    <span class="prob-year">제42회 (2019-5) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>업무상 과실 또는 중대한 과실로 교통사고를 일으킨 운전자에 대한 형사처벌 특례에 관하여 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>형사처벌의 특례 2가지 작성. 특례 사항과 예외 사항으로 구분하여 작성</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>교통사고를 일으킨 운전자에 대하여 형법의 특별법인 교통사고처리특례법에서 반의사불벌의 특례와 보험가입의 특례를 두어 업무상 과실사고 운전자를 보호하고 있다.</p>
+
+    <h3>Ⅱ. 반의사불벌의 특례</h3>
+    <h4>1. 특례</h4>
+    <p>교통사고로 형법 제268조의 업무상 과실·중과실 치사상죄와 도로교통법 제151조의 재물손괴죄를 범한 운전자에 대하여는 피해자의 명시한 의사에 반하여 공소를 제기하지 못한다.</p>
+
+    <h4>2. 예외</h4>
+    <p>① 사망사고 ② 뺑소니사고 ③ 12대 중과실사고</p>
+    <p>* 12대 중과실사고:</p>
+    <ul>
+      <li>신호 위반, 중앙선 침범, 제한속도 위반(20km/h 초과), 앞지르기 금지, 위반건널목 통과방법 위반(5)</li>
+      <li>횡단보도 보행자보호의무 위반, 보도침범사고, 어린이보호구역 준수의무 위반(3)</li>
+      <li>승객 추락방지의무 위반, 화물고정조치 위반(2), 무면허운전, 음주운전 또는 약물중독운전(2)</li>
+    </ul>
+
+    <h3>Ⅲ. 보험가입의 특례</h3>
+    <h4>1. 특례</h4>
+    <p>교통사고를 일으킨 자동차가 보험(공제)에 가입된 경우에는 그 사고운전자에 대하여 공소를 제기하지 못한다.</p>
+
+    <h4>2. 예외</h4>
+    <h5>가. 반의사불벌 특례 제외 사유에 해당(교통사고 처리특례 예외 14가지)</h5>
+    <h5>나. 중상해</h5>
+    <p>상해로 인하여 생명에 위험이 발생하거나 불구 또는 불치나 난치의 질병이 생긴 경우</p>
+    <h5>다. 보험계약이 무효, 해지, 면책되어 보험금 등 지급의무가 없어진 경우</h5>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 형사처벌 특례 구조</div>
+    <table>
+      <tr>
+        <th>특례 종류</th>
+        <th>내용</th>
+        <th>예외(공소 제기 가능)</th>
+      </tr>
+      <tr>
+        <td><strong>반의사불벌 특례</strong></td>
+        <td>피해자가 원치 않으면 공소 못 함</td>
+        <td>사망·뺑소니·12대 중과실</td>
+      </tr>
+      <tr>
+        <td><strong>보험가입 특례</strong></td>
+        <td>보험 가입되어 있으면 공소 못 함</td>
+        <td>반의사불벌 예외 14가지 + 중상해 + 보험 무효·해지·면책</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>교통사고처리특례법은 운전자를 너무 가혹하게 형사처벌하지 않도록 만든 법이야.</p>
+    <ul>
+      <li><strong style="color:#555">반의사불벌 특례</strong>: 피해자가 "처벌하지 마" 하면 공소 못 해. 하지만 사망·뺑소니·12대 중과실이면 피해자가 용서해도 공소 제기 가능.</li>
+      <li><strong style="color:#555">보험가입 특례</strong>: 보험에 들어있으면 피해자가 경제적으로 보호받으니까 공소 안 해. 하지만 위 3가지(중상해, 보험 무효 등, 14가지 예외)는 보험 있어도 공소 가능.</li>
+      <li><strong style="color:#555">12대 중과실</strong>은 외울 때 5-3-2-2로 묶어서 외우면 편해: 신호/중앙선/속도/앞지르기/건널목(5) + 횡단보도/보도/어린이(3) + 승객추락/화물(2) + 무면허/음주(2)</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-8">
+  <div class="problem-header">
+    <span class="prob-num">09</span>
+    <span class="prob-title">자배법과 민법상 책임 비교</span>
+    <span class="prob-year">제43회 (2020-1) <span class="score-badge">25점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차사고의 손해배상책임과 관련하여, 자동차손해배상보장법상의 책임과 민법상의 책임을 비교·설명하시오. (25점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>손해배상책임, 자배법과 민법상의 책임을 기술하고, 양 책임을 비교하여 설명</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 자배법상 책임</h3>
+    <p>자기를 위하여 자동차를 운행하는 자는 그 운행으로 다른사람을 사상하게 한 경우에는 그 손해를 배상할 책임을 진다.</p>
+    <p>다만, 승객의 경우는 조건부 무과실 책임주의, 승객 외의 경우에는 3면책요건을 입증한 경우에는 책임을 지지 않는다.</p>
+
+    <h3>Ⅱ. 민법상 책임</h3>
+    <p>고의 또는 과실에 의한 위법행위로 타인에게 손해를 가한 자는 그 손해를 배상할 책임이 있다. 고의에는 확정적 고의뿐만 아니라 미필적 고의도 포함된다. (일반불법행위)</p>
+    <p>또한 사고 유형에 따라 감독자책임, 사용자책임, 도급인책임, 공작물 등의 점유자·소유자책임, 동물의 점유자책임, 공동불법행위자의 책임을 진다. (특수불법행위)</p>
+
+    <h3>Ⅲ. 책임의 비교</h3>
+
+    <h4>1. 배상책임의 주체</h4>
+    <p>자배법상 배상책임의 주체는 자기를 위하여 자동차를 운행하는 운행자이나, 민법상 배상책임의 주체는 직접 가해자 또는 그 사용자이다. 일반적으로 운행자가 더 넓은 개념이다. (배상책임 주체의 확대)</p>
+
+    <h4>2. 배상책임의 객체</h4>
+    <p>자배법상 배상책임의 객체는 다른사람으로서 운행자 및 운전(보조)자를 제외한 자이나, 민법상 배상책임의 객체는 불법행위 당사자 및 특수불법행위자를 제외한 자이다.</p>
+
+    <h4>3. 배상책임의 요건</h4>
+    <p>자배법상 배상책임은 승객의 경우 고의 또는 자살 외는 책임을 지는 조건부 무과실책임주의와 승객 외는 3면책요건을 입증해야 책임을 면하는 반면, 민법상 배상책임은 과실책임주의를 요건으로 한다. (조건부 무과실 책임주의)</p>
+
+    <h4>4. 입증책임</h4>
+    <p>자배법상 배상책임은 운행자가 승객의 고의·자살행위 또는 승객이 아닌 자의 경우 3면책요건을 모두 입증해야 운행자책임을 면할 수 있으나, 민법상 배상책임은 피해자가 가해자의 고의·과실을 입증해야 한다. (입증책임의 전환)</p>
+
+    <h4>5. 피해자보호제도</h4>
+    <p>자배법에서는 피해자보호를 위하여 민법과 달리 여러 가지 제도를 두고 있다. 즉, 강제보험제도, 양도차량의 보험승계, 피해자 직접청구권, 가불금청구권, 정부보장사업, 압류 및 양도금지 등의 규정을 두고 있다.</p>
+
+    <h4>6. 적용순서</h4>
+    <p>자배법은 민법의 특별법으로 민법보다 우선적용된다. 다만, 자배법 제3조는 대인사고만 적용되고, 민법상 책임은 대인, 대물사고에 적용된다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 자배법 vs 민법 비교표</div>
+    <table>
+      <tr>
+        <th>비교항목</th>
+        <th>자배법</th>
+        <th>민법</th>
+      </tr>
+      <tr>
+        <td>책임주체</td>
+        <td>운행자 (범위 더 넓음)</td>
+        <td>직접 가해자 또는 사용자</td>
+      </tr>
+      <tr>
+        <td>책임요건</td>
+        <td>조건부 무과실책임주의</td>
+        <td>과실책임주의</td>
+      </tr>
+      <tr>
+        <td>입증책임</td>
+        <td>운행자가 면책요건 입증</td>
+        <td>피해자가 고의·과실 입증</td>
+      </tr>
+      <tr>
+        <td>적용범위</td>
+        <td>대인사고만</td>
+        <td>대인 + 대물사고</td>
+      </tr>
+      <tr>
+        <td>적용순서</td>
+        <td>특별법으로 우선적용</td>
+        <td>자배법 불적용 시 적용</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>자배법은 민법의 특별법이야 — 자동차 사고에서는 자배법을 먼저 봐야 해. 민법은 자배법이 안 되는 경우(예: 대물사고, 자배법 요건 미충족)에 적용돼.</p>
+    <ul>
+      <li><strong style="color:#555">가장 중요한 차이</strong>: 입증책임이야. 민법에선 피해자가 가해자 과실 증명해야 하는데, 자배법에선 반대로 운행자가 "내 잘못 아님"을 증명해야 해. 피해자 입장에서 자배법이 훨씬 유리하지!</li>
+      <li><strong style="color:#555">조건부 무과실</strong>: 승객이면 고의·자살만 아니면 무조건 책임져 (승객한테 무과실에 가깝게 적용). 비승객이면 3면책요건 다 입증하면 면책 가능.</li>
+      <li>25점 문제니까 각 비교 항목을 충분히 써야 해 — 최소 5~6가지 비교 항목은 나와야 해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-9">
+  <div class="problem-header">
+    <span class="prob-num">10</span>
+    <span class="prob-title">자동차사고피해지원사업</span>
+    <span class="prob-year">제44회 (2021-4) <span class="score-badge">15점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차손해배상보장법상 '자동차사고피해지원사업'에 관하여 설명하시오. (15점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>자동차손해배상보장사업, 피해자 유가족 등 지원사업, 기타 지원사업 등 배점을 감안한 답안 작성</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 자동차손해배상보장사업</h3>
+
+    <h4>1. 의의</h4>
+    <p>보유불명 자동차나 무보험차량 등에 의하여 교통사고를 입은 피해자 중에서 대인배상1의 보상을 받지 못하는 피해자에 대하여 대인배상1 수준으로 정부(자동차배상진흥원)가 보상 및 인정 경우에 지원하는 사업이다.</p>
+
+    <h4>2. 청구와 지급</h4>
+    <p>피해자의 청구 또는 정부의 직권조사 후 책임보험 한도 내 지급을 한다.</p>
+
+    <h4>3. 사고유형</h4>
+    <p>자배법상 의무보험가입 자동차의 (1) 보유불명자동차에 의한 사고, (2) 책임보험 미가입자동차에 의한 사고, (3) 책임보험은 가입되어 있으나, 보험가입자 등이 아닌 자가 제3조에 따라 손해 배상책임을 지는 경우, (4) 자동차보유자를 알 수 없는 자동차의 운행 중 해당 자동차로부터 낙하된 물체로 인한 사고</p>
+
+    <h4>4. 보상한도 (피해자 1인당)</h4>
+    <ol>
+      <li>부상 : 1급 3,000만원 ~ 14급 50만원</li>
+      <li>후유장해 : 1급 15,000만원 ~ 14급 1,000만원</li>
+      <li>사망 : 15,000만원(최저 2,000만원)</li>
+      <li>치료중 사망 : 18,000만원 한도</li>
+    </ol>
+
+    <h4>5. 다른 배상과의 조정</h4>
+    <p>피해자가 국가배상법, 산업재해보상보험법 등과 그 밖의 법률에 의하여 배상(보상)을 받는 경우 또는 손해배상책임이 있는 자로부터 배상을 받으면, 그 금액만큼 정부보장사업의 한도액이 공제된 후에 지급한다.</p>
+
+    <h4>6. 구상</h4>
+    <p>정부(자동차배상진흥원)에서 정부보장사업으로 피해자의 손해를 보상하면, 그 지급금액의 범위 내에서 피해자의 손해배상청구권을 대위하여 가해자에 대하여 구상한다.</p>
+
+    <h4>7. 압류 및 양도금지</h4>
+    <p>정부보장사업의 청구권은 압류하거나 양도할 수 없다.</p>
+
+    <h3>Ⅱ. 자동차사고 피해자 가족 등 지원사업</h3>
+
+    <h4>1. 의의</h4>
+    <p>자동차의 운행으로 인한 사망자나 대통령령으로 정하는 중증 후유장애인의 유자녀 및 피부양가족이 경제적으로 어려워 생계가 곤란하거나 학업을 중단하여야 하는 문제 등을 해결하고, 중증 후유장애인이 재활을 위한 지원사업을 한다.</p>
+
+    <h4>2. 지원대상자</h4>
+    <p>국토부장관이 심사·결정한 자</p>
+
+    <h4>3. 지원기준 및 금액</h4>
+    <p>유자녀의 생계 유지비와 학비대출 또는 장학금, 피부양가족의 생계비, 중증 후유장애인의 재활 보조비 등을 지원하며, 별도로 정한 기준금액으로 하되 재원을 감안하여 가감하여 정하는 금액을 지원한다.</p>
+
+    <h4>4. 압류 및 양도금지</h4>
+    <p>유가족 지원제도에 따라 지원된 금액은 압류하거나 양도할 수 없다.</p>
+
+    <h3>Ⅲ. 기타 피해지원사업</h3>
+    <ol>
+      <li>자동차사고 피해예방사업</li>
+      <li>후유장해인 등의 재활지원 및 재활시설운영자의 지정</li>
+    </ol>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 자동차사고피해지원사업 구조</div>
+    <table>
+      <tr>
+        <th>사업 구분</th>
+        <th>대상</th>
+        <th>운영주체</th>
+      </tr>
+      <tr>
+        <td><strong>자동차손해배상보장사업</strong></td>
+        <td>보유불명·무보험차 피해자<br>(대인1 보상 못 받는 자)</td>
+        <td>자동차배상진흥원 (정부)</td>
+      </tr>
+      <tr>
+        <td><strong>피해자 가족 지원사업</strong></td>
+        <td>사망·중증후유장애인 유자녀·피부양가족</td>
+        <td>국토부장관 심사</td>
+      </tr>
+      <tr>
+        <td><strong>기타 피해지원</strong></td>
+        <td>피해예방, 재활지원</td>
+        <td>—</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>정부보장사업은 쉽게 말해 "보험이 없거나 차 주인을 모르는 경우의 최후 보루"야. 국가가 대신 보상해주고 나중에 가해자한테 구상하는 구조야.</p>
+    <ul>
+      <li><strong style="color:#555">대상 4가지</strong>: ①보유불명 ②미가입 ③가입은 됐는데 보험가입자가 아닌 사람이 제3조 책임을 지는 경우 ④보유자 모르는 차에서 낙하물 사고</li>
+      <li><strong style="color:#555">보상한도</strong> 숫자는 중요해 — 특히 후유장해 1급 1억5천, 사망 최저 2천만원은 기억해둬!</li>
+      <li><strong style="color:#555">구상</strong>: 정부가 대신 보상했으면 피해자 대신 가해자한테 돈 받을 수 있어 (채권대위).</li>
+      <li>이 사업이랑 자배법 피해자보호제도 (6번 문제)는 연결해서 이해하면 좋아.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-10">
+  <div class="problem-header">
+    <span class="prob-num">11</span>
+    <span class="prob-title">대리운전업자 사고 배상책임</span>
+    <span class="prob-year">제45회 (2022-1) <span class="score-badge">20점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제 (대리운전 의뢰)</div>
+    <div class="case-box">
+      <p>A는 퇴근 후 회사 동료들과 함께 회식을 마치고 귀가하기 위하여 대리운전업체인 B에게 대리운전을 의뢰하였다. 차량의 소유자인 A로부터 자동차 열쇠를 건네 받은 B 대리운전업체 소속 대리운전 기사 C가 그 자동차를 운행하던 중 운전부주의로 보행자인 D를 충격하는 사고를 야기함으로써 D와 동승자 A가 상해를 입었다.</p>
+    </div>
+    <p>1) A, B, C의 D에 대한 손해배상책임에 대하여 논하시오. (15점)</p>
+    <p>2) A에 대한 B의 손해배상책임에 대하여 설명하시오. (5점)</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>[풀이-1] A, B, C의 D에 대한 책임</h3>
+
+    <h4>Ⅱ. 자배법상 운행자 책임</h4>
+    <h5>2. 대리운전업자 및 대리운전자</h5>
+    <p>대리운전업자는 자기를 위하여 자동차를 운행하는 자로 자배법 제3조의 운행자책임과 대리운전기사의 사용자로 민법 제756조의 책임을 지며, 대리운전자는 자배법 제3조의 운행자책임(판례상 인정)과 민법 제750조의 책임을 진다.</p>
+
+    <h5>3. 대리운전 의뢰자</h5>
+    <p>자동차취급업자에게 대리운전을 의뢰한 경우, 제3자의 사상에 대하여 특별한 사정이 없는 한 보유자의 운행지배와 운행이익이 있다고 판례는 인정하고 있다.</p>
+
+    <h4>Ⅳ. 사례의 적용</h4>
+    <h5>1. A</h5>
+    <p>대리운전의뢰자는 제3자에 대한 운행자책임을 인정하고 있는 것이 판례의 태도로, A는 D에 대한 자배법 제3조의 운행자책임을 진다.</p>
+
+    <h5>2. B</h5>
+    <p>B는 대리운전업체로 소속 대리운전기사 C를 통하여 운행지배와 운행익을 가지고 있으므로 B는 D에 대한 자배법상 운행자책임과 민법 제756조의 사용자책임을 진다.</p>
+
+    <h5>3. C</h5>
+    <p>C는 대리운전자로 판례상으로는 자배법 제3조의 운행자책임을 인정하고 있다. 따라서 자배법 제3조의 운행자책임과 민법 제750조의 불법행위책임을 진다.</p>
+
+    <h3>[풀이-2] A에 대한 B의 책임</h3>
+
+    <h4>Ⅱ. 배상책임 객체</h4>
+    <p>판례는 대리운전의뢰자와 대리운전자와의 내부관계에서는 특별한 사정이 없는 한 단순한 동승자에 불과하여 자배법 제3조의 다른사람에 해당한다고 한다.</p>
+
+    <h4>Ⅲ. 사례의 적용</h4>
+    <h5>1. 운행자책임</h5>
+    <p>B는 대리운전업체로 소속 대리운전기사 C를 통하여 운행지배와 운행익을 가지고 있으므로 B는 A에 대하여 운행자책임이 발생한다.</p>
+
+    <h5>2. 사용자책임</h5>
+    <p>B는 대리운전자 C의 사용자로 A의 손해에 대하여 민법 제756조의 사용자책임이 발생한다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr>
+        <th>책임자</th>
+        <th>D에 대한 책임</th>
+        <th>A에 대한 책임</th>
+      </tr>
+      <tr>
+        <td><strong>A (의뢰자)</strong></td>
+        <td>자배법 제3조 (운행자)</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><strong>B (업체)</strong></td>
+        <td>자배법 제3조 + 민법 제756조</td>
+        <td>자배법 제3조 + 민법 제756조</td>
+      </tr>
+      <tr>
+        <td><strong>C (기사)</strong></td>
+        <td>자배법 제3조 + 민법 제750조</td>
+        <td>민법 제750조</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>대리운전 사고는 판례가 중요한 파트야. 직관적으로는 헷갈릴 수 있어.</p>
+    <ul>
+      <li><strong style="color:#555">A(차 주인·의뢰자)도 운행자</strong>: 자기 차를 대리운전 맡겼어도, 차 소유자로서 운행지배·이익이 있다고 판례는 봐. 그래서 제3자(D)에 대해 운행자책임 져.</li>
+      <li><strong style="color:#555">A vs B 관계</strong>: A가 피해자가 됐을 때, A는 B에 대해 타인이야. 판례는 대리운전의뢰자는 내부관계에서 단순 동승자에 불과하다고 봐 → A는 B에게 타인성 주장 가능.</li>
+      <li><strong style="color:#555">C(대리기사)의 운행자 지위</strong>: 원래 남을 위해 운전하는 사람은 운행자가 아니야. 근데 판례는 대리기사에게도 운행자책임을 인정해. 실질적으로 차를 직접 지배하니까.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-11">
+  <div class="problem-header">
+    <span class="prob-num">12</span>
+    <span class="prob-title">다른사람(타인)</span>
+    <span class="prob-year">제46회 (2023-3) <span class="score-badge">20점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차손해배상보장법상 '다른사람(타인)'에 관하여 설명하시오. (20점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>자배법상 '다른사람'에 대하여 유형별 원칙과 예외 사항을 감안하여 작성<br>* 자배법상 배상책임의 주체에 관하여 설명하시오.</p>
+  </div>
+
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>'다른사람(타인)'이란 '운행자 및 해당 자동차의 운전자, 운전보조자를 제외한 자'로 운행자 등에게 손해배상을 청구할 수 있는 자이다.</p>
+
+    <h3>Ⅱ. 구별개념</h3>
+    <p>운전(보조)자의 '다른사람(보유자)'과 다른 개념이다.</p>
+
+    <h3>Ⅲ. 유형</h3>
+
+    <h4>1. 공동운행자</h4>
+    <p>공동운행자란 한 사고로 운행자책임을 부담하는 운행자가 2인 이상 존재하는 경우로 원칙적으로 타인성이 인정되지 않는다. 단, 사고 당시 구체적인 운행지배의 정도를 비교하여, 간접적·추상적 운행자는 직접적·구체적인 운행자에 대하여 타인성이 인정된다.</p>
+
+    <h4>2. 운전(보조)자</h4>
+    <ol>
+      <li>운전(보조)자 사고 발생을 방지할 의무를 부담하는 불법행위 당사자로 타인성이 부정된다. 단, 교대 운전(보조)자가 사고 당시 현실적으로 운전업무에 종사하고 있지 않는 경우에는 타인으로 인정된다.</li>
+      <li>운전하여야 할 지위에 있는 자가 법령상 또는 직무상 임무에 위배하여 타인에게 운전을 위탁하거나, 타인이 운전 무자격자나 운전 미숙자인 경우에는 운전을 위탁한 자는 타인성이 부정된다.</li>
+      <li>또한 단순한 일시적 운전보조자는 타인성이 인정된다.</li>
+    </ol>
+
+    <h4>3. 가족</h4>
+    <ol>
+      <li>운행자나 운전(보조)자의 가족이 사고 당시에 운행지배를 하고 있거나 운전보조자의 지위에 있는 등 특별한 사정이 없는 한 타인에 해당한다.</li>
+      <li>탑승자의 운행자성이 운행자의 그것과 동일시 할 수 있는 경우에는 타인성이 부정된다.</li>
+    </ol>
+
+    <h4>4. 무상동승자</h4>
+    <ol>
+      <li>무단동승자와 강요동승자는 그 자를 운행자로 볼 수 있으므로 타인성을 부정한다.</li>
+      <li>호의동승자는 직접적·구체적인 운행자의 지위를 인정할만한 특별한 사정이 없는 한 타인으로 인정된다.</li>
+    </ol>
+
+    <h4>5. 대리운전의뢰자</h4>
+    <h5>1) 대리운전자에 대한 타인성</h5>
+    <p>대리운전의뢰자인 차량소유자 등은 대리운전자에게 타인성을 주장할 수 있다.</p>
+    <h5>2) 차량소유자에 대한 타인성</h5>
+    <p>대리운전을 의뢰한 소유자 외 허락피보험자 등은 차량소유자에 비하여 운행지배 및 운행이익이 주도적이고 직접적이고 구체적으로 나타나 있어, 차량소유자에 대하여 타인성을 주장할 수 없다.</p>
+
+    <h4>6. 임차인</h4>
+    <ol>
+      <li>임차인은 임대인에 비하여 운행지배의 정도가 직접적·구체적이어서 사고 발생을 방지할 수 있으므로 임대인에 대하여 자배법상 타인임을 주장할 수 없다.</li>
+      <li>단, 차량만을 단독으로 임차하지 않고 운전기사를 포함하여 임차한 경우에는 임대인이 직접적·구체적으로 운행지배에 관여하였다고 보아야 하기 때문에 임차인은 타인에 해당한다.</li>
+    </ol>
+
+    <h4>7. 경비를 공동으로 부담하는 자</h4>
+    <h5>1) 단순히 경비를 공동으로 부담한 경우</h5>
+    <p>차량보유자에 대하여 자배법 제3조의 타인을 주장할 수 있다.</p>
+    <h5>2) 사고 당시 차량지배와 운행이익을 가지고 있는 경우</h5>
+    <p>차량보유자에 대하여 자배법 제3조의 타인을 주장할 수 없다.</p>
+
+    <h4>8. 피용자</h4>
+    <p>자동차사고의 피해자가 피용자인 경우에는 자배법 제3조의 타인성은 인정되며, 업무 중 여부와 관계없이 타인성이 인정된다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 타인성 정리</div>
+    <table>
+      <tr>
+        <th>유형</th>
+        <th>원칙</th>
+        <th>예외</th>
+      </tr>
+      <tr>
+        <td>공동운행자</td>
+        <td>타인성 ❌</td>
+        <td>간접적 운행자 → 직접 운행자에게 타인성 ✅</td>
+      </tr>
+      <tr>
+        <td>운전(보조)자</td>
+        <td>타인성 ❌</td>
+        <td>교대운전자(비번 중), 일시적 운전보조자 → ✅</td>
+      </tr>
+      <tr>
+        <td>가족</td>
+        <td>타인성 ✅</td>
+        <td>운행자성 동일시 되면 ❌</td>
+      </tr>
+      <tr>
+        <td>호의동승자</td>
+        <td>타인성 ✅</td>
+        <td>무단/강요동승 → 운행자로 볼 수 있어 ❌</td>
+      </tr>
+      <tr>
+        <td>임차인</td>
+        <td>타인성 ❌ (임대인에 대해)</td>
+        <td>운전기사 포함 임차 시 ✅</td>
+      </tr>
+      <tr>
+        <td>피용자</td>
+        <td>타인성 ✅ (업무 중 여부 무관)</td>
+        <td>—</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>'타인성'은 자배법 배상청구의 출발점이야. 타인이어야 자배법상 보상 청구가 가능해.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 판단 기준</strong>: 그 사람이 운행지배와 운행이익을 얼마나 가지고 있냐야. 운행에 직접 관여했거나 이익을 공유하면 타인이 아니야.</li>
+      <li><strong style="color:#555">피용자</strong>는 특별 취급해 — 업무 중이든 아니든 타인성이 인정돼. 사용자 차로 사고나도 직원은 보상받을 수 있어.</li>
+      <li><strong style="color:#555">호의동승 vs 무단동승</strong>: 호의동승(=정상적으로 태워준 경우)은 타인 맞아. 무단/강요동승은 운행자로 볼 수 있어서 타인 아닐 수도 있어.</li>
+      <li>20점 문제라 각 유형을 하나씩 원칙+예외로 써야 점수 다 받을 수 있어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-12">
+  <div class="problem-header">
+    <span class="prob-num">13</span>
+    <span class="prob-title">자배법 제3조 손해배상책임 발생요건·면책요건</span>
+    <span class="prob-year">제48회 (2025-1) <span class="score-badge">30점</span></span>
+  </div>
+
+  <div class="question-box">
+    <div class="q-label">문 제 (사고 내용)</div>
+    <div class="case-box">
+      甲(갑)은 2025. 3. 1. 친구인 乙(을) 소유의 자동차에 탑승하여 근무지인 어린이집으로 가고 있었다. 그런데, 동승 중인 甲은 시속 50km로 정상 주행 중이던 위 자동차의 뒷문을 열고 갑작스럽게 뛰어내려 중상을 입고 사망하였다. 甲은 사고 당시 어린이집 교사로서 기존의 정신병적 질환이 완치되지 아니한 상태였고, 어린이집 업무수행과 관련하여 상당한 심리적 불안감을 느끼고 있었다. 甲은 이 사고 이전에 사회복지사 자격증을 취득하였고, 평소 교회에서 피아노 반주를 해온 사실이 인정되었다. 乙은 2024. 5. 1. 보험회사와 자신을 기명피보험자로 하는 개인용자동차보험(보험기간: 2024.5.1. ~ 2025.5.1.)에 가입하였다.
+    </div>
+    <p>1) 자동차손해배상보장법 제3조 본문의 손해배상책임 발생요건에 대하여 서술하시오. (5점)</p>
+    <p>2) 자동차손해배상보장법 제3조 단서에서 규정하고 있는 면책요건에 대하여 피해자가 승객인 아닌 자와 승객인 경우로 나누어 설명하시오. (10점)</p>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>복합적인 문제로 주어진 사례의 "이론적인 약술", "손해배상책임 쟁점과 보험회사의 보상책임"에 대한 작성</li>
+      <li>자배법 제3조 본문과 단서에 대한 이해와 승객의 고의사고에 대한 면부책 관련 쟁점 및 이에 대한 보험회사의 보상책임 작성 (최근 출제 유형의 변화)</li>
+    </ul>
+  </div>
+
+  <div class="answer-content">
+    <h3>[풀이-1] 손해배상책임 발생요건</h3>
+
+    <h4>Ⅰ. 자배법 제3조</h4>
+    <p>자배법 제3조는 자동차사고의 운행자에 대한 배상책임을 규정하여 민법의 일반불법행위책임보다 피해자를 넓게 보호하고 있다.</p>
+
+    <h4>Ⅱ. 손해배상책임 발생요건</h4>
+
+    <h5>1. 배상책임의 주체가 운행자에 해당</h5>
+    <p>자기를 위하여 자동차를 운행하는 자로, 다른사람을 위하여 자동차를 운전하는 자는 제외된다.</p>
+
+    <h5>2. 자배법의 적용을 받는 자동차에 해당</h5>
+    <p>자동차관리법의 적용을 받는 자동차와 건설기계관리법의 적용을 받는 건설기계 중 대통령령으로 정하는 것</p>
+
+    <h5>3. 운행에 해당</h5>
+    <p>사람 또는 물건의 운송 여부와 관계없이 자동차를 그 용법에 따라 사용하거나 관리</p>
+
+    <h5>4. 운행으로 인한 사고에 해당</h5>
+    <p>운행과 타인의 사망 또는 부상 사이에 상당인과관계가 존재</p>
+
+    <h5>5. 다른사람이 사망 또는 부상하고 손해가 발생</h5>
+    <p>운행자 외 다른사람이 사망하거나 부상하여 손해가 발생</p>
+
+    <h3>[풀이-2] 면책요건</h3>
+
+    <h4>Ⅰ. 운행자책임(자배법 제3조)</h4>
+    <p>자기를 위하여 자동차를 운행하는 자는 그 운행으로 다른사람을 사상케 한 경우에는 그 손해를 배상할 책임이 있으나, 단서에서 승객 아닌 자와 승객인 경우에 예외적으로 책임이 없다고 규정하고 있다.</p>
+
+    <h4>Ⅱ. 예외</h4>
+
+    <h5>1. 승객이 이외의 자</h5>
+    <p>가. 자기와 운전자가 자동차의 운행에 주의를 게을리하지 아니하였을 것</p>
+    <p>나. 피해자 또는 자기 및 운전자 이외의 제3자에게 고의 또는 과실이 있을 것</p>
+    <p>다. 자동차의 구조상의 결함이나 기능상의 장애가 없을 것</p>
+    <p>위 요건을 운행자가 모두 입증하였을 때(입증책임의 전환) 운행자는 책임을 면한다.</p>
+
+    <h5>2. 승객</h5>
+    <p>가. 승객의 고의나 자살행위로 인한 사고에 대하여 운행자는 책임을 면한다.</p>
+    <p>나. 승객은 자신의 차량에 탑승하고 있는 자를 말하며, 판례는 운행 중인 자동차의 직접적인 위험범위에서 벗어나지 않은 사람도 승객으로 본다.</p>
+    <p>다. 고의는 확정적 고의 물론 미필적 고의도 포함되나, 고의나 자살행위는 승객의 자유로운 의사결정에 기하여 의식적으로 행한 행위에 해당하여야 한다.</p>
+    <p>위 승객의 고의나 자살을 운행자가 입증하였을 때(입증책임의 전환) 운행자는 책임을 면한다.</p>
+  </div>
+
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 자배법 제3조 발생요건·면책요건</div>
+    <table>
+      <tr>
+        <th>구분</th>
+        <th>내용</th>
+      </tr>
+      <tr>
+        <td><strong>발생요건 (5가지)</strong></td>
+        <td>① 운행자 ② 자동차 해당 ③ 운행 ④ 운행으로 인한 사고 + 인과관계 ⑤ 다른사람 사망·부상</td>
+      </tr>
+      <tr>
+        <td><strong>면책: 비승객</strong></td>
+        <td>운행자가 3면책요건 모두 입증 → 책임 면제<br>(①운행주의 ②피해자/3자 과실 ③구조결함 없음)</td>
+      </tr>
+      <tr>
+        <td><strong>면책: 승객</strong></td>
+        <td>승객의 고의 또는 자살행위를 운행자가 입증 → 책임 면제</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 문제는 최근 출제 트렌드가 바뀐 게 반영됐어 — '이론 약술 + 사례 적용'을 동시에 묻는 형태야.</p>
+    <ul>
+      <li><strong style="color:#555">이 사례의 핵심 쟁점</strong>: 甲이 달리는 차에서 스스로 뛰어내렸어. 자살인가, 정신질환으로 인한 판단력 상실인가?</li>
+      <li><strong style="color:#555">승객의 '고의·자살'</strong>로 인정되려면: 자유로운 의사결정에 기하여 <em>의식적으로</em> 행한 행위여야 해. 정신병적 질환이 있고 완치되지 않은 상태라면 자유로운 의사결정으로 볼 수 없어 → 운행자 乙이 면책 주장하기 어려울 수 있어.</li>
+      <li><strong style="color:#555">입증책임</strong>: 비승객은 운행자가 3가지 모두 입증해야 면책. 승객은 운행자가 고의·자살 입증해야 면책. 둘 다 운행자가 입증해야 해(전환).</li>
+      <li>5점짜리 발생요건은 5가지 항목을 간략하게, 10점짜리 면책요건은 비승객/승객으로 나눠서 충분히 써야 해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-13">
+  <div class="problem-header">
+    <span class="prob-num">01</span>
+    <span class="prob-title">피해자 직접청구건 처리 조치사항</span>
+    <span class="prob-year">제34회 (2011-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>보험회사가 피해자 직접 청구건(件)을 처리함에 있어 사고 접수시부터 보험금지급에 이르기까지 취해야 할 각종 조치에 관하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>피해자 직접청구권, 사고접수 ~ 보험금 지급(약관규정)</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 직접청구권의 의의</h3>
+    <p>피보험자가 법률상 손해배상책임을 지는 사고가 발생한 경우, 손해배상청구권자가 보험회사에 직접 청구를 할 수 있는 권리로, 상법, 자배법, 약관에서 피해자보호를 위하여 규정하고 있다.</p>
+    <h3>Ⅱ. 보험회사의 조치사항</h3>
+    <h4>1. 피보험자에게 통지</h4>
+    <p>보험회사가 손해배상청구를 받았을 때에는 지체 없이 피보험자에게 통지한다.</p>
+    <h4>2. 피보험자의 협력의무</h4>
+    <p>피보험자는 보험회사의 요청에 따라 증거 확보, 권리보전 등에 협력을 하여야 한다. 만일 피보험자가 정당한 이유 없이 협력하지 않은 경우 그로 인하여 늘어난 손해에 대하여는 보상하지 않는다.</p>
+    <h4>3. 사고조사</h4>
+    <p>보험회사는 직접 청구사항에 대한 필요서류 확인, 사고조사, 손해액 조사를 진행한다.</p>
+    <h4>4. 지급</h4>
+    <ol>
+      <li>보험회사는 손해배상청구에 관한 서류 등을 받았을 때에는 지체 없이 지급할 금액을 정하고, 그 정하여진 날부터 7일 이내에게 지급한다.</li>
+      <li>지연지급시에는 손해배상청구권자의 책임 있는 사유로 지급이 지연되지 않는 한, 보험금을 지급할 때의 적립이율에 따라 연 단위 복리로 계산한 금액을 지연이자로 지급한다.</li>
+      <li>손해배상청구권자가 정기금의 지급을 요청이 있을 때는 정기금으로 지급을 할 수 있다.</li>
+    </ol>
+    <h4>5. 구상청구 등</h4>
+    <p>피해자의 직접 청구에 따라 보험금을 지급한 경우, 공동불법행위 등 구상권이 발생한 때에는 지급보험금에 대하여 그 비율에 따라 구상권 행사를 한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 보험회사 조치 순서</div>
+    <ul class="sum-points">
+      <li>① 사고접수 즉시 → 피보험자에게 통지</li>
+      <li>② 피보험자 협력의무 요청 (증거확보, 권리보전)</li>
+      <li>③ 사고조사 (필요서류 확인, 손해액 조사)</li>
+      <li>④ 서류 받은 후 지급금액 확정 → 7일 이내 지급</li>
+      <li>⑤ 지연 시 지연이자 지급 (연 단위 복리)</li>
+      <li>⑥ 지급 후 구상권 발생 시 구상권 행사</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>직접청구권은 피해자가 가해자 거치지 않고 바로 보험회사에 청구하는 권리야. 보험회사 입장에서는 이걸 받으면 정해진 절차대로 처리해야 해.</p>
+    <ul>
+      <li><strong style="color:#555">7일 규정</strong>: 서류 다 받은 날부터 7일 이내에 지급해야 해. 이거 어기면 지연이자 줘야 돼.</li>
+      <li><strong style="color:#555">협력의무 불이행</strong>: 피보험자가 협력 안 해서 손해 늘어나면, 그 늘어난 부분은 보상 안 해. 피보험자한테 불이익이 생기는 거야.</li>
+      <li><strong style="color:#555">구상권</strong>: 보험회사가 피해자에게 보험금 줬어도, 공동불법행위자 등이 있으면 그 사람한테 나중에 받아낼 수 있어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-14">
+  <div class="problem-header">
+    <span class="prob-num">02</span>
+    <span class="prob-title">보험금청구권자 범위 및 보험금청구권 성립요건</span>
+    <span class="prob-year">제35회 (2012-2) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험 대인배상에 있어서 보험회사에 대하여 보험금청구권을 행사할 수 있는 사람의 범위 및 동 보험금청구권의 성립요건에 대하여 기술하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>보험금을 청구할 수 있는 사람은 피보험자다. 피보험자에 대하여 대인1과 대인2를 구분하여 기술</li>
+      <li>보험금청구권의 성립요건을 대인1·2로 구분하여 기술</li>
+      <li>전체적으로 각 10점 단위로 구분하여 작성, 답안 작성시 분량 조절이 필요</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 보험회사에 보험금을 청구할 수 있는 사람</h3>
+    <h4>1. 의의</h4>
+    <p>자동차보험사고 발생시 보험회사에 보험금을 청구할 수 있는 자는 피보험자로 대인1과 대인2에서 각각 규정하고 있다.</p>
+    <h4>2. 대인1</h4>
+    <h5>1) 기명피보험자</h5>
+    <p>피보험자동차를 소유·사용·관리하는 자 중 보험계약자가 지정하여 자동차보험증권상 피보험자로 등재된 자</p>
+    <h5>2) 친족피보험자</h5>
+    <p>기명피보험자와 같이 살거나 살림을 같이하는 친족으로 피보험자동차를 사용·관리하고 있는 자</p>
+    <h5>3) 승낙피보험자</h5>
+    <p>기명피보험자의 승낙을 얻어 피보험자동차를 사용·관리하고 있는 자로, 승낙은 명시적이거나 개별적일 필요는 없고, 묵시적 또는 포괄적 승낙도 가능하다. 전대의 추정적 승낙이 인정될 때는 승낙의 승낙피보험자도 인정된다.</p>
+    <h5>4) 사용피보험자</h5>
+    <p>기명피보험자가 피보험자동차를 사용자의 업무수행 중, 기명피보험자의 사용자 또는 계약에 따라 사용자에 준하는 지위를 갖는 자로 실질적으로 업무상 지휘·감독관계에 있으면 족하다.</p>
+    <h5>5) 운전피보험자</h5>
+    <p>위 피보험자를 위하여 운전하는 자이다. 다만, 기명피보험자의 명시적 의사에 반한 운전은 해당되지 않는다.</p>
+    <h4>3. 대인2</h4>
+    <ol>
+      <li>기명피보험자, 친족피보험자, 승낙피보험자, 사용피보험자, 운전피보험자로 대인1과 동일하다.</li>
+      <li>단, 승낙피보험자 및 운전피보험자에서 자동차취급업자(자동차취급업무에 종사하는 자)가 업무상 위탁받은 피보험자동차를 사용하거나 관리하는 경우에는 피보험자로 보지 않는다.</li>
+    </ol>
+    <h3>Ⅱ. 보험금청구권의 성립요건</h3>
+    <h4>1. 대인배상1</h4>
+    <ol>
+      <li>피보험자가 배상책임의 주체</li>
+      <li>운행으로 인한 사고</li>
+      <li>타인이 사상하여 손해 발생</li>
+      <li>자배법상 손해배상책임이 발생</li>
+      <li>면책사유에 해당하지 않음 — 고의사고에 해당하지 않아야 한다. 단, 피해자 직접청구권 청구시 보험회사는 보험금을 지급하고 고의사고자에게 구상을 한다.</li>
+    </ol>
+    <h4>2. 대인배상2</h4>
+    <ol>
+      <li>피보험자가 배상책임의 주체</li>
+      <li>소유, 사용, 관리하는 동안에 생긴 사고</li>
+      <li>타인이 사상하여 손해가 발생</li>
+      <li>법률상 손해배상 책임이 발생 — 자배법과 민법 등</li>
+      <li>대인배상1 초과 손해가 발생 — 대인1 초과손해액을 보상</li>
+      <li>면책사유에 해당하지 않을 것 — 고의사고, 전쟁 등의 이상 위험, 지진 등의 천재지변, 핵연료의 직접·간접손해, 계약상 늘어난 손해, 유상운송 중 사고, 시험·경기·연습용 사용 중 사고, 피보험자 및 그 부모·배우자·자녀가 사상, 업무상 재해사고(단, 산재초과손해는 보상)</li>
+    </ol>
+    <p>단, 절대적 면책사유* 외 면책사항에 대하여는 피보험자 개별적용에 의하여 배상책임을 지는 피보험자가 있는 경우에는 보상이 된다.<br>* 절대적 면책사고 : 보험계약자 및 기명피보험자의 고의, 유상운송, 시험·경기·연습용 사용 중 사고</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 대인1 vs 대인2 비교</div>
+    <table>
+      <tr><th>구분</th><th>대인배상1</th><th>대인배상2</th></tr>
+      <tr><td>피보험자</td><td>기명·친족·승낙·사용·운전</td><td>동일. 단, 자동차취급업자는 승낙·운전피보험자 제외</td></tr>
+      <tr><td>적용법률</td><td>자배법</td><td>자배법 + 민법</td></tr>
+      <tr><td>손해범위</td><td>자배법 한도 내</td><td>대인1 초과손해액</td></tr>
+      <tr><td>면책사유</td><td>고의사고만</td><td>고의사고 + 다수 면책사유</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>피보험자 5종류(기명·친족·승낙·사용·운전)는 대인1·2 공통이야. 차이점만 기억해.</p>
+    <ul>
+      <li><strong style="color:#555">취급업자 차이</strong>: 카센터·주차장 등 자동차취급업자가 업무상 차를 관리하는 경우 — 대인1에서는 승낙피보험자로 인정되지만, 대인2에서는 승낙·운전피보험자에서 빠져.</li>
+      <li><strong style="color:#555">대인1 면책</strong>: 고의사고 하나뿐이야. 그것도 피해자 직접청구 시엔 일단 지급하고 나중에 구상해.</li>
+      <li><strong style="color:#555">대인2 면책</strong>: 훨씬 많아 — 가족사상, 유상운송, 전쟁, 핵 등. 하지만 절대적 면책사유 외에는 피보험자 개별적용으로 다른 피보험자가 있으면 보상돼.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-15">
+  <div class="problem-header">
+    <span class="prob-num">03</span>
+    <span class="prob-title">자기신체사고 피보험자 범위 및 지급보험금 계산</span>
+    <span class="prob-year">제35회 (2012-3) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 〈자기신체사고〉에 있어서 피보험자의 범위 및 지급보험금 계산에 관하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>단순 기술 문제. 자동차보험으로 범위 규정(개인용 + 업무용 + 영업용 포함) 답안 작성</li>
+      <li>지급보험금 계산에서 합산(공제금액, 공제금액이 없는 경우). 10점으로 배점 감안한 답안 작성</li>
+      <li>[예제] 무보험자동차상해에 있어서 피보험자의 범위 및 지급보험금 계산에 관하여 설명하시오.</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 피보험자 범위</h3>
+    <h4>1. 대인2의 피보험자</h4>
+    <p>기명피보험자, 친족피보험자, 승낙피보험자, 사용피보험자, 운전피보험자<br>단, 승낙피보험자 및 운전피보험자에서 자동차취급업자(취급업무종사자)가 업무상 위탁받은 피보험자동차를 사용하거나 관리하는 경우에는 피보험자로 보지 않는다.</p>
+    <h4>2. "1"의 피보험자의 부모, 배우자, 자녀</h4>
+    <ol>
+      <li>부모 : 친부모, 양부모</li>
+      <li>배우자 : 법률상 배우자, 사실혼 관계에 있는 배우자</li>
+      <li>자녀 : 법률상 자녀, 사실혼 관계에서 태어난 자녀, 양자녀</li>
+    </ol>
+    <h4>3. 업무용과 영업용 자동차보험</h4>
+    <p>기명피보험자가 법인인 경우, 법인의 이사와 감사, 이들의 부모, 배우자, 자녀</p>
+    <h3>Ⅱ. 지급보험금 계산</h3>
+    <h4>1. 산식 = 실제손해액 + 비용 - 공제액</h4>
+    <ol>
+      <li>실제손해액 : 과실상계 전, 보험가입한도 적용 전 금액</li>
+      <li>공제액
+        <ul>
+          <li>① 대인1·2로 보상받을 수 있는 금액</li>
+          <li>② 무보험자동차상해로 지급될 수 있는 금액(포기시는 미공제)</li>
+          <li>③ 배상의무자 외 3자로부터 보상받은 금액(배상의무자로부터 받은 금액은 제외)</li>
+        </ul>
+      </li>
+    </ol>
+    <h4>2. 공제액이 발생하지 않는 경우</h4>
+    <ol>
+      <li>사망 : 사망보험가입금액</li>
+      <li>장해 : 후유장해 구분 및 급별 보험가입금액표상의 각 장애등급별 보험가입금액 한도</li>
+      <li>부상 : 상해구분 및 급별 보험가입금액표상의 보험가입금액 한도에서 실제 소요된 치료비</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>피보험자</strong></td><td>대인2 피보험자 5종 + 그들의 부모·배우자·자녀<br>(법인이면 이사·감사 + 그 가족 포함)</td></tr>
+      <tr><td><strong>지급보험금 산식</strong></td><td>실제손해액 + 비용 - 공제액</td></tr>
+      <tr><td><strong>공제액 3가지</strong></td><td>① 대인1·2 보상액 ② 무보험차상해 보상가능액 ③ 제3자 보상액</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>자기신체사고는 자기 차 사고에서 내가 다쳤을 때 자기 보험으로 받는 거야.</p>
+    <ul>
+      <li><strong style="color:#555">피보험자가 넓은 이유</strong>: 단순히 운전자만이 아니라, 피보험자의 부모·배우자·자녀까지 포함돼. 가족이 타고 있다가 다쳐도 보상받아.</li>
+      <li><strong style="color:#555">공제액의 핵심</strong>: 다른 데서 이미 받을 수 있는 돈은 빼고 줘. 이중보상 방지야. 대인1·2로 받는 돈은 공제하지만, 가해자(배상의무자)한테서 받은 돈은 공제 안 해 (그건 따로 구상으로 처리).</li>
+      <li><strong style="color:#555">무보험자동차상해</strong>: 상대방이 무보험이라 무보험차상해로 받을 수 있는데 포기하면? 그 금액을 공제 안 해줘. 포기는 본인 손해야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-16">
+  <div class="problem-header">
+    <span class="prob-num">04</span>
+    <span class="prob-title">대인배상1·2 보상책임 비교</span>
+    <span class="prob-year">제37회 (2014-2) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험 약관상 보험회사의 보상책임을 대인배상Ⅰ과 대인배상Ⅱ로 구분하여 비교·설명하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>보상책임의 성립요건을 중심으로 대인1·2 기술, 비교설명하여 작성</li>
+      <li>각각 기술 : 14점, 비교설명 : 6점으로 학습 사항과 비교시 배점이 높음</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 대인배상1의 보상책임</h3>
+    <ol>
+      <li><strong>피보험자가 배상책임의 주체</strong> — 피보험자는 기명, 친족, 승낙, 사용, 운전자피보험자와 보유자이다.</li>
+      <li><strong>운행으로 인한 사고</strong> — 운행과 손해 사이에 상당인과관계가 있어야 한다.</li>
+      <li><strong>타인이 사상하여 손해 발생</strong> — 운행자 이외의 자가 사망하거나 다쳐 손해가 발생하여야 한다.</li>
+      <li><strong>자배법상 손해배상책임이 발생</strong> — 피보험자가 자배법상 배상책임이 발생하여야 한다.</li>
+      <li><strong>면책사유에 해당하지 않을 것</strong> — 피보험자의 고의사고에 해당되지 않아야 한다. 다만, 피해자가 직접청구를 한 때에는 보험회사는 자배법에서 정한 금액을 한도로 피해자에게 손해배상금을 지급하고, 그 날로부터 3년 내에 고의로 사고를 일으킨 자에게 구상한다.</li>
+    </ol>
+    <h3>Ⅱ. 대인배상2의 보상책임</h3>
+    <ol>
+      <li><strong>피보험자가 배상책임의 주체</strong> — 피보험자는 기명, 친족, 승낙, 사용, 운전자피보험자이다. 다만, 승낙피보험자 및 운전피보험자에서 자동차취급업자(취급업무 종사자)가 업무상 위탁받은 피보험자동차를 사용하거나 관리하는 경우에는 피보험자로 보지 않는다.</li>
+      <li><strong>소유, 사용, 관리하는 동안에 생긴 사고</strong></li>
+      <li><strong>타인이 사상하여 손해가 발생</strong> — 자배법상 운행자와 운전자 외, 민법상 불법행위자 외의 자가 사상하여 손해가 발생하여야 한다.</li>
+      <li><strong>법률상 손해배상 책임이 발생</strong> — 자배법 및 민법상 법률상 책임이 발생하여야 한다.</li>
+      <li><strong>대인배상1 초과 손해가 발생</strong> — 대인1 초과손해액을 보상한다.</li>
+      <li><strong>면책사유에 해당하지 않을 것</strong> — 고의사고, 전쟁 등의 이상 위험, 지진 등의 천재지변, 핵연료의 직접·간접손해, 계약상 늘어난 손해, 유상운송 중 사고, 시험·경기·연습용 사용 중 사고, 피보험자 및 그 부모·배우자·자녀가 사상, 업무상 재해사고(단, 산재초과손해는 보상)</li>
+    </ol>
+    <h3>Ⅲ. 비교</h3>
+    <ol>
+      <li><strong>적용법률</strong> — 대인배상1은 자배법, 대인2는 자배법과 민법의 적용을 받는다.</li>
+      <li><strong>배상책임의 주체</strong> — 배상책임의 주체는 피보험자이다. 그러나 대인배상2의 피보험자 중 자동차취급업자(취급업무 종사자)는 대인2의 승낙, 운전피보험자가 되지 못한다.</li>
+      <li><strong>배상책임의 객체</strong> — 대인배상1에서는 운행자 이외의 자가 배상책임의 객체가 되나, 대인배상2에서는 불법행위자 및 그 사용자 이외의 자도 배상책임의 객체가 된다.</li>
+      <li><strong>보상하는 손해범위</strong> — 대인배상2는 대인배상1 초과손해액을 보상한다. 단, 대인배상1이 가입되어 있으나 면책사유에 해당하여 대인2만 보상되는 경우에는 대인배상1로 보상되는 것이 없으므로 피해자의 전 손해액을 대인배상2에서 보상한다.</li>
+      <li><strong>면책사유</strong> — 대인1은 고의사고에 대하여 면책이고, 피해자 대인2는 고의사고 외에 여러 가지 면책사유가 있다.</li>
+      <li><strong>고의사고에 대한 피해자 직접청구권</strong> — 대인1에서는 피해자 직접청구권이 인정되나, 대인2에서는 피해자 직접청구권이 인정되지 않는다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 대인1 vs 대인2 비교표</div>
+    <table>
+      <tr><th>비교항목</th><th>대인배상1</th><th>대인배상2</th></tr>
+      <tr><td>적용법률</td><td>자배법</td><td>자배법 + 민법</td></tr>
+      <tr><td>취급업자</td><td>승낙피보험자 ✅</td><td>승낙·운전피보험자 ❌</td></tr>
+      <tr><td>배상객체</td><td>운행자 이외의 자</td><td>불법행위자·사용자 이외의 자</td></tr>
+      <tr><td>손해범위</td><td>자배법 한도</td><td>대인1 초과손해</td></tr>
+      <tr><td>면책사유</td><td>고의사고 1가지</td><td>고의+다수 면책사유</td></tr>
+      <tr><td>피해자 직접청구권</td><td>✅ 인정</td><td>❌ 불인정</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">대인1은 자배법 전용</strong>: 대인1은 자배법 한도(책임보험 한도)까지만 보상해. 그 초과분은 대인2가 담당해.</li>
+      <li><strong style="color:#555">직접청구권 차이</strong>: 대인1은 피해자가 직접 보험사에 청구 가능 (고의사고여도!). 대인2는 안 돼 — 피보험자 통해서만 청구해야 해.</li>
+      <li><strong style="color:#555">가족사상 면책</strong>: 대인2에서만 나오는 면책 — 피보험자의 부모·배우자·자녀가 사상하면 대인2 면책이야. 대인1은 면책 아님.</li>
+      <li>20점 문제라 대인1(성립요건 5가지) + 대인2(성립요건 6가지) + 비교(6가지) 다 서술해야 해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-17">
+  <div class="problem-header">
+    <span class="prob-num">05</span>
+    <span class="prob-title">음주·무면허 운전사고 현행 자동차보험약관 규정</span>
+    <span class="prob-year">제37회 (2014-3) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>음주·무면허 운전사고에 대한 현행 자동차보험약관 규정에 관하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>약관 개정 사항 내용을 설명하고 답안을 작성하되, 분량에 주의(제시된 기준)</li>
+      <li>사례계산 문제 출제를 감안하여 학습 필요</li>
+      <li>* 유사 유형 문제 : 경상피해자의 치료관계비 인정기준, 과실상계</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 사고부담금</h3>
+    <p>사고부담금은 음주운전이나 무면허운전 또는 마약·약물운전 중 사고 또는 사고발생시의 조치의무를 위반한 경우에 피보험자가 사고부담금을 보험회사에 납부해야 하는 제도이다.</p>
+    <h3>Ⅱ. 적용사고 * 마약·약물운전 중 사고, 사고발생시의 조치의무 위반</h3>
+    <h4>1. 음주운전사고</h4>
+    <p>혈중알코올농도 0.03% 이상 상태에서 운전, 사고 후 음주측정 불응시 해당한다.</p>
+    <h4>2. 무면허운전사고</h4>
+    <p>도로교통법 또는 건설기계관리법의 운전(조정)면허 규정에 위반하는 무면허 또는 무자격 운전(조정), 운전면허의 효력이 정지 또는 금지된 상황에서 운전(조정)을 말한다.</p>
+    <h3>Ⅲ. 적용범위</h3>
+    <p>피보험자 본인이 위 사고를 내거나, 기명피보험자의 명시적·묵시적 승인하에서 피보험자동차의 운전자가 위 사고를 낸 경우에 해당한다.</p>
+    <h3>Ⅳ. 사고부담금</h3>
+    <ol>
+      <li>대인1 : 대인배상1 한도 내 지급 보험금 전액이며, 복수 피해자인 경우 각 대인배상1 합산액</li>
+      <li>대인2 : 1사고당 1억 한도 내(복수의 피해자 경우에도 대인배상2 합산액 중 1억 한도)</li>
+      <li>사고부담금의 중복 : 중복적용하지 않는다.</li>
+    </ol>
+    <h3>Ⅴ. 납부</h3>
+    <ol>
+      <li>사고운전자가 납부한다. 다만, 기명피보험자의 명시적·묵시적 승인이 있었다면 기명피보험자도 2차적으로 납부를 부담한다.</li>
+      <li>피보험자가 경제적인 사정 등으로 사고부담금을 미납하였을 때는 보험회사는 사고부담금을 포함하여 손해배상금을 우선지급하고 피보험자에 지급을 청구할 수 있다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 사고부담금 체계</div>
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td><strong>적용사고 4가지</strong></td><td>음주운전 / 무면허운전 / 마약·약물운전 / 사고발생시 조치의무 위반</td></tr>
+      <tr><td><strong>대인1 부담금</strong></td><td>지급보험금 전액 (복수 피해자: 합산액)</td></tr>
+      <tr><td><strong>대인2 부담금</strong></td><td>1사고당 1억 한도 (복수 피해자도 합산 1억)</td></tr>
+      <tr><td><strong>중복적용</strong></td><td>❌ 중복 적용 안 함</td></tr>
+      <tr><td><strong>납부자</strong></td><td>사고운전자 (기명피보험자 승인 있으면 기명피보험자도 2차 부담)</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>사고부담금은 음주·무면허 운전자에게 "보험은 처리해줄게, 근데 네가 일부 물어내" 하는 제도야. 억제 효과를 위한 거야.</p>
+    <ul>
+      <li><strong style="color:#555">음주 기준</strong>: 혈중알코올 0.03% 이상이야. 음주측정 거부해도 해당돼.</li>
+      <li><strong style="color:#555">대인2 상한 1억</strong>: 피해자가 여러 명이어도 대인2 부담금 합계는 1억 초과 안 해.</li>
+      <li><strong style="color:#555">기명피보험자도 부담?</strong>: 차 주인이 "술 마시고 가도 돼" 했거나 알면서 묵인했으면 2차적으로 부담해. 차 빌려준 책임이 있으니까.</li>
+      <li><strong style="color:#555">미납 시</strong>: 보험회사가 일단 피해자한테 다 줘. 그 다음에 피보험자한테 사고부담금 청구해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-18">
+  <div class="problem-header">
+    <span class="prob-num">06</span>
+    <span class="prob-title">다른자동차운전담보 특별약관 — 보상하는 손해·다른자동차</span>
+    <span class="prob-year">제39회 (2016-3) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>개인용자동차보험 다른자동차운전담보 특별약관상 '보상하는 손해(보상내용)'와 '다른자동차'에 대하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>개인용자동차보험, 보상하는 손해와 다른자동차에 대하여 배점 감안하여 작성(10점)</li>
+      <li>* 사례문제 등을 감안한 학습(실전에서는 Ⅱ·Ⅲ만 작성 — 1페이지 한도)</li>
+      <li>[예제] 다른자동차운전담보특약의 면책사항 학습 — 10가지</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 다른자동차운전담보특약</h3>
+    <ol>
+      <li>피보험자가 다른자동차를 운전 중 사고에 대하여 피보험차량의 보험으로 보상처리를 하는 특약이다. 이는 피보험자 보호와 피해자 보호 측면에서 제도화된 것이다.</li>
+      <li>무보험자동차상해 가입시 자동으로 적용된다.</li>
+      <li>피보험자는 기명피보험자와 그 배우자이다. 단, 배우자가 운전 범위에 포함되지 않는 경우에는 피보험자가 되지 못한다.</li>
+    </ol>
+    <h3>Ⅱ. 보상하는 손해</h3>
+    <h4>1. 대인배상2, 자기신체사고</h4>
+    <p>피보험자가 다른자동차를 운전 중 생긴 대인사고로 법률상 손해배상책임을 짐으로써 손해를 입은 때 또는 피보험자가 상해를 입은 때는 다른자동차를 보통약관 대인2, 자기신체사고의 피보험자로 간주하여 보상한다.</p>
+    <h4>2. 다른자동차의 소유자</h4>
+    <p>피보험자가 다른자동차를 운전 중 생긴 사고로 다른자동차의 소유자가 상해를 입었을 때는 자기신체사고의 피보험자로 간주하여 보상한다.</p>
+    <h3>Ⅲ. 다른자동차</h3>
+    <ol>
+      <li>자가용 자동차로서 피보험자동차와 동일한 차종의 자동차로, 기명피보험자와 그 부모, 배우자 또는 자녀가 소유하거나 통상적으로 사용하는 자동차가 아닌 것
+        <ul>
+          <li>* 자가용승용차에 한정하는 것이 아님.</li>
+          <li>* 동일한 자동차 : 승용자동차(다인승, 1종, 2종승용차 포함), 경/3종승합자동차, 초소형/경/4중화물자동차 간에는 동일한 차종으로 본다.</li>
+        </ul>
+      </li>
+      <li>자가용 자동차로서 피보험자동차와 동일한 차종의 자동차로 기명피보험자가 자동차를 대체한 경우, 그 사실이 생긴 때로부터 회사가 승인을 한 때까지의 대체자동차</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>피보험자</strong></td><td>기명피보험자 + 그 배우자 (배우자가 운전범위 포함된 경우)</td></tr>
+      <tr><td><strong>보상내용</strong></td><td>대인2 + 자신체사고 (피보험자 간주하여 보상)</td></tr>
+      <tr><td><strong>다른자동차 요건</strong></td><td>① 동일 차종 ② 자가용 ③ 가족 소유·통상사용 차량 아닐 것</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>다른 사람 차 빌려 운전하다가 사고 나면 그 차 보험이 있을 수도 있는데, 그게 부족하거나 없을 때 내 보험으로 커버해주는 특약이야.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 조건 "동일 차종"</strong>: 남의 트럭을 몰다가 사고 났는데 내 차가 승용차면? 다른자동차 해당 안 돼. 반드시 동일 차종이어야 해.</li>
+      <li><strong style="color:#555">가족 차 제외</strong>: 아버지 차, 남편 차 등 가족 소유·통상 사용 차량은 다른자동차 아니야. 일반적으로 자기도 쓸 수 있는 차를 타다가 사고 낸 건 이 특약 적용 안 됨.</li>
+      <li><strong style="color:#555">무보험차상해 연동</strong>: 무보험차상해에 가입하면 이 특약이 자동으로 따라와.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-19">
+  <div class="problem-header">
+    <span class="prob-num">07</span>
+    <span class="prob-title">운전자의 법률상 지위 및 자동차보험약관상 지위</span>
+    <span class="prob-year">제40회 (2017-4) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차사고에 있어, 운전자의 법률상 지위 및 자동차보험약관상 지위에 대하여 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>포괄적인 문제로, 이러한 유형은 학습한 내용을 최대한 간략하게 도출하여 작성</li>
+      <li>주어진 문제에서 답안 작성의 방향을 찾자. 법률상 지위, 자동차보험 약관상 지위</li>
+      <li>[예제] 승낙피보험자의 법률상 지위 및 자동차보험 약관상 지위?</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>자동차사고에서 운전자란 사고 차량을 운전하거나 운전을 보조하는 일에 종사하는 자를 의미한다.</p>
+    <h3>Ⅱ. 법률상 지위</h3>
+    <h4>1. 자배법상 지위</h4>
+    <h5>1) 운행자</h5>
+    <p>운전자가 자기를 위하여 자동차를 운전하는 자에 해당될 때는 자배법상 운행자의 지위를 가진다.</p>
+    <h5>2) 보유자</h5>
+    <p>운전자가 자동차의 소유자나 사용할 권리가 있는 자로 자기를 위하여 자동차를 운행하는 자에 해당할 때는 자배법상 보유자가 된다.</p>
+    <h5>3) 운전자</h5>
+    <p>운전자가 다른사람을 위하여 운전하는 자에 해당될 때는 자배법상 운전자의 지위를 가진다.</p>
+    <h5>4) 다른사람</h5>
+    <p>자배법상 다른사람이란 운행자 및 자동차 운전자(운전보조자) 외의 사람으로 운전자는 다른사람에 해당되지 않는다. 다만, 교대운전 등으로 비운전 중일 때는 특별한 사정이 없는 한 배상책임의 객체가 된다.</p>
+    <h4>2. 민법상 지위</h4>
+    <h5>1) 불법행위자</h5>
+    <p>운전자는 직접 사고를 발생한 당사자로 민법 제750조의 불법행위책임의 주체가 된다.</p>
+    <h5>2) 타인 여부</h5>
+    <p>운전자는 직접 가해자로 타인이 될 수 없다. 그러나 교대운전 등으로 비운전 중일 때는 타인이 될 수 있다.</p>
+    <h3>Ⅲ. 약관상 지위</h3>
+    <h4>1. 피보험자</h4>
+    <p>자동차사고에서 운전자는 대인배상1·2, 자기신체사고, 무보험차상해담보, 다른자동차운전담보의 피보험자(기명, 친족, 승낙, 운전자 피보험자)가 된다. 단, 자동차취급업자가 업무상 위탁받은 피보험자동차를 사용하거나 관리하는 경우에는 대인배상1 외 담보에서는 피보험자가 되지 못한다.</p>
+    <h4>2. 다른사람</h4>
+    <ol>
+      <li>운전자는 대인배상의 다른사람에 해당하지 않는다. 교대운전자로 운전을 하고 있지 않을 때는 특별한 사정이 없는 한 다른사람으로 인정이 된다.</li>
+      <li>인적 면책대상 — 대인2에서 운전자가 다른사람으로 인정이 되어도 약관상 면책이 된다.</li>
+    </ol>
+    <h4>3. 사고발생시 의무</h4>
+    <p>사고운전자는 보험사고의 발생을 안 때에 이행하여야 할 의무를 가진다. 즉, 손해방지 경감 및 권리보전행사, 사고발생 통지의무, 동의 전 합의금지, 소송의 통지, 도난신고, 시류제출 및 협력의무를 진다.</p>
+    <h4>4. 협력의무</h4>
+    <p>피해자직접청구에 따른 보험회사의 요청에 따른 협력의무, 보험회사의 합의 등의 협조·대행에 대한 피보험자의 협력의무를 부담한다.</p>
+    <h4>5. 보험자 대위의 제3자</h4>
+    <p>자동차보험에서 보험자 대위는 피보험자에 대하여는 제한이 된다. 따라서 운전자가 피보험자인 경우에는 보험자의 구상권이 제한된다. 다만, 고의사고의 경우에는 구상권이 인정된다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 운전자의 지위 정리</div>
+    <table>
+      <tr><th>구분</th><th>자기 위해 운전</th><th>타인 위해 운전</th></tr>
+      <tr><td><strong>자배법상</strong></td><td>운행자·보유자 가능</td><td>운전자 (다른사람 아님)</td></tr>
+      <tr><td><strong>민법상</strong></td><td>불법행위자 (타인 ❌)</td><td>불법행위자 (타인 ❌)</td></tr>
+      <tr><td><strong>약관 피보험자</strong></td><td>기명·친족·승낙·운전 해당 가능</td><td>운전피보험자 해당</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">교대운전자가 비운전 중일 때</strong>: 옆에 앉아 있으면 타인이 될 수 있어 — 다른사람으로 배상 청구 가능해.</li>
+      <li><strong style="color:#555">취급업자 주의</strong>: 카센터 직원이 업무상 차 운전하다 사고 → 대인1 피보험자는 맞지만 대인2·자신체 등은 피보험자 아니야.</li>
+      <li><strong style="color:#555">보험자 대위 제한</strong>: 운전자가 피보험자면 보험사가 나중에 운전자한테 구상 못 해. 단, 고의면 가능.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-20">
+  <div class="problem-header">
+    <span class="prob-num">08</span>
+    <span class="prob-title">담보별 피보험자 범위 (대인1·2·자신체·무보험차상해)</span>
+    <span class="prob-year">제41회 (2018-4) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 개인용 자동차보험 약관의 〈대인배상1〉·〈대인배상2〉·〈자기신체사고〉·〈무보험자동차에 의한 상해〉에서 규정하고 있는 각 담보별 피보험자의 범위에 대하여 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>담보별 피보험자 범위를 간략히 작성하되, 중복되는 사항은 재외</li>
+      <li>자동차보험 전체적으로 묻는 것인지 개인용 또는 업무용을 포함하는 것인지를 확인</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 피보험자</h3>
+    <p>피보험자는 보험회사에 보험금을 청구할 수 있는 자로 배상책임의 주체이다. 피보험자에는 기명피보험자, 친족, 승낙, 운전자 피보험자가 있다. 운행자는 자기를 위하여 운전을 하는 자이나 운행자라 하여 모두 피보험자가 되는 것은 아니다. 따라서 절취·무단운전자는 피보험자가 되지 못한다.</p>
+    <h3>Ⅱ. 대인배상1</h3>
+    <ol>
+      <li>기명피보험자 : 보험증권의 기명피보험자란에 기재되는 있는 피보험자</li>
+      <li>친족피보험자 : 기명피보험자와 같이 살거나 살림을 같이하는 친족으로 피보험자동차를 사용·관리 중인 자</li>
+      <li>승낙피보험자 : 기명피보험자의 승낙을 얻어 피보험자동차를 사용·관리 중인 자</li>
+      <li>사용피보험자 : 기명피보험자가 피보험자동차를 사용자의 업무수행에 사용하고 있는 때의 그 사용자. 이때 사용자와 피용자는 사실상의 지휘·감독관계에 있으면 된다.</li>
+      <li>운전자피보험자 : 다른 피보험자를 위하여 피보험자동차를 운전 중인 자(운전보조자를 포함)</li>
+    </ol>
+    <h3>Ⅲ. 대인배상2</h3>
+    <ol>
+      <li>대인배상1의 기명, 친족, 승낙, 운전자피보험자</li>
+      <li>자동차취급업자(취급업무를 하는 자)가 업무상 위탁받은 자동차를 사용하거나 관리하던 중인 때는 승낙, 운전피보험자가 되지 못한다.</li>
+    </ol>
+    <h3>Ⅳ. 자기신체사고</h3>
+    <ol>
+      <li>대인배상2의 피보험자</li>
+      <li>"1)" 피보험자의 부모, 배우자, 자녀
+        <ul>
+          <li>부모 : 친부모, 양부모. 배우자 : 법률상 배우자, 사실혼 관계 배우자</li>
+          <li>자녀 : 법률상 자녀, 사실혼 관계에서 태어난 자녀, 양자녀</li>
+        </ul>
+      </li>
+    </ol>
+    <h3>Ⅴ. 무보험자동차에 의한 상해</h3>
+    <ol>
+      <li>기명피보험자 및 기명피보험자의 배우자(피보험자동차에 탑승 여부 불문)</li>
+      <li>기명피보험자 또는 그 배우자의 부모 및 자녀(피보험자동차에 탑승 여부 불문)</li>
+      <li>기명피보험자의 승낙을 받아 피보험자동차를 사용 또는 관리 중인 자(피보험자동차에 탑승)</li>
+      <li>위 1)~3)을 위하여 피보험자동차를 운전 중인 자</li>
+      <li>단, 위 3), 4)의 피보험자에는 자동차취급업자가 업무상 위탁받은 자동차를 사용하거나 관리하던 중인 때는 피보험자로 보지 않는다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 담보별 피보험자 비교</div>
+    <table>
+      <tr><th>담보</th><th>피보험자 특이사항</th></tr>
+      <tr><td><strong>대인1</strong></td><td>기명·친족·승낙·사용·운전 (5종, 취급업자 포함)</td></tr>
+      <tr><td><strong>대인2</strong></td><td>대인1과 동일, 단 취급업자는 승낙·운전에서 제외</td></tr>
+      <tr><td><strong>자기신체</strong></td><td>대인2 피보험자 + 그들의 부모·배우자·자녀</td></tr>
+      <tr><td><strong>무보험차상해</strong></td><td>기명+배우자(탑승무관) + 그들의 부모·자녀(탑승무관) + 승낙자(탑승 중) + 운전자</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>담보마다 피보험자 범위가 조금씩 달라서 헷갈리는 파트야. 표로 외우는 게 제일 효율적이야.</p>
+    <ul>
+      <li><strong style="color:#555">자신체 vs 무보험차</strong>: 자신체는 "대인2 피보험자+가족", 무보험차는 "기명+배우자+그 부모·자녀(탑승무관)"으로 기준이 달라.</li>
+      <li><strong style="color:#555">탑승 여부 불문</strong>: 무보험차상해에서 기명·배우자·부모·자녀는 피보험자동차에 타고 있지 않아도 보상돼. 길 걷다가 무보험차에 치여도 내 보험으로 보상받을 수 있어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-21">
+  <div class="problem-header">
+    <span class="prob-num">09</span>
+    <span class="prob-title">직접청구권·보험금청구권 소멸시효 기산점</span>
+    <span class="prob-year">제41회 (2018-6) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 약관(대인배상1 및 2, 자기신체사고, 무보험자동차에 의한 상해)상 손해배상청구권자의 직접청구권 및 피보험자의 보험금청구권 소멸시효 기산점에 대하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>손해배상청구권과 보험금청구권의 소멸시효 기산점</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 소멸시효의 기산점</h3>
+    <p>민법상 소멸시효는 권리를 행사할 수 있는 때부터 진행한다(민법 제166조). 권리를 행사할 수 없다는 것은 법률상의 장해가 있는 것을 의미하고, 사실상의 장해는 해당하지 않는다.</p>
+    <h3>Ⅱ. 손해배상청구권자의 직접청구권 소멸시효 기산점</h3>
+    <h4>1. 의의</h4>
+    <p>대인1·2의 피해자는 상법, 자배법, 약관에 근거하여 보험자에 직접 손해배상직접청권을 행사할 수 있는 때로부터 3년 내에 청구할 수 있다.</p>
+    <h4>2. 소멸시효 기산점</h4>
+    <p>가해자 및 손해를 안 때부터 청구할 수 있다. 따라서 통상 사고 발생일이 소멸시효의 가산점이 된다.</p>
+    <h3>Ⅲ. 보험금청구권의 소멸시효 기산점</h3>
+    <h4>1. 의의</h4>
+    <p>대인1·2, 자기신체사고, 무보험자동차에 의한 상해 경우, 피보험자는 권리를 행사할 수 있는 때부터 보험금청구를 할 수 있다.</p>
+    <h4>2. 소멸시효 기산점</h4>
+    <h5>가) 대인1·2</h5>
+    <p>대한민국 법원에 의한 판결의 확정, 재판상의 화해, 중재 또는 서면에 의한 합의로 손해배상액이 확정된 때</p>
+    <h5>나) 자기신체사고</h5>
+    <p>피보험자가 피보험자동차의 사고로 인하여 사상한 때</p>
+    <h5>다) 무보험자동차에 의한 상해</h5>
+    <p>피보험자가 무보험자동차에 의하여 사상한 때</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 소멸시효 기산점 비교</div>
+    <table>
+      <tr><th>청구권 종류</th><th>기산점</th><th>기간</th></tr>
+      <tr><td><strong>피해자 직접청구권 (대인1·2)</strong></td><td>사고 발생일 (가해자·손해를 안 때)</td><td>3년</td></tr>
+      <tr><td><strong>피보험자 보험금청구권 (대인1·2)</strong></td><td>판결 확정·화해·중재·서면합의로 손해배상액 확정된 때</td><td>3년</td></tr>
+      <tr><td><strong>자기신체사고</strong></td><td>피보험자가 사상한 때</td><td>3년</td></tr>
+      <tr><td><strong>무보험차상해</strong></td><td>피보험자가 무보험차에 의해 사상한 때</td><td>3년</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>소멸시효 기산점은 "언제부터 3년이 시작되냐"는 거야. 청구권 종류마다 달라서 주의해야 해.</p>
+    <ul>
+      <li><strong style="color:#555">직접청구권(피해자) vs 보험금청구권(피보험자)</strong>: 피해자는 사고 발생일부터 3년. 피보험자(가해자)는 손해배상액이 확정된 때(판결·합의)부터 3년 — 이게 훨씬 늦게 시작돼.</li>
+      <li><strong style="color:#555">자신체·무보험차</strong>: 사상한 때부터 바로 시작 — 직접청구권이랑 비슷하게 사고 시점 기준이야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-22">
+  <div class="problem-header">
+    <span class="prob-num">10</span>
+    <span class="prob-title">피해자의 직접청구권 및 약관상 유의사항</span>
+    <span class="prob-year">제43회 (2020-2) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험제도에 있어서 피해자의 직접청구권에 대하여 설명하고, 약관상 유의사항을 기술하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>피해자의 직접청구권에 대한 이론과 약관상 보험자의 유의사항을 작성</li>
+      <li>배점에 따라 이론 사항을 간략히 작성하되, 다른 유사문제에서는 이론을 좀 더 상세히 기술</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 피해자 직접청구권</h3>
+    <h4>1. 의의</h4>
+    <p>피보험자가 법률상 손해배상책임을 지는 사고가 생긴 경우, 손해배상청구권자가 보험회사에 직접 손해배상금을 청구할 수 있는 권리를 말한다.</p>
+    <h4>2. 인정근거와 법적성격</h4>
+    <p>인정근거는 책임본질설, 계약당사자 의사설, 법규정 효과설 중 법규정 효과설이, 법적성격으로는 보험금청구설, 손해배상청구권설 중 손해배상청구권설이 다수설 및 판례 태도이다.</p>
+    <h4>3. 특징</h4>
+    <p>독립성, 배타성, 강행성의 특징을 가진다.</p>
+    <h4>4. 보험자의 항변권</h4>
+    <h5>가. 피보험자가 피해자에 대하여 가지는 사유</h5>
+    <p>과실상계, 동승자감액, 손익상계, 기왕증 등에 대한 항변권을 가진다.</p>
+    <h5>나. 보험자가 피보험자에 대하여 가지는 사유</h5>
+    <p>면책사유, 보상한도, 계약상 하자 등에 대한 항변권을 가진다.</p>
+    <h3>Ⅱ. 직접청구시 약관상 유의사항</h3>
+    <h4>1. 피보험자에 통지 및 피보험자의 협력의무</h4>
+    <ol>
+      <li>보험회사가 직접청구를 받았을 때에는 지체 없이 피보험자에게 통지해야 한다.</li>
+      <li>피보험자는 보험회사의 요청에 따라 협력하여야 한다.</li>
+      <li>피보험자가 정당한 이유 없이 협력하지 않은 경우 그로 인하여 늘어난 손해에 대하여는 보상하지 않는다.</li>
+    </ol>
+    <h4>2. 청구한도와 지급</h4>
+    <ol>
+      <li>보험회사가 피보험자에게 지급책임을 지는 금액을 한도로, 지체 없이 지급할 금액을 정하고, 정하여진 날로부터 7일 이내에 지급하며, 또한 일정기간 정기금으로 지급한 수 있다.</li>
+      <li>지급지연시 지연이자를 포함하여 지급한다.</li>
+      <li>지급은 지급금액 한도 내에서 피보험자에게 보험금을 지급하는 것으로 본다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <ul class="sum-points">
+      <li><strong>직접청구권 법적 성격</strong>: 손해배상청구권설 (다수설·판례)</li>
+      <li><strong>특징 3가지</strong>: 독립성·배타성·강행성</li>
+      <li><strong>보험자 항변권</strong>: 피보험자 관련 사유(과실상계 등) + 보험계약 관련 사유(면책·한도 등)</li>
+      <li><strong>약관상 의무</strong>: 즉시 피보험자 통지 → 협력의무 요청 → 7일 이내 지급</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">독립성</strong>: 피보험자의 보험금청구권과 독립적으로 존재해. 피보험자가 파산해도 피해자는 청구 가능해.</li>
+      <li><strong style="color:#555">배타성</strong>: 직접청구권은 피해자만의 권리야. 다른 채권자가 압류 못 해.</li>
+      <li><strong style="color:#555">항변권 두 종류</strong>: 보험사가 항변할 수 있는 건 ①피보험자가 피해자한테 주장할 수 있는 것(과실상계 등)과 ②보험사가 피보험자한테 주장할 수 있는 것(면책·한도 등) 두 가지야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-23">
+  <div class="problem-header">
+    <span class="prob-num">11</span>
+    <span class="prob-title">유상운송 면책</span>
+    <span class="prob-year">제43회 (2020-3) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 약관상 유상운송 면책에 대하여 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>유상운송 개념, 면책사유, 면책 예외 사항, 개인용·업무용·영업용 포함하여 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>유상운송이란 요금이나 대가를 받고 피보험차량을 사용하는 것으로, 관련법에서 유상운송을 금지하고 있고, 자동차보험약관에서는 유상운송 중 사고에 대하여 다른 특별조건이 없다면 대인배상1을 제외한 담보에서는 보상하지 않는다.</p>
+    <h3>Ⅱ. 면책요건</h3>
+    <h4>1. 영리를 목적으로 요금이나 대가를 받을 것</h4>
+    <p>요금이나 대가를 받았지만, 소액이고 실비변상적인 성격이어서 영리를 위한 목적이라고 보기 어려운 경우는 면책요건에서 제외된다. 대가를 이미 받은 경우는 물론 앞으로 받기로 한 약정이 있는 경우도 포함된다.</p>
+    <h4>2. 반복적일 것</h4>
+    <p>1회의 유상운송행위에 대하여는 면책하지 않고, 계속적·반복적인 유상운송에 대하여만 면책한다. 단, 다른자동차운전담보 특별약관에서는 1회의 유상운송 중의 사고도 면책한다.</p>
+    <h3>Ⅲ. 면책 예외</h3>
+    <h4>1. 장기임대차(개인용)</h4>
+    <p>개인용자동차보험에서 장기임대차(30일 초과)의 경우는 유상운송 면책에 해당되지 않는다. 그러나 임차인이 피보험자동차를 유상운송한 경우에는 보상하지 않는다.</p>
+    <h4>2. 승용차 함께 타기(개인용)</h4>
+    <p>피보험자와 동승자가 여객자동차운수사업법에 따라 토요일, 일요일 및 공휴일을 제외한 날의 출·퇴근 시간대에 실제의 출·퇴근 용도로 자택과 직장 사이를 이동하면서 승용차 함께 타기를 실시한 경우</p>
+    <h4>3. 유상운송위험담보특약 가입</h4>
+    <h5>가. 개인용자동차보험</h5>
+    <p>특별약관에 가입하면 유상운송으로 인한 사고도 보상한다. 다만, '개인소유 6인 이하 자가용승용차'를 사용하여 여객자동차운송사업에 해당하는 운송을 하는 중 발생한 사고는 구급용승용차, 장애인택시에 해당되지 않는 한 보상하지 않는다.</p>
+    <h5>나. 업무용자동차보험</h5>
+    <p>승용자동차, 승합자동차(버스)를 특별약관에 가입하면, 유상운송 중 사고에 대하여 보상한다.</p>
+    <h4>4. 영업용차량의 유상운송</h4>
+    <p>영업용자동차의 유상운송은 보상한다. 다만, 대여사업용자동차의 임차인이 유상운송을 하는 경우는 보상하지 않는다.</p>
+    <h3>Ⅳ. 인과관계와 개별적용 등</h3>
+    <p>유상운송 중에 발생한 사고면 족하다. 유상운송과 사고발생 사이에 인과관계를 요하지 않는다. 피해자는 승객 및 승객 외를 포함하며, 유상운송 면책조항은 피보험자 개별조항의 예외 사항으로 절대적 면책사항이다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>면책요건</strong></td><td>① 영리 목적 요금·대가 수취 ② 반복적·계속적 유상운송</td></tr>
+      <tr><td><strong>면책 예외</strong></td><td>장기임대차(30일 초과) / 출퇴근 함께타기 / 유상운송위험담보특약 가입 / 영업용차량</td></tr>
+      <tr><td><strong>절대적 면책</strong></td><td>유상운송 면책 = 개별적용 예외 → 모든 피보험자에게 절대 적용</td></tr>
+      <tr><td><strong>인과관계</strong></td><td>유상운송과 사고 간 인과관계 불요 — 유상운송 중이면 면책</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">왜 면책?</strong> 개인용 차로 택시처럼 영업하면 위험도가 높아지는데, 보험료는 개인용으로만 냈잖아. 그래서 면책.</li>
+      <li><strong style="color:#555">반복성 필요</strong>: 한 번은 봐준다는 게 아니라, 1회는 "계속적 유상운송"으로 보기 어려우니 면책 안 한다는 거야. 단, 다른자동차운전담보특약은 1회도 면책이야.</li>
+      <li><strong style="color:#555">절대적 면책</strong>: 피보험자 개별적용으로도 못 살아나. 어떤 피보험자가 유상운송 중이면 전부 면책이야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-24">
+  <div class="problem-header">
+    <span class="prob-num">12</span>
+    <span class="prob-title">피보험자동차의 양도 — 의의·시점·효과</span>
+    <span class="prob-year">제43회 (2020-4) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험에서 '피보험자동차의 양도'의 의의와 시점 및 효과에 대하여 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>자동차의 양도에 대한 의의, 시점, 효과를 기술. 문제에서 작성해야 할 부분을 지정</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>피보험자동차의 양도란 보험기간 중에 피보험자동차를 매매나 증여로 다른사람에게 이전하는 것으로, 소유권을 유보한 매매계약, 대차계약에 따라 자동차를 사거나 빌린 사람이 자동차를 보험계약을 한 후 보험기간 중 그 자동차를 판 사람 또는 빌려준 사람에게 반환하는 경우도 포함한다.</p>
+    <h3>Ⅱ. 시점</h3>
+    <p>양도시점은 현실적으로 차량의 인도, 매매잔금 지급 여부, 명의이전에 필요한 서류 교부 등으로 판단한다. 즉, 인도, 잔금지급 완료, 명의이전 서류 교부를 모두 이행하였을 때 피보험자동차가 양도되었다고 보고, 일부분 미이행시는 양도가 이루어졌다고 볼 수 없다.</p>
+    <h3>Ⅲ. 효과</h3>
+    <h4>1. 보험자가 승인한 경우</h4>
+    <p>보험자가 승인한 때부터 양수인에게 보험계약이 승계되어 양수인의 피보험자동차사고에 대하여 보험자는 보상책임을 진다. 보험회사는 양수인에게 보험료를 정산한다.</p>
+    <h4>2. 보험자가 거절한 경우</h4>
+    <p>피보험자동차가 양도된 후에 발생한 사고에 대하여는 보험금을 지급하지 않는다. 다만, 양도인이 운행지배와 운행이익을 가지고 있을 때는 양수인의 피보험자동차사고에 대하여 보상책임을 진다.</p>
+    <h4>3. 승인의제</h4>
+    <p>보험회사가 보험계약자의 양도 통지를 받은 날부터 10일 이내에 승인 여부를 보험계약자에게 통지하지 않으면, 그 10일이 되는 날의 다음날 0시에 승인한 것으로 본다.</p>
+    <h4>4. 대인배상1 일시담보특약</h4>
+    <p>양도된 날로부터 15일째 되는 날의 24시까지의 기간 동안은 그 양도된 자동차를 보통보험약관 대인배상1의 피보험자동차로 간주하고 양수인을 보험계약자 및 기명피보험자로 보아 보상한다.</p>
+    <h4>5. 무보험자동차와 다른자동차운전담보 특약</h4>
+    <p>기명피보험자가 피보험자동차를 양도한 후 보험기간 내에 피보험자가 무보험자동차에 의하여 상해를 입었거나, 특별약관에 규정된 '다른자동차'를 운전하다가 사고가 발생한 경우에도 각 면책사항에 해당하지 않는 한 보험회사는 무보험차상해담보와 다른자동차운전담보 특약에 따라 보험금을 지급할 의무를 부담한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>양도 시점</strong></td><td>인도 + 잔금지급 + 명의이전서류 교부 모두 완료된 때</td></tr>
+      <tr><td><strong>보험자 승인</strong></td><td>승인 시 → 양수인에게 보험 승계, 보험료 정산</td></tr>
+      <tr><td><strong>보험자 거절</strong></td><td>거절 시 → 원칙 면책 (단, 양도인 운행지배·이익 있으면 보상)</td></tr>
+      <tr><td><strong>승인의제</strong></td><td>통지받은 날부터 10일 내 미통지 → 다음날 0시 승인간주</td></tr>
+      <tr><td><strong>대인1 일시담보</strong></td><td>양도 후 15일째 24시까지 대인1 자동 적용</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">양도 시점 "모두 완료"</strong>: 잔금만 줬고 서류 교부 안 했으면 아직 양도 아니야. 세 가지 다 완료돼야 해.</li>
+      <li><strong style="color:#555">승인의제 10일</strong>: 보험회사가 조용히 있으면 자동 승인돼. 보험회사 입장에서 빠르게 답장해야 불이익 없어.</li>
+      <li><strong style="color:#555">대인1 일시담보 15일</strong>: 차 팔고 나서 바로 새 보험 안 든 양수인 보호해주는 거야. 15일 동안은 대인1 한도로 보상.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-25">
+  <div class="problem-header">
+    <span class="prob-num">13</span>
+    <span class="prob-title">사고부담금 의의·약관규정</span>
+    <span class="prob-year">제44회 (2021-1) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 '대인배상'에 있어 사고부담금의 의의와 이에 관한 약관규정을 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>사고부담금의 의의, 약관규정 설명, 배점 10점</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>음주운전이나 무면허운전 또는 마약·약물운전 중 사고 또는 사고 발생시의 조치의무를 위반한 경우에 피보험자가 사고부담금을 보험회사에 납부해야 하는 제도로, 일정한 중대 사고시 피보험자에게 본인부담액을 발생시킴으로써 법규준수와 안전운전을 유도하기 위함이다.</p>
+    <h3>Ⅱ. 약관규정</h3>
+    <h4>1. 적용사고</h4>
+    <p>음주운전, 무면허운전, 마약·약물운전, 사고 발생시 조치의무 위반 사고는 도로교통법상 도로에서 운전(조종)에 해당하여야 하나, 음주운전과 사고발생시 미조치의 경우에는 도로 외의 곳도 포함한다.</p>
+    <h4>2. 적용대상</h4>
+    <ol>
+      <li>피보험자 본인이 음주운전, 무면허운전, 마약·약물운전을 하는 동안에 생긴 사고, 사고 발생시의 조치의무를 위반한 경우</li>
+      <li>기명피보험자의 명시적·묵시적 승인하에서 피보험자동차의 운전자가 음주운전, 무면허운전, 마약·약물운전을 하는 동안에 생긴 사고 또는 사고 발생시의 조치의무를 위반한 경우</li>
+    </ol>
+    <h4>3. 사고부담금 금액</h4>
+    <ol>
+      <li>대인배상1 : 대인배상1 한도 내 지급보험금 — 1피해자 기준이며, 복수의 피해자인 경우 각 대인배상1 합산액이다.</li>
+      <li>대인배상2 : 1사고당 1억 — 1사고당 기준이며, 복수의 피해자인 경우 대인배상2 합산액 중 1억 한도이다.</li>
+    </ol>
+    <h4>4. 사고부담금의 중복</h4>
+    <p>음주운전, 무면허운전, 마약·약물운전, 사고발생시 조치의무 위반이 중복되더라도 사고부담금을 중복적용하지 않는다.</p>
+    <h4>5. 납부대상자</h4>
+    <ol>
+      <li>음주운전, 무면허운전, 마약·약물운전, 도주를 행한 피보험자가 부담</li>
+      <li>'1)' 피보험자의 운전에 기명피보험자의 명시적·묵시적 승인이 있었다면 기명피보험자도 부담</li>
+    </ol>
+    <h4>6. 미납의 경우</h4>
+    <p>피보험자는 지체 없이 사고부담금을 보험회사에 납입하여야 한다. 다만, 피보험자가 경제적인 사유 등으로 사고부담금을 미납하였을 때, 보험회사는 피해자에게 사고부담금을 포함하여 손해배상금을 우선지급하고 피보험자에게 사고부담금의 지급을 청구할 수 있다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <ul class="sum-points">
+      <li><strong>목적</strong>: 법규준수·안전운전 유도 (본인부담 발생)</li>
+      <li><strong>적용 4가지</strong>: 음주·무면허·마약약물·사고 후 미조치</li>
+      <li><strong>대인1</strong>: 지급보험금 전액 (피해자별)</li>
+      <li><strong>대인2</strong>: 1사고당 1억 한도 (복수 피해자도 합산 1억)</li>
+      <li><strong>중복 적용</strong>: ❌ 안 됨</li>
+      <li><strong>미납 시</strong>: 보험회사 우선지급 후 피보험자에게 청구</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>05번 문제(음주·무면허 약관규정)랑 비슷한 내용이야. 둘 다 사고부담금인데, 이 문제는 의의·목적과 상세 약관규정에 더 집중해.</p>
+    <ul>
+      <li><strong style="color:#555">도로 외 장소</strong>: 무면허·마약은 도로에서만 해당되지만, 음주운전과 사고 후 미조치는 도로 아닌 곳(주차장, 사유지)도 포함돼.</li>
+      <li><strong style="color:#555">기명피보험자 묵시적 승인</strong>: 직접 "해도 돼"라고 안 해도, 알면서 묵인했으면 기명피보험자도 사고부담금 납부 책임이 생겨.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-26">
+  <div class="problem-header">
+    <span class="prob-num">14</span>
+    <span class="prob-title">대인배상에서 피보험자개별적용</span>
+    <span class="prob-year">제44회 (2021-4) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험 '대인배상'에서 피보험자개별적용에 관하여 설명하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>개별적용 정의, 약관규정, 개별적용 유형, 배점 20점으로 답안 분량</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>한 사고로 배상책임을 부담하는 피보험자가 복수로 존재하는 경우, 피보험이익은 각 피보험자마다 개별·독립하여 존재하므로, 배상책임 조항의 보상책임 및 면책규정 등은 각 피보험자마다 개별적으로 적용되어야 하는 것을 의미한다.</p>
+    <h3>Ⅱ. 약관규정</h3>
+    <p>자동차보험보통약관 제9조 제1항에서, '이 장의 규정은 각각의 피보험자마다 개별적으로 적용합니다. 다만 제8조(보상하지 않는 손해) 제1항 제1호, 제6호, 제8호를 제외합니다.'라고 규정하고 있고, 제2항에서는 '제1항에 따라 제10조(지급보험금의 계산)에 정하는 보험금의 한도가 증액되지는 않습니다.'라고 규정하고 있다.</p>
+    <h3>Ⅲ. 대인배상에서 개별적용</h3>
+    <h4>1. 대인배상1의 고의 면책</h4>
+    <p>보험계약자 또는 피보험자의 고의로 인한 손해는 대인배상1에서 보상하지 않는다고 규정하고 있다. 그러나 고의 없는 다른 피보험자가 있다면 개별적용에 의하여 보험회사는 보상을 한 후 고의 있는 피보험자에게 구상한다. 물론 고의 없는 다른 피보험자가 없어도 피해자 직접청구권으로 보상받을 수 있다.</p>
+    <h4>2. 대인배상2의 고의 면책</h4>
+    <p>약관 제9조 제2항에서 기명피보험자 외 피보험자의 고의로 인한 손해에 대하여는 피보험자 개별적용으로 고의 없는 피보험자의 보험금청구권이 인정된다. 단, 보험금을 지급한 보험사는 고의로 사고를 일으킨 피보험자에 대하여 구상권을 행사할 수 있다.</p>
+    <h4>3. 사고부담금</h4>
+    <p>사고부담금은 원칙적으로 음주운전, 무면허운전, 마약·약물운전 중 사고 또는 사고 발생시의 조치의무 위반을 행한 피보험자가 부담한다. 다만 기명피보험자의 명시적·묵시적 승인이 있었다면 기명피보험자도 부담한다.</p>
+    <h4>4. 가족면책조항</h4>
+    <p>대인배상2 면책조항 중 '그 부모, 배우자, 자녀'의 사상에 대하여는 피보험자 개별적용을 하여 해당 사고로 다른 피보험자가 배상책임을 진다면 그를 통하여 보상이 가능하다.</p>
+    <h4>5. 피용자 및 동료재해 면책조항</h4>
+    <p>배상책임을 부담하는 피보험자들 중, 피용자 재해면책이나 동료 재해면책에 해당하지 않는 피보험자가 존재할 때, 그 피보험자를 통하여 보험금을 청구하면 대인배상2에서 보상이 된다.</p>
+    <h4>6. 운전자한정운전특약</h4>
+    <p>운전자의 연령 및 범위를 한정하는 특약에서는 원칙적으로 운전가능자의 범위를 벗어난 사람이 운전하였을 때 대인배상1을 제외한 전담보가 면책된다. 그러나 도난당하였을 경우나 자동차취급업자의 운전 중 사고에서 기명피보험자가 배상책임을 부담하는 경우에는 대인배상2에서 보상된다.</p>
+    <h3>Ⅳ. 지급보험금의 한도</h3>
+    <p>지급보험금의 계산시 피보험자 개별적용으로 보험금의 한도가 증액되지는 않는다.</p>
+    <h3>Ⅴ. 구상권</h3>
+    <p>피보험자 개별적용에 의하여 보험금을 지급한 보험자는 보험금청구권을 상실한 피보험자를 상대로 구상권을 행사할 수 없다. 다만, 고의 있는 피보험자에 대하여는 구상을 할 수 있다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 개별적용 유형 정리</div>
+    <table>
+      <tr><th>유형</th><th>원칙</th><th>개별적용 결과</th></tr>
+      <tr><td>대인1 고의 면책</td><td>고의 피보험자 면책</td><td>고의 없는 다른 피보험자 있으면 보상 후 구상</td></tr>
+      <tr><td>대인2 고의 면책</td><td>기명 외 피보험자 고의 면책</td><td>고의 없는 피보험자 보험금청구 인정</td></tr>
+      <tr><td>가족 면책 (대인2)</td><td>부모·배우자·자녀 사상 면책</td><td>다른 피보험자 배상책임 있으면 보상</td></tr>
+      <tr><td>운전자한정특약</td><td>범위 외 운전 시 전담보 면책</td><td>기명피보험자 배상책임 있으면 대인2 보상</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>개별적용은 "한 명의 피보험자가 면책이어도 다른 피보험자를 통해 살 수 있다"는 원리야.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 원리</strong>: 피보험이익이 각 피보험자마다 독립적이야. 한 사람 잘못이 다른 사람 보상을 막으면 안 돼.</li>
+      <li><strong style="color:#555">한도 증액 없음</strong>: 개별적용한다고 보험금 한도가 늘어나진 않아. 총 한도는 동일해.</li>
+      <li><strong style="color:#555">절대적 면책은 예외</strong>: 보험계약자·기명피보험자의 고의, 유상운송, 시험·경기·연습용 — 이 3가지는 개별적용 안 돼. 누가 뭘 해도 면책이야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-27">
+  <div class="problem-header">
+    <span class="prob-num">15</span>
+    <span class="prob-title">제3자에 대한 보험자대위</span>
+    <span class="prob-year">제44회 (2021-5) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험에 있어서 '제3자에 대한 보험자대위'에 관하여 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>제3자에 대한 보험자대위, 개념 서술</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>보험회사가 피보험자 또는 손해배상청구권자에게 보험금 또는 손해배상금을 지급한 경우, 그 범위에서 제3자에 대한 피보험자의 권리를 취득하는 것으로 피보험자 등이 손해 이상으로 이득을 방지하기 위하여 인정된다. 이는 보험금을 지급한 목적물에 대한 대위인 목적물(잔존물) 대위와 구별된다.</p>
+    <h3>Ⅱ. 요건</h3>
+    <ol>
+      <li>보험사고가 제3자의 행위에 의해 발생해야 한다.</li>
+      <li>보험금의 전부 또는 일부를 지급하여야 한다.</li>
+      <li>피보험자가 제3자에게 권리를 가지고 있어야 한다.</li>
+    </ol>
+    <h3>Ⅲ. 효과</h3>
+    <ol>
+      <li>보험자가 보험금을 지급한 때로부터 제3자에 대한 보험계약자 또는 피보험자의 권리가 이전된다.</li>
+      <li>피보험자의 협조의무가 있다. 정당한 이유 없이 이를 이행하지 않은 때는 그로 말미암아 늘어난 손해액이나 회복할 수 있었을 금액을 공제하고 보상한다.</li>
+      <li>피보험자의 권리처분이 제한된다.</li>
+    </ol>
+    <h3>Ⅳ. 제한</h3>
+    <ol>
+      <li><strong>보상할 금액의 일부만 지급한 경우</strong> — 보험자가 보상할 금액의 일부만 지급한 경우에는 피보험자의 권리를 해하지 않는 범위 내에서만 그 권리를 행사할 수 있다.</li>
+      <li><strong>자기신체사고의 경우</strong> — 제3자의 행위로 피보험자에게 자기신체사고가 발생한 경우 피보험자가 제3자에게 가지는 손해배상청구권을 대위하지 못한다. 다만, '보험금을 대인배상, 무보험자동차에 의한 상해 보험금 지급기준'에 의해 지급할 때에는 그 권리를 취득한다.</li>
+      <li><strong>생계를 같이하는 가족</strong> — 제3자가 피보험자와 생계를 같이 하는 가족인 경우에는 피보험자의 손해배상청구권을 대위하지 못한다. 다만, 손해가 그 가족의 고의로 인하여 발생한 경우에는 피보험자의 권리를 취득한다.</li>
+    </ol>
+    <h3>Ⅴ. 보험자대위 발생 유형</h3>
+    <p>공동불법행위자에 대한 보험자대위, 제3자가 일으킨 사고에 대한 보험자대위, 무보험자동차상해의 보험자대위, 자동차상해에 대한 보험자대위 등이 있다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>요건</strong></td><td>① 제3자 행위 ② 보험금 지급 ③ 피보험자의 제3자에 대한 권리 존재</td></tr>
+      <tr><td><strong>효과</strong></td><td>보험금 지급 즉시 권리 이전 / 피보험자 협조의무 / 피보험자 권리처분 제한</td></tr>
+      <tr><td><strong>제한 3가지</strong></td><td>① 일부 지급 시 피보험자 권리 우선 ② 자기신체사고 원칙 대위 불가 ③ 생계 같이하는 가족 대위 불가</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>보험자대위는 "보험사가 돈 줬으니 그 권리를 내가 갖겠다"는 거야. 피보험자가 이중으로 돈 받는 거 막는 제도야.</p>
+    <ul>
+      <li><strong style="color:#555">자신체 원칙 대위 불가</strong>: 내 보험에서 자기신체사고로 받으면, 보험사가 가해자한테 구상 못 해. 예외는 대인배상·무보험차 기준으로 줄 때.</li>
+      <li><strong style="color:#555">가족 대위 불가</strong>: 남편이 사고 낸 걸 아내가 자신체로 보상받았어도, 보험사가 남편한테 구상 못 해. 단, 고의면 가능.</li>
+      <li><strong style="color:#555">일부 지급 시 순서</strong>: 피보험자 권리가 먼저야. 보험사는 피보험자 권리 해치지 않는 범위에서만 대위 가능.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-28">
+  <div class="problem-header">
+    <span class="prob-num">16</span>
+    <span class="prob-title">대인배상 승낙피보험자</span>
+    <span class="prob-year">제45회 (2022-5) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 보통약관상 '대인배상'의 승낙피보험자에 관하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>자동차보험 보통약관상 승낙피보험자의 개념, 승낙, 자동차취급업자</li>
+      <li>[예제] 현행 자동차보험약관상 운전자피보험자에 대하여 설명</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>자동차보험 보통약관의 피보험자에는 기명, 친족, 승낙, 사용자, 운전자 피보험자가 있다. 승낙피보험는 기명피보험자의 승낙을 얻어 피보험자동차를 사용하거나 관리하고 있는 자이다.</p>
+    <h3>Ⅱ. 요건</h3>
+    <ol>
+      <li><strong>기명피보험자의 승낙</strong> — 기명피보험자의 승낙은 반드시 명시적이나 개별적일 필요는 없고 묵시적 또는 포괄적 승낙도 가능하다. 단, 전대 가능성을 추인할 수 있는 경우에는 전대의 추정적 승낙도 인정된다.</li>
+      <li><strong>피보험자동차를 사용하거나 관리</strong></li>
+    </ol>
+    <h3>Ⅲ. 담보별</h3>
+    <ol>
+      <li><strong>대인1</strong> — 기명피보험자로부터 승낙을 얻어 피보험자동차를 사용하거나 관리하는 자는 대인1의 피보험자가 된다. 자동차취급업자(취급자)가 취급업무로 자동차를 사용·관리 중인 때도 대인1의 승낙피보험자가 된다.</li>
+      <li><strong>대인2, 자기신체, 무보험상해담보</strong> — 기명피보험자로부터 승낙을 얻어 피보험자동차를 사용하거나 관리하는 자는 대인2, 자기신체사고, 무보험차상해담보(피보험자동차에 탑승)의 피보험자가 된다. 단, 자동차취급업자가 취급업무로 자동차를 사용·관리 중인 때는 해당 담보의 승낙피보험자가 되지 못한다.</li>
+    </ol>
+    <h3>Ⅳ. 배상책임의 주체와 객체</h3>
+    <h4>1. 배상책임 주체 : 승낙피보험자는 피보험자동차의 사고에 대한 배상책임의 주체이다.</h4>
+    <h4>2. 배상책임 객체</h4>
+    <p>승낙피보험자는 피보험자동차의 사고의 배상책임의 객체가 되지는 않는다. 그러나 승낙피보험자가 기명피보험자로부터 운전자를 포함하여 차량을 임차한 경우 등에는 타인성이 인정된다. 다만, 대인배상2에서는 승낙피보험자는 약관상 면책사항이다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 승낙피보험자 담보별 정리</div>
+    <table>
+      <tr><th>담보</th><th>일반 승낙피보험자</th><th>취급업자</th></tr>
+      <tr><td><strong>대인1</strong></td><td>✅ 피보험자</td><td>✅ 피보험자 (업무 중에도)</td></tr>
+      <tr><td><strong>대인2</strong></td><td>✅ 피보험자 (단, 인적 면책대상)</td><td>❌ 피보험자 아님</td></tr>
+      <tr><td><strong>자기신체</strong></td><td>✅ 피보험자</td><td>❌ 피보험자 아님</td></tr>
+      <tr><td><strong>무보험차상해</strong></td><td>✅ 피보험자 (탑승 시)</td><td>❌ 피보험자 아님</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">묵시적·포괄적 승낙 OK</strong>: "항상 써도 돼"처럼 포괄적으로 허락했어도 승낙피보험자가 돼. 매번 구체적으로 허락받을 필요 없어.</li>
+      <li><strong style="color:#555">전대의 추정적 승낙</strong>: A가 B에게 빌려줬고, B가 C에게 빌려줬을 때 — 원래 A가 C한테 직접 승낙 안 했는데, 전대를 추인할 수 있는 상황이면 C도 승낙피보험자로 인정돼.</li>
+      <li><strong style="color:#555">대인2의 승낙피보험자 인적 면책</strong>: 승낙피보험자는 대인2의 피보험자이긴 하지만, 동시에 대인2 면책사항이야. 즉, 승낙피보험자 자신이 사고를 냈을 때 대인2 보상이 안 될 수 있어.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-29">
+  <div class="problem-header">
+    <span class="prob-num">17</span>
+    <span class="prob-title">위법계약의 해지</span>
+    <span class="prob-year">제45회 (2022-7) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 보통약관상 '위법계약의 해지'에 대하여 설명하시오. (10점)<br>(보험회사의 설명의무 위반이 있는 경우를 전제로 함)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>출제 당시 문제로는 의외성의 문제. 자동차보험약관의 일반사항에 대하여 기술</li>
+      <li>대인1, 제3보험 등의 학습사항 인용</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>계약자는 금융소비자 보호에 관한 법률 규정이 정하는 바에 따라 계약체결에 대한 회사의 위법 사항이 있는 경우, 계약해지 요구서에 증빙서류를 첨부하여 위법계약을 해지를 요구할 수 있다. 이것은 계약자의 임의해지와는 별도의 규정으로 계약자를 보호하고 있다.</p>
+    <h3>Ⅱ. 사유</h3>
+    <p>회사가 계약체결시에 적합성 위반, 적정성 위반, 설명의무 위반, 불공정영업행위의 금지, 부당권유행위 금지</p>
+    <h3>Ⅲ. 해지청구기간</h3>
+    <p>계약체결에 대한 회사의 법 위반 사항이 있는 경우 "① 계약체결일부터 5년 이내 ② 계약자가 위반 사항을 안 날부터 1년 이내"에 해지신청을 한다.</p>
+    <h3>Ⅳ. 해지절차</h3>
+    <ol>
+      <li>해지청구기간 내에 계약해지 요구서에 증빙서류를 첨부하여 위법계약의 해지를 요구</li>
+      <li>보험회사는 해지 요구를 받은 날부터 10일 이내에 수락 여부를 계약자에게 통지해야 한다. 거절할 때는 거절 사유를 함께 통지해야 한다.</li>
+      <li>계약자는 회사가 정당한 사유 없이 해지 요구를 따르지 않는 경우 계약을 해지할 수 있다.</li>
+    </ol>
+    <h3>Ⅴ. 해지의 제한</h3>
+    <p>자동차손해배상보장법에 따른 의무보험에 대하여 해지 요구를 할 때는 동중의 다른 의무보험에 가입되어 있는 경우에만 해지할 수 있다.</p>
+    <h3>Ⅵ. 해지의 효과</h3>
+    <p>계약이 해지된 경우 회사는 경과하지 않은 기간에 대하여 일단위로 계산한 보험료를 환급한다. 단, 계약을 해지하기 전에 보험회사가 보상하여야 할 사고가 발생한 경우에는 보험료를 환급하지 않는다.</p>
+    <h3>Ⅶ. 제척기간의 예외</h3>
+    <p>계약자는 제척기간에도 불구하고 민법 등 관계 법령에서 정하는 바에 따라 법률상의 권리를 생사할 수 있다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td><strong>해지 사유</strong></td><td>적합성·적정성·설명의무 위반, 불공정영업, 부당권유</td></tr>
+      <tr><td><strong>청구기간</strong></td><td>① 계약일부터 5년 이내 AND ② 위반 사항 안 날부터 1년 이내</td></tr>
+      <tr><td><strong>보험사 답변기한</strong></td><td>10일 이내 수락/거절 통지 (거절 시 사유 함께 통지)</td></tr>
+      <tr><td><strong>의무보험 제한</strong></td><td>다른 의무보험 가입된 경우에만 해지 가능</td></tr>
+      <tr><td><strong>효과</strong></td><td>미경과보험료 일단위 환급 (단, 사고 발생 후는 환급 불가)</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>위법계약 해지는 보험회사가 계약 체결 과정에서 법을 어겼을 때 계약자가 해지를 요구할 수 있는 제도야. 일반 임의해지랑 다른 별도의 권리야.</p>
+    <ul>
+      <li><strong style="color:#555">5년+1년 기간</strong>: 두 조건이 동시에 만족해야 해. 계약일부터 5년 넘었거나, 알게 된 날부터 1년 넘으면 못 해지해.</li>
+      <li><strong style="color:#555">의무보험 제한</strong>: 책임보험(의무보험)은 다른 의무보험에 이미 가입돼 있을 때만 해지할 수 있어. 아무 보험 없이 길에 나다니면 안 되니까.</li>
+      <li><strong style="color:#555">사고 후 환급 없음</strong>: 해지 전에 사고 났으면 보험료 환급 안 해. 사고 처리 다 해줬으니까.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-30">
+  <div class="problem-header">
+    <span class="prob-num">18</span>
+    <span class="prob-title">무보험자동차 vs 다른자동차 비교</span>
+    <span class="prob-year">제46회 (2023-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험의 〈무보험자동차에 의한 상해〉에서의 '무보험자동차'와 〈다른자동차운전담보 특별약관〉에서의 '다른자동차'를 각각 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>자동차보험, 무보험자동차, 다른자동차 각각 작성, 배점 10점으로 간략히 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 무보험자동차</h3>
+    <h4>1. 적용대상</h4>
+    <ol>
+      <li>피보험자동차 이외의 자동차로서 피보험자를 죽게하거나 다치게 한 자동차</li>
+      <li>위 1)의 자동차는 자동차관리법에 의한 자동차, 건설기계관리법에 의한 건설기계, 군수품관리법에 의한 차량, 도로교통법에 의한 원동기장치자전거, 도로교통법에 의한 개인형이동장치, 농업기계화촉진법에 의한 농업기계로 피보험자가 소유한 자동차가 아닌 자동차</li>
+    </ol>
+    <h4>2. 유형</h4>
+    <ol>
+      <li>자동차보험 대인배상2나 공제계약 미가입 자동차</li>
+      <li>자동차보험 대인배상2나 공제계약은 가입하였으나, 보상하지 않는 자동차</li>
+      <li>이 약관에서 보상될 수 있는 금액보다 보상한도가 낮은 자동차보험의 대인배상Ⅱ나 공제계약이 적용되는 자동차. 다만, 피보험자를 죽게 하거나 다치게 한 자동차가 2대 이상이고 각각의 자동차에 적용되는 자동차보험의 대인배상Ⅱ 또는 공제계약에서 보상되는 금액의 합계액이 이 약관에서 보상될 수 있는 금액보다 낮은 경우에 한하는 그 각각의 자동차</li>
+      <li>피보험자를 죽게 하거나 다치게 한 자동차가 명확히 밝혀지지 않은 경우 그 자동차. 다만, 도로교통법에 의한 개인형이동장치는 제외</li>
+      <li>가해차량 보험회사의 보상책임 유무가 객관적으로 명확히 밝혀지지 않은 경우(판례)</li>
+    </ol>
+    <h3>Ⅱ. 다른자동차</h3>
+    <h4>1. 적용대상</h4>
+    <p>다른자동차라 함은 자가용자동차로서 피보험자동차와 동일한 차종[승용자동차(다인승 1종·2종승용자동차를 포함), 경·3종승합자동차 및 초소형·경·4종화물자동차 간에는 동일한 차종으로 봄]</p>
+    <h4>2. 유형</h4>
+    <ol>
+      <li>기명피보험자와 그 부모, 배우자 또는 자녀가 소유하거나 통상적으로 사용하는 자동차가 아닌 자동차</li>
+      <li>기명피보험자가 자동차를 대체한 경우, 그 사실이 생긴 때부터 회사가 승인을 한 때까지의 대체 자동차</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 무보험자동차 vs 다른자동차</div>
+    <table>
+      <tr><th>구분</th><th>무보험자동차</th><th>다른자동차</th></tr>
+      <tr><td><strong>담보</strong></td><td>무보험자동차에 의한 상해</td><td>다른자동차운전담보 특별약관</td></tr>
+      <tr><td><strong>핵심 요건</strong></td><td>피보험자를 죽게/다치게 한 타 차량</td><td>자가용 + 동일 차종 + 가족 소유·통상사용 아닐 것</td></tr>
+      <tr><td><strong>개인형이동장치</strong></td><td>포함 (단, 보유불명 제외)</td><td>해당 없음</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이름이 비슷해서 헷갈리지만 완전히 다른 개념이야.</p>
+    <ul>
+      <li><strong style="color:#555">무보험자동차</strong>: 상대방 차가 보험 없거나 부족할 때 — <em>내가 피해자</em>인 상황. 상대 차가 나를 치고 갔는데 보험 없으면 내 보험에서 보상받는 거야.</li>
+      <li><strong style="color:#555">다른자동차</strong>: 내가 남의 차 빌려 운전하다 사고 낼 때 — <em>내가 가해자</em>인 상황. 내 보험으로 상대방 피해를 커버해주는 거야.</li>
+      <li><strong style="color:#555">핵심 차이</strong>: 무보험자동차는 "상대방이 내 피보험자동차 아닌 차" / 다른자동차는 "내가 운전하는 내 피보험자동차 아닌 차"</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-31">
+  <div class="problem-header">
+    <span class="prob-num">19</span>
+    <span class="prob-title">출퇴근 중 자동차사고 — 산재보상 요건 및 자동차보험 보상처리</span>
+    <span class="prob-year">제47회 (2024-2) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>근로자가 출퇴근 중에 자동차사고를 당한 경우, 1) 산업재해보상보험법에 의한 재해보상을 받을 수 있는 요건과, 2) 산업재해보상보험법에 의한 재해보상을 받을 수 있을 때 자동차보험 담보별 보상에 미치는 영향을 설명하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>출퇴근 중 자동차사고건에 대하여 산재보험법에 따라 재해보상 요건 작성</li>
+      <li>재해보상을 받은 경우 자동차보험 담보별 보상에 미치는 영향 작성</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 산재보상 일반요건</h3>
+    <p>근로자가 산재보상을 받으려면 업무상 재해, 즉 업무의 수행성과 업무의 기인성이 있어야 하고, 산재보험 적용사업장에 해당되어야 한다.</p>
+    <h3>Ⅱ. 출퇴근 중 자동차사고의 산재보상 요건</h3>
+    <ol>
+      <li>사업주가 제공한 교통수단이나 그에 준하는 교통수단을 이용하는 등 사업주의 지배관리하에서 출퇴근하는 중 발생한 사고</li>
+      <li>그 밖에 통상적인 경로와 방법으로 출퇴근하는 중 발생한 사고<br>출퇴근 경로를 벗어난 경우 또는 중단이 있는 경우에는 해당 사항 중의 사고 및 그 후의 이동 중의 사고에 대하여 출퇴근 중 재해로 보지 않는다. 다만, 위 사항이 일상생활에 필요한 행위로서 인정되는 사유에 해당하는 경우에는 출퇴근 재해로 인정한다.</li>
+    </ol>
+    <p>* "회사에서 제공한 차량 외 출퇴근 중 사고에 대하여 하급심 판례에서 자동차보험의 면책사항인 업무상 재해로 볼 수 없다"는 하급심 판례도 다수 있다. * 가점 측면</p>
+    <h3>Ⅱ. 산업재해 보상시 자동차보험 보상처리</h3>
+    <h4>1. 대인배상1</h4>
+    <p>근로자가 출퇴근 중 자동차 사고에 대하여 가해차량의 대인배상1 면책사항은 없다. 따라서 산재보험으로 선처리 후 구상청구시, 대인배상1 한도 내에서 '동일성질', '상속 후 공제', '공제 후 과실상계' 방식에 따라 보험금을 지급하며, 자동차보험에서 처리시 대인배상1 한도 내에서 보상처리를 한다.</p>
+    <h4>2. 대인배상2</h4>
+    <ol>
+      <li>근로자가 출퇴근 중 자동차사고에 대하여 가해차량의 대인배상2에서는 면책이 된다. 다만, 산재보험에서 보상하는 범위를 초과하는 금액은 보상한다. 그러나 피보험자 개별적용에 의하여 배상책임을 지고 면책사항이 없는 경우에는 대인배상2에서 보상이 된다.</li>
+      <li>산재보험에서 선처리 후 구상청구시 '동일성질', '상속 후 공제', '공제 후 과실상계' 방식에 따라 지급한다.</li>
+    </ol>
+    <h4>3. 자기신체사고</h4>
+    <p>피보험자인 근로자의 산재처리가 피보험자동차의 자기신체사고 보상에 영향을 미치지 않는다. 다만, 대인(1·2) 제3자로부터 받은 금액(산재보험금 등)을 공제한 금액을 보험가입금액 한도 내에서 보상받을 수 있다. 다만, 일부 보험사의 약관에서는 산재보험금이 제3자로부터 받은 금액에 포함되지 않는다고 규정하고 있다.</p>
+    <h4>4. 무보험차상해담보</h4>
+    <p>피보험자인 근로자의 산재처리가 무보험자동차상해 보상에 영향을 미치지 않는다. 다만, 산재보험금으로 받은 금액은 공제가 된다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 산재 후 자동차보험 담보별 영향</div>
+    <table>
+      <tr><th>담보</th><th>산재 면책 여부</th><th>산재와의 관계</th></tr>
+      <tr><td><strong>대인배상1</strong></td><td>면책 없음</td><td>산재 선처리 후 구상 가능 (동일성질·상속후공제·공제후과실)</td></tr>
+      <tr><td><strong>대인배상2</strong></td><td>원칙 면책 (산재초과분 보상)</td><td>개별적용으로 면책 없는 피보험자 있으면 보상</td></tr>
+      <tr><td><strong>자기신체사고</strong></td><td>영향 없음</td><td>제3자 수령액(산재보험금 등) 공제</td></tr>
+      <tr><td><strong>무보험차상해</strong></td><td>영향 없음</td><td>산재보험금 수령액 공제</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>출퇴근 산재와 자동차보험이 겹치는 복잡한 파트야. 핵심만 짚어줄게.</p>
+    <ul>
+      <li><strong style="color:#555">산재 + 대인1</strong>: 면책 없어서 두 보상 모두 가능. 단, 중복보상 방지 위해 산재 먼저 받으면 자동차보험에서 그만큼 공제돼.</li>
+      <li><strong style="color:#555">산재 + 대인2</strong>: 업무상 재해는 대인2 면책사유야 — 원칙적으로 면책. 하지만 산재 초과분은 보상하고, 개별적용으로 살아나는 경우 있어.</li>
+      <li><strong style="color:#555">자신체·무보험</strong>: 산재 처리 여부가 보상 자체에는 영향 없어. 단 받은 금액만큼 공제.</li>
+      <li>20점짜리라 산재 요건(1번) + 담보별 영향(2번) 균등하게 써야 해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-32">
+  <div class="problem-header">
+    <span class="prob-num">20</span>
+    <span class="prob-title">개인형이동장치(PM) 정의·종류 및 보험회사 보상책임</span>
+    <span class="prob-year">제47회 (2024-3) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <div class="case-box">
+      <p>– 개인형이동장치(Personal Mobility, PM)의 이용자가 커브 길에 미끄러지면서 보도를 정상 보행 중인 보행인을 치어 사망케 한 사고를 야기하였다.</p>
+      <p>– 이 사고로 사망한 보행인(피해자)의 배우자는 '갑' 보험회사의 개인용자동차보험 모든 담보에 가입되어 있다.</p>
+    </div>
+    <p>1) 개인형이동장치(PM)의 정의 및 종류를 기술하시오. (10점)</p>
+    <p>2) 위 피해자에 대한 '갑' 보험회사의 보상책임 및 보상의 범위에 대하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>개인형이동장치의 개념과 개인형이동장치의 사고에 대한 보험회사의 보상책임(무상)</p>
+  </div>
+  <div class="answer-content">
+    <h3>[풀이-1] PM의 정의 및 종류</h3>
+    <h4>Ⅰ. PM의 정의</h4>
+    <p>도로교통법상 원동기장치 자전거 중, ① 시속 25km/h 이상 운행시 전동기가 작동하지 않고, ② 차체 중량이 30kg 미만인 개인형이동장치를 말한다.</p>
+    <h4>Ⅱ. PM의 종류</h4>
+    <ol>
+      <li><strong>전동보드류</strong> — 전동킥보드, 전동외륜보드, 전동이륜평행차, 전동이륜보드, 전동스케이트보드 등</li>
+      <li><strong>전동기만으로 구동이 가능한 자전거</strong></li>
+    </ol>
+    <h3>[풀이-2] 갑 보험회사의 보상책임 및 보상범위</h3>
+    <h4>Ⅰ. 갑 보험회사의 보상책임</h4>
+    <h5>1. 무보험차상해담보</h5>
+    <p><strong>피보험자</strong>: 기명피보험자의 배우자는 피보험자동차에 탑승을 불문하고 피보험자가 된다.</p>
+    <p><strong>보상책임</strong>: 피보험자가 무보험자동차에 사상하고, 배상의무자가 있고, 약관상 면책사유에 해당하지 않으면, 약관상 지급기준에 따라 산정한 금액을 대인배상1 한도 내에서 보상한다. 다만 PM이 보유불명인 때에는 보상하지 않는다.</p>
+    <h5>2. 대인1·2, 자기신체사고</h5>
+    <p>피보험자동차의 운행 중 사고에 해당하지 않으므로 보상대상이 아니다.</p>
+    <h4>Ⅱ. 갑 보험회사의 보상범위</h4>
+    <h5>1. 운전자가 확인이 되는 경우</h5>
+    <ol>
+      <li><strong>보험금 산정과 지급한도</strong>: 지급기준에 따라 산정한 금액을 대인배상1 한도 내에서 지급</li>
+      <li><strong>사례적용</strong>: 지급기준에 따라 산정한 금액을 대인배상1 한도 내(현장 사망시 1.5억, 치료 중 사망시 1.8억)에서 보상한 후, PM운전자에게 지급보험금액에 대하여 구상을 한다.</li>
+    </ol>
+    <h5>2. PM 운전자가 확인이 되지 않는 경우</h5>
+    <p>가해자가 확인되지 않는 경우에는 무보험자동차상해로 보상되지 않는다. 이때 피해자는 정부보장사업으로 보험금청구를 할 수 있다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td><strong>PM 정의</strong></td><td>25km/h 이상 전동기 정지 + 차체 30kg 미만 원동기장치 자전거</td></tr>
+      <tr><td><strong>피해자 배우자 피보험자 여부</strong></td><td>✅ 무보험차상해 피보험자 (탑승무관)</td></tr>
+      <tr><td><strong>보상 담보</strong></td><td>무보험차상해만 (대인1·2·자신체는 운행 중 사고 아니므로 ❌)</td></tr>
+      <tr><td><strong>PM 운전자 확인 불가</strong></td><td>무보험차상해 보상 ❌ → 정부보장사업으로 청구</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">왜 대인1·2 안 되나?</strong>: 대인1·2는 "피보험자동차의 운행 중" 사고만 보상해. PM이 갑의 차를 운행한 게 아니잖아. 전혀 다른 차(PM)에 치인 거야.</li>
+      <li><strong style="color:#555">무보험차상해 보상 이유</strong>: PM은 대인2 미가입이거나 없을 가능성이 높아 → "무보험자동차"에 해당. 피해자 배우자는 탑승과 무관하게 피보험자니까 보상 가능.</li>
+      <li><strong style="color:#555">PM 운전자 불명 시</strong>: 무보험차의 보유자·운전자를 알 수 없으면 무보험차상해 보상 안 돼. 이 경우 정부보장사업으로 가야 해.</li>
+      <li><strong style="color:#555">구상</strong>: 갑 보험사가 배우자에게 무보험차상해로 지급한 후, PM 운전자한테 구상권 행사해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-33">
+  <div class="problem-header">
+    <span class="prob-num">21</span>
+    <span class="prob-title">자동차보험계약의 청약철회</span>
+    <span class="prob-year">제48회 (2025-5) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험계약의 청약철회에 대하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>자동차보험 일반사항에 대한 사항으로, 종합문제풀이. 모의고사에서는 다루지 않았던 문제</li>
+      <li>자동차에서 학습량이 부족할 때 책임근재, 제3보험의 내용을 참고하여 답안 작성. 강조한 케이스에 해당(자동차에서 대인1 예외 부분을 구분하여 작성을 강조한 사항)</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>청약철회란 소비자가 일정기간 내에 계약을 일방적으로 취소할 수 있는 제도로, 일반금융소비자는 보험증권을 받은 날부터 15일과 청약을 한 날부터 30일 중 먼저 도래하는 기간 내에 보험계약의 청약을 철회할 수 있다. 이는 일반금융소비자의 권리를 보호하기 위하여 인정하고 있다.</p>
+    <h3>Ⅱ. 청약철회 제한사유</h3>
+    <ol>
+      <li>전문금융소비자가 보험계약의 청약을 한 경우</li>
+      <li>증권을 받은 날부터 15일이 경과한 경우</li>
+      <li>청약한 날로부터 30일이 경과한 경우</li>
+      <li>보험기간이 90일 이내인 보험계약</li>
+      <li>자동차손해배상 보장법에 따른 의무보험(다만, 일반금융소비자가 다른 의무보험에 가입한 경우는 제외)</li>
+    </ol>
+    <h3>Ⅲ. 청약철회의 방법</h3>
+    <ol>
+      <li>계약자가 전화로 신청하거나, 서면·전자우편·휴대전화 문자메시지 또는 이에 준하는 전자적 의사표시로 철회의사를 발송한 때 효력이 발생한다.</li>
+      <li>계약자는 서면 등을 발송한 때에 그 발송 사실을 회사에 지체 없이 알려야 한다.</li>
+    </ol>
+    <h3>Ⅳ. 청약철회의 효력</h3>
+    <h4>1. 보험료의 반환</h4>
+    <ol>
+      <li>청약철회를 접수한 날로부터 3일내 받은 보험료를 반환. 미반환시 보험개발원이 공시한 보험계약대출이율에 따라 연 단위 복리로 계산한 금액을 더하여 지급한다.</li>
+      <li>제1회 보험료를 신용카드로 납입한 계약의 청약을 철회하는 경우, 청약의 철회를 접수한 날부터 3영업일 이내에 신용카드 회사로 대금청구를 하지 않도록 조치. 이때 보험료를 반환한 것으로 본다.</li>
+    </ol>
+    <h4>2. 청약철회 이전 보험사고</h4>
+    <p>보험 계약자가 보험사고가 발생한 사실을 알지 못한 경우에는 청약철회의 효력이 발생되지 않아 보상한다. 단, 보험사고 발생 사실을 알고도 청약철회를 한 경우는 보상하지 않는다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td><strong>철회 기간</strong></td><td>증권 받은 날부터 15일 OR 청약일부터 30일 중 먼저 도래하는 날</td></tr>
+      <tr><td><strong>제한사유</strong></td><td>전문금융소비자 / 기간 경과 / 보험기간 90일 이내 / 의무보험(다른 의무보험 가입 시 제외)</td></tr>
+      <tr><td><strong>효력 발생</strong></td><td>철회의사 발송 시</td></tr>
+      <tr><td><strong>보험료 반환</strong></td><td>접수 후 3일 내 (신용카드는 3영업일 내 청구 취소)</td></tr>
+      <tr><td><strong>사고 후 철회</strong></td><td>사고 몰랐으면 철회 효력 ❌ → 보상O / 알고 철회 → 보상❌</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>청약철회는 소비자 보호를 위한 "냉각기간" 제도야. 가입하고 나서 마음 바뀌면 일정 기간 내 취소할 수 있어.</p>
+    <ul>
+      <li><strong style="color:#555">15일 vs 30일</strong>: 두 기간 중 먼저 오는 날까지만 철회 가능해. 청약하고 1주 뒤에 증권 받으면 → 증권 받은 날부터 15일이 먼저야.</li>
+      <li><strong style="color:#555">의무보험 예외</strong>: 자동차 책임보험은 원칙 철회 안 돼. 단, 다른 의무보험(다른 차 책임보험)에 이미 가입해 있으면 가능해.</li>
+      <li><strong style="color:#555">사고 후 철회 트릭</strong>: 사고 난 걸 알면서 철회하는 건 안 돼 — 보험 없애서 보험사 책임 없애려는 나쁜 의도 막는 거야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-34">
+  <div class="problem-header">
+    <span class="prob-num">01</span>
+    <span class="prob-title">한시장해 인정</span>
+    <span class="prob-year">제34회 (2011-3) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>대인배상의 후유장애 보상에 있어 노동능력상실기간 인정시 이른바 '한시장애'의 인정에 관하여 기술하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>한시장해의 개념과 노동능력상실기간 인정에 대하여 기술</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>한시장해란 후유장해 상태가 영구적으로 계속되는 것이 아니라 장해의 일부 또는 전부가 일정 기간 동안만 지속되는 경우를 말한다.</p>
+    <h3>Ⅱ. 인정이유</h3>
+    <p>한시장해라는 개념 자체가 손해의 공평한 분담이라는 이념에 비추어 영구적인 장애보다 책임을 제한하기 위하여 고안된 개념으로 한시적 기간에 대하여 노동능력상실에 대한 손해배상을 목적으로 하는 것이다.</p>
+    <h3>Ⅲ. 장애등급 포함 여부</h3>
+    <p>한시장해의 경우 여러 사정을 참작하여 영구장애의 경우보다 책임을 제한할 수 있으나, 손해배상책임의 전제가 되는 장애등급의 판정 대상에서 원천적으로 배제할 합리적인 이유는 없다.</p>
+    <h3>Ⅳ. 노동능력상실기간 인정</h3>
+    <h4>1. 한시장해만 있을 때</h4>
+    <p>한시장해의 경우 한시장해 기간에 대하여 해당 노동능력상실율을 인정한다.</p>
+    <h4>2. 영구장해와 한시장해가 함께 있을 때</h4>
+    <p>한시장해 기간 동안에는 한시장해율과 영구장해율을 합산한 장해율을 적용하고, 이후 영구장해 기간 동안에는 영구장해율을 적용한다.</p>
+    <h4>3. 인정산식</h4>
+    <p>A%(영구), B%(한시 5년)<br>A% + (100 - A) × B% = C%, 한시 5년간 = C%, 이후 영구장해 = A%</p>
+    <h4>4. 후유장해등급</h4>
+    <p>한시장해율을 영구장해율로 환산, 각 장해율을 병합한 장해율로 후유장해등급을 인정한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>노동능력상실율 적용</th></tr>
+      <tr><td><strong>한시장해만</strong></td><td>한시 기간 동안 한시장해율 적용</td></tr>
+      <tr><td><strong>영구+한시 혼재</strong></td><td>한시 기간: A% + (100-A) × B% = C%<br>이후: 영구장해 A%만 적용</td></tr>
+      <tr><td><strong>후유장해등급</strong></td><td>한시장해율 → 영구장해율로 환산 후 병합</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>한시장해는 "나중에 나을 거야"라는 개념이야. 평생 장해가 아니라 일정 기간만 지속되는 장해.</p>
+    <ul>
+      <li><strong style="color:#555">왜 인정하나?</strong>: 손해 공평분담 원칙 때문에, 영구장해와 똑같이 보상하는 건 과도하니까 기간 한정으로 인정하는 거야.</li>
+      <li><strong style="color:#555">장해등급은 인정</strong>: 한시장해라고 후유장해등급 없는 게 아니야. 장해등급 판정은 받을 수 있어.</li>
+      <li><strong style="color:#555">산식 예시</strong>: 영구 20%, 한시 5년 30%이면 → 한시 기간: 20 + (100-20)×30% = 44%. 5년 후: 20%만 적용.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-35">
+  <div class="problem-header">
+    <span class="prob-num">02</span>
+    <span class="prob-title">신뢰의 원칙</span>
+    <span class="prob-year">제34회 (2011-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험 대인배상에서 과실비율 적용기준으로 사용하고 있는 「자동차 사고 과실비율의 인정기준」과 관련하여 '신뢰의 원칙'을 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>약관상 개념이 아닌 판례상 인정된 개념으로, 단순 개념을 묻는 문제에 착안하여 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>자동차를 운전하는 자는 다른 교통 관여자가 교통질서를 준수하여 운전한 것이라고 신뢰하여 운전하면 족하고, 상대방 운전자가 교통질서를 위반하여 운전한 경우까지 예상하여 운전해야 할 의무는 없다는 것이 '신뢰의 원칙'이다.</p>
+    <h3>Ⅱ. 과실상계와 신뢰의 원칙과 관계</h3>
+    <p>신뢰의 원칙에 따라 자동차를 운전한 운전자에게 과실은 인정되지 않는다.</p>
+    <h3>Ⅲ. 적용 예</h3>
+    <ol>
+      <li>중앙선침범 사고나 신호위반 사고에서 법규 위반 차량의 사고</li>
+      <li>고속도로에서 무단횡단하는 사람을 충격한 사고</li>
+      <li>교차로 직진차로에 있던 차량이 급하게 좌회전을 하거나 좌회전 차로에서 급하게 직진 중 발생한 사고</li>
+    </ol>
+    <h3>Ⅳ. 적용 예외</h3>
+    <p>이미 상대방이 교통질서를 위반하여 운전하고 있는 것을 인식하고 있거나, 인식할 수 있는 경우에는 적용될 수 없다. 즉, 법규 위반 차량을 식별하거나 무단횡단하는 것을 보았는데도 막연히 진행하다 사고가 발생한 경우에는 적용되지 않는다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <ul class="sum-points">
+      <li><strong>신뢰의 원칙</strong>: 상대방도 교통법규 지킬 거라 믿고 운전하면 되고, 위반 예상의무 없음</li>
+      <li><strong>효과</strong>: 신뢰원칙 적용 시 → 내 과실 0%</li>
+      <li><strong>예외</strong>: 상대방 위반을 이미 알거나 알 수 있었던 경우 → 적용 안 됨</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>신뢰의 원칙은 형사법 개념인데, 자동차 과실비율 산정에도 적용돼.</p>
+    <ul>
+      <li><strong style="color:#555">핵심 판단</strong>: "내가 상대방 위반을 미리 알 수 있었나?"가 기준이야. 못 봤으면 신뢰원칙 적용 → 내 과실 없음. 이미 봤는데도 그냥 갔으면 → 내 과실 인정.</li>
+      <li><strong style="color:#555">예시</strong>: 내가 파란불에 직진하는데 빨간불 무시한 차가 돌진 → 나는 신뢰하고 간 거니까 내 과실 없음.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-36">
+  <div class="problem-header">
+    <span class="prob-num">03</span>
+    <span class="prob-title">손익상계 개념 및 대인배상 발생 유형</span>
+    <span class="prob-year">제35회 (2012-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>'손익상계'의 개념과 대인배상에서 발생하는 유형에 대하여 약술하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>약관상의 개념과 대인배상(대인1·2)의 유형 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 손익상계의 개념</h3>
+    <p>손익상계란 손해배상청구권자가 손해를 입은 동일한 원인에 의하여 이익을 받은 경우 손해에서 그 이익을 상계하여 배상하는 것으로, 피해자에게 손해 이상의 이득이 생기는 것을 방지하기 위함이다.</p>
+    <h3>Ⅱ. 대인배상에서 발생 유형</h3>
+    <h4>1. 생계비와 제세금</h4>
+    <ol>
+      <li>생계비는 경제활동을 위한 필요경비로 피해자의 사망상실수익액 산정시 공제하여야 하며, 실무와 소송에서 소득의 1/3을 적용한다.</li>
+      <li>자동차보험지급기준에서는 근로소득에 대한 제세공제금을 공제하고 있다. 다만, 소송상에서는 제세공과금을 공제하지 않는다.</li>
+    </ol>
+    <h4>2. 공무원연금법상의 급여, 산재보험법상의 급여, 국민건강보험법상의 급여</h4>
+    <p>손해의 전보를 목적으로 하는 것으로 손해의 성질이 동일한 항목에 대하여 공제되며, 공제후 과실상계, 상속후 공제가 이루어진다.</p>
+    <h4>3. 형사합의금</h4>
+    <p>손해배상금 일부로 지급된 형사합의금은 공제되나 위자료 성격을 지닌 경우에는 공제하지 않는다. 단, 법원 판결시에 위자료 성격에도 불구하고 위자료 참작사유가 된다.</p>
+    <h4>4. 공동불법행위자의 배상금</h4>
+    <p>피해자가 공동불법행위사고로 손해를 입은 경우, 다른 연대배상의무자로부터 지급받은 손해배상금은 공제한다.</p>
+    <h4>5. 개인적으로 가입한 생명보험이나 상해보험의 보험금</h4>
+    <p>손해의 전보를 목적으로 하는 금액이 아닌 것으로 공제되지 않는다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 공제 여부 정리</div>
+    <table>
+      <tr><th>항목</th><th>공제 여부</th><th>비고</th></tr>
+      <tr><td>생계비</td><td>✅ 공제</td><td>소득의 1/3</td></tr>
+      <tr><td>산재·공무원연금·건강보험 급여</td><td>✅ 공제</td><td>동일 성질 항목만, 공제 후 과실상계</td></tr>
+      <tr><td>형사합의금</td><td>✅ 공제 (원칙)</td><td>위자료 성격이면 공제 안 함</td></tr>
+      <tr><td>공동불법행위자 배상금</td><td>✅ 공제</td><td>연대배상의무자로부터 수령액</td></tr>
+      <tr><td>개인 생명·상해보험금</td><td>❌ 공제 안 함</td><td>손해전보 목적 아님</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>손익상계는 "같은 사고로 돈을 두 번 받으면 한쪽은 빼야 한다"는 원칙이야. 이중이득 방지야.</p>
+    <ul>
+      <li><strong style="color:#555">개인보험 공제 안 하는 이유</strong>: 내가 보험료 납부한 건 내 노력의 결과야. 가해자 사고 때문에 받는 게 아니라 평소에 준비해둔 거니까 공제하면 불공평해.</li>
+      <li><strong style="color:#555">산재·건강보험은 공제</strong>: 이건 사고로 인해 나오는 거라 동일 원인에서 이익을 얻는 거야 → 공제.</li>
+      <li><strong style="color:#555">공제 순서</strong>: 기왕증 공제 → 손익상계 → 동승자감액 → 과실상계 (13번 문제 참고)</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-37">
+  <div class="problem-header">
+    <span class="prob-num">04</span>
+    <span class="prob-title">가해자 과실 vs 피해자 과실 비교</span>
+    <span class="prob-year">제36회 (2013-2) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>불법행위 성립요건으로서의 가해자 과실과 손해배상금 산정시의 피해자 과실을 비교 설명하시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>약관규정에는 없음. 가해자 과실과 피해자 과실을 비교 설명</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>과실이란 어떤 사실의 발생을 예견할 수 있음에도 불구하고, 부주의로 그것을 인식하지 못한 심리상태를 의미한다. 통상, 선량한 관리자의 주의의무 위반으로 표현된다.</p>
+    <h3>Ⅱ. 가해자의 과실</h3>
+    <h4>1. 개념</h4>
+    <p>강한 주의의무 위반을 말하는 것으로, 민법 제750조 '고의 또는 과실로 인한 위법행위로 타인에게 손해를 가한 자는 그 손해를 배상할 책임이 있다.'에서의 불법행위의 성립요건으로서의 과실을 의미한다.</p>
+    <h4>2. 자동차보험에서 적용</h4>
+    <p>자동차보험에서는 기본과실 외에 현저한 과실, 중대한 과실의 경우에는 가해자의 과실을 10~20% 가산 적용한다.</p>
+    <h3>Ⅲ. 피해자의 과실</h3>
+    <h4>1. 개념</h4>
+    <p>손해배상금 산정시 적용되는 사회통념이나 신의성실의 원칙상 요구되는 약한 의미의 부주의를 말하는 것으로 피해자 자신의 불이익을 방지할 주의를 게을리하는 것을 의미한다. 통상, 사고발생을 회피하는데 필요한 사리변식 능력이 있으면 된다.</p>
+    <div class="ref-box"><strong>참 고</strong>사리변식능력, 책임능력, 행위능력</div>
+    <h4>2. 자동차보험에서 적용</h4>
+    <p>자동차보험에서는 사고 유형에 따라 피해자 과실을 인정하고 있다. 다만, 자동차보험약관에서는 만 6세 미만인 경우에는 보호자의 자녀감호 태만의 과실을 적용한다. *소송 : 만 7세 전후</p>
+    <h3>Ⅳ. 비교</h3>
+    <h4>1. 과실의 의미</h4>
+    <p>가해자의 과실은 강한 의미의 과실로 불법행위 성립요건으로서의 과실을 의미하나, 피해자의 과실은 약한 의미의 과실로 사고발생을 회피하는 데 필요한 의미의 과실을 의미한다.</p>
+    <h4>2. 자동차보험의 적용</h4>
+    <p>가해자의 경·중과실에 따라 과실을 10~20% 가산하며, 피해자는 사고장소, 시간 등에 따라 감산요소와 가산요소가 있으며, 만 6세 미만인 경우에는 보호자의 자녀감호 태만의 과실을 적용한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 가해자 과실 vs 피해자 과실</div>
+    <table>
+      <tr><th>구분</th><th>가해자 과실</th><th>피해자 과실</th></tr>
+      <tr><td><strong>의미</strong></td><td>강한 의미 (불법행위 성립요건)</td><td>약한 의미 (사고회피 주의의무)</td></tr>
+      <tr><td><strong>목적</strong></td><td>배상책임 발생 여부 판단</td><td>손해배상금 감액 (과실상계)</td></tr>
+      <tr><td><strong>자동차보험</strong></td><td>경·중과실 시 10~20% 가산</td><td>사고 유형별 가·감산 / 만 6세 미만 → 보호자 과실</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">가해자 과실(강한 의미)</strong>: 주의의무를 크게 어긴 거야. 이게 있어야 불법행위가 성립해 — 없으면 배상책임 자체가 없어.</li>
+      <li><strong style="color:#555">피해자 과실(약한 의미)</strong>: 피해자도 좀 부주의했냐는 거야. 이게 있으면 배상금을 깎아 — 과실상계.</li>
+      <li><strong style="color:#555">만 6세 미만</strong>: 아이 자신의 과실은 없어, 대신 애를 제대로 안 본 부모(보호자) 과실로 처리해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-38">
+  <div class="problem-header">
+    <span class="prob-num">05</span>
+    <span class="prob-title">외국인 사망 시 취업가능월수 계산방법</span>
+    <span class="prob-year">제36회 (2013-3) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>외국인이 국내에서 자동차 사고로 사망한 경우, 상실수익액 산정시 취업가능월수의 계산방법을 자동차보험 표준약관(2013년 4월 1일)에서 정한 바에 따라 기술하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>외국인의 사망 — 취업가능월수를 표준약관 기준에 따라 작성</li>
+      <li>외국인 — 취업가능월수, 월현실소득액 인정</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>취업가능월수란 피해자가 경제적 활동을 할 수 있는 월수로, 기본적으로 정년월일에서 사망 또는 후유장해 발생연월일을 차감하여 계산한다.</p>
+    <h3>Ⅱ. 취업가능월수</h3>
+    <h4>1. 취업시기와 연한</h4>
+    <p>취업시기는 19세, 취업가능 연한은 65세이다. 다만, 법령, 단체협약 또는 그 밖의 별도의 정년의 규정이 있으면 이에 따라 취업가능월수를 인정한다.</p>
+    <h4>2. 적법한 일시체류자</h4>
+    <p>국내에서 취업활동을 한 경우 3년은 국내소득 기준으로, 이후는 본국소득 기준으로 인정한다.</p>
+    <h4>3. 적법한 취업활동자</h4>
+    <p>적법한 체류기간은 국내소득 기준으로, 이후는 본국소득 기준으로 인정한다. 다만, 적법한 체류기간이 3년 미만인 경우는 사고일부터 3년은 국내소득 기준으로, 이후는 본국소득 기준으로 인정한다.</p>
+    <h4>4. 그 밖의 경우</h4>
+    <p>사고일로부터 3년은 국내소득 기준으로, 이후는 본국소득 기준으로 인정한다.</p>
+    <div class="ref-box">
+      <strong>참 고 — 취업가능월수 산정 고려사항</strong>
+      1. 의의 * 사망과 장해는 동일 &nbsp;&nbsp;2. 시기와 종기 — 부상은 사망/장해와 동일하지 않음<br>
+      3. 예외: 가. 별도 정년규정 &nbsp;나. 농어업인 &nbsp;다. 62세 이상<br>
+      4. 취업가능 연한이 사회통념상 65세 미만인 직종에 종사
+    </div>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 외국인 취업가능월수 기준</div>
+    <table>
+      <tr><th>유형</th><th>국내소득 기준</th><th>본국소득 기준</th></tr>
+      <tr><td>적법한 일시체류자</td><td>3년</td><td>이후</td></tr>
+      <tr><td>적법한 취업활동자 (3년 이상 체류)</td><td>적법 체류기간</td><td>이후</td></tr>
+      <tr><td>적법한 취업활동자 (3년 미만 체류)</td><td>사고일부터 3년</td><td>이후</td></tr>
+      <tr><td>그 밖의 경우</td><td>사고일부터 3년</td><td>이후</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>외국인이 한국에서 교통사고로 죽으면, 얼마나 더 일할 수 있었는지를 계산해야 해. 문제는 한국에 언제까지 있었을지 모른다는 거야.</p>
+    <ul>
+      <li><strong style="color:#555">3년 기준</strong>: 일단 3년은 한국에서 일했을 거라고 보고 국내소득으로 계산해. 3년 지나면 본국에서 일했을 거니까 본국소득 기준으로 바꿔.</li>
+      <li><strong style="color:#555">취업시기 19세, 정년 65세</strong>: 내국인이랑 동일하게 적용.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-39">
+  <div class="problem-header">
+    <span class="prob-num">06</span>
+    <span class="prob-title">후유장해 평가방법 (대인1·2 비교)</span>
+    <span class="prob-year">제36회 (2013-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 〈대인배상〉 후유장해 보상에 있어서, 대인배상Ⅰ과 대인배상Ⅱ의 보험금 산정과 관련한 후유장해 평가방법을 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>후유장해 평가방법, 지급기준과 소송(자동차보험 대인배상의 보험금 산정)</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 노동능력상실률</h3>
+    <p>교통사고 피해자가 상해에 대하여 충분히 치료를 하였으나 완치되지 않고 신체에 정신적 또는 육체적 훼손상태가 잔존하여 노동능력이 상실 또는 감소된 정도를 비율로 산출한 것으로 후유장해율이라고도 표현한다. 자동차보험의 후유장해의 상실수익액 산정과 가정간호비, 위자료 산정의 기초가 된다.</p>
+    <h3>Ⅱ. 장해평가 시기 및 판정의사</h3>
+    <ol>
+      <li>원칙적으로 치료를 종결하였으나 신체에 남은 증상이 더 이상 호전되지 않을 때 평가를 한다. 통상 사고 후 6개월이 지난 시점에 하며, 절단 등은 발생 즉시 장해를 평가할 수 있다.</li>
+      <li>부상 치료를 한 의사 또는 해당 과목 전문의가 진단한다. 다만, 당사자간에 분쟁이 있는 경우에는 협의하여 제3의 의료기관 전문의에게 판정을 받을 수 있다.</li>
+    </ol>
+    <h3>Ⅲ. 후유장해율 평가</h3>
+    <h4>1. 자동차보험 지급기준</h4>
+    <p>맥브라이드 후유장해 평가방법에 따라 각 신체 부위별 옥내 또는 옥외 근로자를 기준으로 인정한다.</p>
+    <h4>2. 법원</h4>
+    <ol>
+      <li>맥브라이드 후유장해 평가방법에 따라 각 신체부위별 직업계수별로 장해율을 인정한다.</li>
+      <li>장해율이 없거나, 다른 평가기준이 합리적인 기준일 때에는 다른 평가기준을 인정한다. 즉, 협회기준, 학회장애 평가기준, 국가배상법 시행령 기준에 따라 인정할 수도 있다.</li>
+    </ol>
+    <h4>3. 영구장해와 한시장해</h4>
+    <p>사고로 인한 장해가 영구장해와 한시장해가 발생할 때에는 각각 산정하여 한시장해 기간은 병합하여 합산하고, 이후는 영구장해로 인정한다.</p>
+    <h4>4. 기왕증, 기왕장해</h4>
+    <ol>
+      <li>사고 이전에 기왕증이 있는 사항에 대하여 기왕증을 감안한 장해율을 평가한다.</li>
+      <li>기왕장해가 있었을 때에는 병합 합산 후 기왕장해를 공제한 장해율을 인정한다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 지급기준 vs 법원 비교</div>
+    <table>
+      <tr><th>구분</th><th>자동차보험 지급기준 (대인1)</th><th>법원 (대인2·소송)</th></tr>
+      <tr><td><strong>평가방법</strong></td><td>맥브라이드 — 옥내/옥외 근로자 기준</td><td>맥브라이드 — 직업계수별</td></tr>
+      <tr><td><strong>대안 기준</strong></td><td>없음</td><td>협회·학회·국가배상법 기준 인정 가능</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">맥브라이드 방식</strong>: 부위별로 장해율 표가 있어. 같은 부상도 직업에 따라 장해율이 달라 — 손목 장해는 목수한테 더 크게 적용.</li>
+      <li><strong style="color:#555">지급기준 vs 법원 차이</strong>: 지급기준(보험회사)은 옥내·옥외 기준으로 단순화. 법원은 직업계수를 세밀하게 적용해서 보통 법원이 더 많이 나와.</li>
+      <li><strong style="color:#555">기왕장해 공제</strong>: 원래 있던 장해는 사고 탓이 아니니까 공제해야 공평해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-40">
+  <div class="problem-header">
+    <span class="prob-num">07</span>
+    <span class="prob-title">현실소득액 산정방법 (급여소득자·사업소득자)</span>
+    <span class="prob-year">제37회 (2014-4) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험약관상 현실소득액을 증명할 수 있는 급여소득자 및 사업소득자의 현실소득액 산정방법에 관하여 기술하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <ul>
+      <li>현실소득액을 증명할 수 있는 경우 vs 없는 경우 — 급여소득자, 사업소득자로 구분하여 작성</li>
+      <li>사망·장해·부상을 구분하여 답안을 작성하되, 배점에 따라 답안분량 조정</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 급여소득자</h3>
+    <h4>1. 산정대상기간</h4>
+    <p>과거 3개월로 하되, 매월 수령하는 금액이 아닌 것은 과거 1년으로 한다.</p>
+    <h4>2. 산정방법</h4>
+    <ol>
+      <li>세법에 의한 관계증빙서에 따라 소득을 산정할 수 있는 자에 대하여,</li>
+      <li>피해자가 근로의 대가로 받은 보수액에서 제세액을 공제한 금액. 단, 피해자가 사망 또는 장해진단 직전에 보수액의 인상이 확정된 경우에는 인상된 금액에서 제세액을 공제한 금액을 인정한다.</li>
+      <li>사망, 후유장해에서 위 산식으로 산정한 금액이 일용근로자 임금에 미달한 경우에는 일용근로자 임금을 인정하고, 부상의 경우에는 실제 미달한 임금을 인정한다.</li>
+      <li>급여소득자가 기술직종사자인 경우, 해당 직종 임금이 많은 경우에는 그 금액을 인정한다. 다만, 사고 발생 1년 직전에 해당 직종에 종사하고 있었음을 객관적으로 증명되어야 한다.</li>
+    </ol>
+    <h3>Ⅱ. 사업소득자</h3>
+    <h4>1. 산정대상기간</h4>
+    <p>과거 1년으로 하며, 1년 미만인 경우에는 계절적인 요인 등을 감안하여 타당한 기간으로 한다.</p>
+    <h4>2. 산정방법</h4>
+    <ol>
+      <li>세법에 의한 관계증빙서에 따라 증명된 수입액에서 그 수입을 위하여 필요한 제경비 및 제세액을 공제한 후 본인의 기여율을 감안하여 산정한 금액을 인정한다.</li>
+      <li>본인이 없더라도 사업의 계속성이 유지될 수 있는 경우에는 일용근로자 임금을 인정한다.</li>
+      <li>사망, 후유장해에서 위 산식으로 산정한 금액이 일용근로자 임금에 미달한 경우에는 일용근로자 임금을 인정하고, 부상의 경우에는 실제 미달한 임금을 인정한다.</li>
+      <li>사업소득자가 기술직종사자인 경우, 해당 직종 임금이 많은 경우에는 그 금액을 인정한다. 다만, 사고 발생 1년 직전에 해당 직종에 종사하고 있었음을 객관적으로 증명되어야 한다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약</div>
+    <table>
+      <tr><th>구분</th><th>급여소득자</th><th>사업소득자</th></tr>
+      <tr><td><strong>산정기간</strong></td><td>과거 3개월 (비정기 수당은 1년)</td><td>과거 1년 (1년 미만 시 타당한 기간)</td></tr>
+      <tr><td><strong>산정방법</strong></td><td>보수액 - 제세액</td><td>수입액 - 제경비·제세 × 기여율</td></tr>
+      <tr><td><strong>일용임금 미달 시</strong></td><td>사망·장해: 일용임금 / 부상: 실제 미달액</td><td>동일</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">급여소득자 3개월 기준</strong>: 매달 나오는 기본급 등은 최근 3개월로 평균내. 보너스처럼 비정기적인 건 1년으로 계산해.</li>
+      <li><strong style="color:#555">사업소득자 기여율</strong>: 사장이 혼자 다 하는 건 아니니까, 본인이 기여한 비율만큼만 인정해. 직원들이 많으면 기여율 낮아짐.</li>
+      <li><strong style="color:#555">일용임금이 최저선</strong>: 사망·장해 경우 현실소득이 일용임금보다 낮으면 일용임금으로 인정해줘. 부상은 실제 차액만 인정.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-41">
+  <div class="problem-header">
+    <span class="prob-num">08</span>
+    <span class="prob-title">대인배상1 사망·부상·후유장해별 보험금 산정기준</span>
+    <span class="prob-year">제37회 (2014-5) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>대인배상Ⅰ의 보험금 지급과 관련하여, 자동차손해배상보장법령에서 정한 '책임보험금'의 사망·부상·후유장애별 보험금 산정기준에 대하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>대인배상1의 보험금 산정기준, 자배법 시행령상 기준</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 자배법 시행령상의 산정기준</h3>
+    <h4>1. 사망보험금</h4>
+    <ol>
+      <li>위자료, 장례비, 상실수익액을 대인배상 산정기준에 따라 산출</li>
+      <li>사망 최고한도는 1.5억, 최저한도는 0.2억</li>
+    </ol>
+    <h4>2. 부상보험금</h4>
+    <ol>
+      <li>적극적 손해(구조수색비, 치료 관계비), 위자료, 휴업손해액, 간병비, 기타 손해배상금을 대인배상 산정기준에 따라 산출</li>
+      <li>산정금액을 각각 상해 급수별 한도액 내에서 인정(1급 3,000만원 ~ 14급 50만원)</li>
+      <li>과실상계 후 산정금액이 자동차진료수가에 관한 기준의 진료비 해당액에 미달하는 경우에는 그 진료비 해당액</li>
+    </ol>
+    <h4>3. 후유장해보험금</h4>
+    <ol>
+      <li>위자료, 상실수익액, 가정간호비를 대인배상 산정기준에 따라 산출</li>
+      <li>산정금액을 각각 장해급수별 한도액 내에서 인정(1급 15,000만원 ~ 14급 1,000만원)</li>
+    </ol>
+    <h3>Ⅱ. 보험금 중복시의 처리</h3>
+    <h4>1. 치료 중 사망의 경우</h4>
+    <p>부상과 사망의 보상한도 합계액(1.8억) 내에서 피해자에게 발생한 손해액을 지급한다.</p>
+    <h4>2. 치료 후 장해가 발생한 경우</h4>
+    <p>부상에 따른 금액과 후유장해에 따른 금액의 합산액을 지급한다.</p>
+    <h4>3. 후유장해 발생 후 사망의 경우</h4>
+    <p>사망보험금에서 이미 지급한 후유장해보험금을 공제한 금액을 지급한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 대인1 보험금 한도</div>
+    <table>
+      <tr><th>구분</th><th>한도액</th><th>산정항목</th></tr>
+      <tr><td><strong>사망</strong></td><td>최고 1.5억 / 최저 0.2억</td><td>위자료 + 장례비 + 상실수익액</td></tr>
+      <tr><td><strong>부상</strong></td><td>1급 3,000만원 ~ 14급 50만원</td><td>치료비·위자료·휴업손해·간병비 등</td></tr>
+      <tr><td><strong>후유장해</strong></td><td>1급 1억5천만원 ~ 14급 1,000만원</td><td>위자료 + 상실수익액 + 가정간호비</td></tr>
+      <tr><td><strong>치료 중 사망</strong></td><td>부상+사망 합계 1.8억 한도</td><td>—</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">치료 중 사망 1.8억</strong>: 부상(최대 3천만) + 사망(최대 1.5억) = 합계 1.8억이 상한이야.</li>
+      <li><strong style="color:#555">후유장해 후 사망</strong>: 후유장해 보험금을 먼저 받았으면, 사망보험금 받을 때 이미 받은 장해보험금 빼고 줘. 이중보상 방지야.</li>
+      <li><strong style="color:#555">부상 최저선 — 진료비</strong>: 과실상계 후 금액이 진료비에 미달하면 진료비만큼은 무조건 줘 (치료비 최저보상).</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-42">
+  <div class="problem-header">
+    <span class="prob-num">09</span>
+    <span class="prob-title">과실상계 우선적용 사고 유형</span>
+    <span class="prob-year">제38회 (2015-5) <span class="score-badge">10점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>자동차보험 약관상 〈자동차사고 과실비율 인정기준〉의 "유형별 과실적용 세부기준" 중 "과실상계 우선적용 사고"의 유형과 그 구체적 적용에 관하여 설명하시오. (10점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>유형별 과실적용 세부기준 — 과실상계 운선적용 사고의 유형과 그 구체적 적용</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 의의</h3>
+    <p>자동차사고 과실비율 인정기준에는 "과실상계 우선적용, 차 vs 보행자, 자동차 vs 자동차, 자동차 vs 이륜차, 자동차 vs 자전거(농기계), 고속도로(자동차전용도로), 자동차 vs 개인형이동장치 사고의 유형"이 있다.</p>
+    <h3>Ⅱ. 우선적용 사고 유형</h3>
+    <ol>
+      <li>보호자의 자녀감호 태만</li>
+      <li>차량 밑에서 놀거나 잠자는 행위</li>
+      <li>차도에서 택시를 잡는 행위</li>
+      <li>출발 후 갑자기 뛰어내리거나 뛰어오르는 행위</li>
+      <li>달리는 차에 매달려 가다가 추락</li>
+      <li>적재함에 탑승</li>
+      <li>정원초과 탑승(이륜차 포함)</li>
+      <li>좌석 안전띠 미착용</li>
+      <li>이륜차 탑승자 안전모 미착용</li>
+      <li>차내에서 서 있다가 넘어진 사고</li>
+    </ol>
+    <h3>Ⅲ. 구체적 적용</h3>
+    <ol>
+      <li>상기 유형의 ① ~ ⑤까지는 별도 적용도표를 적용하여 과실비율을 정함을 원칙으로 하고, ⑥ ~ ⑩은 별도 적용기준을 적용한 후, 해당 과실도표 또는 기타의 과실비율을 보완하여 적용할 수 있음을 원칙으로 한다.</li>
+      <li>최저 및 최고비율의 중간수치를 기본과실로 한다. 즉, 과실상계율이 10%~30%인 경우 중간수치는 20%를 적용하며, 10%~20%인 경우 중간수치는 10%를 적용한다.</li>
+      <li>유형별 가·감산요소를 수정하여 적용하되, 가·감산 후의 최종 과실비율은 최저치 미만으로 적용할 수 없으며 또한 최고치를 초과하여 적용할 수 없다.</li>
+      <li>과실이 없는 다른 차량의 탑승 피해자에게도 이 기준을 적용한다. ☞ 호의동승감액과는 다름</li>
+      <li>기타 도로사정 및 교통사정 등을 종합적으로 감안하여 적용한다.</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 우선적용 사고 10가지</div>
+    <ul class="sum-points">
+      <li>①보호자 자녀감호 태만 ②차량 밑 놀기·잠자기 ③차도에서 택시잡기 ④출발 후 뛰어내리기/오르기 ⑤달리는 차 매달려 추락 → 별도 적용도표</li>
+      <li>⑥적재함 탑승 ⑦정원초과 ⑧안전띠 미착용 ⑨이륜차 안전모 미착용 ⑩차내 서 있다가 넘어짐 → 별도 기준 후 과실도표 보완</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>과실상계 우선적용은 "피해자가 특별히 위험한 행동을 한 경우" 적용돼. 일반적인 과실비율 표 적용하기 전에 먼저 이 기준을 봐야 해.</p>
+    <ul>
+      <li><strong style="color:#555">중간수치 = 기본과실</strong>: 10~30% 범위면 기본은 20%야. 여기서 가·감산 조정하되 범위 벗어나면 안 돼.</li>
+      <li><strong style="color:#555">호의동승감액과 다름</strong>: 우선적용은 과실상계(피해자 과실 인정), 호의동승감액은 배상금 자체를 감액하는 거야. 다른 개념이야.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-43">
+  <div class="problem-header">
+    <span class="prob-num">10</span>
+    <span class="prob-title">척추손상 상해급별·한도·상해내용·영역별 세부지침</span>
+    <span class="prob-year">제39회 (2016-2) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행(2016.4.1. 사고부터) 자동차 손해배상보장법 시행령 별표 '상해의 구분과 책임보험의 한도금액'에 나오는 상해내용 가운데 척추손상에 관한 규정을 상해급별, 한도금액, 상해내용(진단명), 영역별 세부지침 등으로 나누어 설명하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>척추손상에 대한 실무적인 관점의 문제</p>
+    <ul>
+      <li>상해 구분 — 공통사항 부분은 학습: 2~11급, 일반외상 + 치아보철, 상향/하향 — 1회/큰, 소아(13세 미만), 연부조직(안, 수/족)</li>
+      <li>장해 구분 — 공통사항 부분은 학습: 2급 이상, 시력측정, 손가락을 잃은 것, 발가락을 잃은 것 — 전부</li>
+      <li>척수손상, 뇌손상 부분은 학습</li>
+    </ul>
+  </div>
+  <div class="answer-content">
+    <p style="color:#888; font-style:italic; font-size:13.5px; margin-bottom:16px;">※ 이 문제는 자배법 시행령 별표의 척추손상 부분을 상세히 암기해야 하는 실무형 문제입니다. 핵심 구조와 주요 내용을 정리합니다.</p>
+    <h3>Ⅰ. 척추손상 상해 구분 개요</h3>
+    <p>척추손상은 자배법 시행령 별표상 상해의 구분에서 해당 급수별로 분류되며, 진단명(상해내용), 한도금액, 영역별 세부지침이 규정되어 있다.</p>
+    <h3>Ⅱ. 주요 상해급별 분류 원칙</h3>
+    <ol>
+      <li>척추의 골절·탈구 등 중증 척추손상은 상위 급수(1~3급) 적용</li>
+      <li>척수손상 동반 여부에 따라 급수가 달라짐</li>
+      <li>연부조직 손상(염좌, 근육긴장 등)은 하위 급수 적용</li>
+    </ol>
+    <h3>Ⅲ. 영역별 세부지침 핵심</h3>
+    <h4>1. 상향·하향 조정</h4>
+    <p>진단내용 및 치료 방법(수술 여부 등)에 따라 1회에 한하여 상향 또는 하향 조정 가능</p>
+    <h4>2. 소아(13세 미만)</h4>
+    <p>성인보다 완화된 기준 적용 가능</p>
+    <h4>3. 연부조직 손상</h4>
+    <p>내부(안) 기준과 외부(수/족) 기준을 구분하여 적용</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">학습 포인트</div>
+    <ul class="sum-points">
+      <li>척추손상 관련 시험 문제는 별표의 실제 급수·한도금액·진단명 암기 필요</li>
+      <li>주요 암기: 척수손상 동반 여부, 골절·탈구 급수, 염좌 등 연부조직 급수</li>
+      <li>상향/하향 조정: 1회, 큰 상향/하향, 소아 13세 미만 기준</li>
+      <li>뇌손상·척수손상 영역은 별도 세부지침 학습 필수</li>
+    </ul>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 문제는 자배법 시행령 별표를 통째로 외워야 하는 실무형이야. 시험 전 별표 원문을 직접 숙지하는 게 필수야.</p>
+    <ul>
+      <li><strong style="color:#555">척수손상 동반</strong>: 척추뼈 골절에 척수(신경) 손상까지 있으면 훨씬 상위 급수 받아. 마비 여부가 핵심 판단기준이야.</li>
+      <li><strong style="color:#555">연부조직 손상</strong>: 뼈는 안 다쳤고 근육·인대만 다친 경우(염좌 등) — 별도 기준으로 하위 급수 처리해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-44">
+  <div class="problem-header">
+    <span class="prob-num">11</span>
+    <span class="prob-title">가정간호비 인정기준 및 판례상 개호비 비교</span>
+    <span class="prob-year">제39회 (2016-3) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 약관상 대인배상 보험금지급기준 중 '가정간호비'의 인정에 관하여 설명하고, 판례상 '개호비'(간호비) 인정 실태와 비교하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>개념 설명, 약관과 판례상 인정실태 비교 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 약관상 가정간호비 인정기준</h3>
+    <h4>1. 대상</h4>
+    <p>치료가 종결되어 더 이상의 치료 효과를 기대할 수 없게 되어, 1인 이상의 해당 전문의로부터 노동능력상실률 100%의 후유장해 판정을 받은 '식물인간 상태의 환자 또는 척수손상으로 인한 사지 완전마비 환자'로 생명유지에 필요한 일상생활의 처리동작에 있어 항상 다른사람의 개호를 요하는 자이다.</p>
+    <h4>2. 뇌손상으로 식물인간 상태의 환자로 다음 항목에 모두 해당되는 상태에 있는 자</h4>
+    <ol>
+      <li>스스로는 이동이 불가능하다.</li>
+      <li>자력으로는 식사가 불가능하다.</li>
+      <li>대소변을 가릴 수 없는 상태이다.</li>
+      <li>안구는 겨우 물건을 쫓아가는 수가 있으나, 알아보지는 못한다.</li>
+      <li>소리를 내도 뜻이 있는 말은 못한다.</li>
+      <li>'눈을 떠라', '손으로 물건을 쥐어라'하는 정도의 간단한 명령에는 가까스로 응할 수 있어도 그 이상의 의사소통은 불가능하다.</li>
+    </ol>
+    <h4>3. 척수손상으로 인한 사지완전마비환자로 다음 항목에 모두 해당되는 자</h4>
+    <ol>
+      <li>생존에 필요한 일상생활의 동작(식사, 배설, 보행 등)을 자력으로 할 수 없다.</li>
+      <li>침대에서 몸을 일으켜 의자로 옮기거나 집안에서 걷기 등의 자력이동이 불가능하다.</li>
+      <li>욕창을 방지하기 위해 수시로 체위를 변경시켜야 하는 등 다른사람의 상시 개호를 필요로 한다.</li>
+    </ol>
+    <h4>4. 지급기준</h4>
+    <p>가정간호 인원은 1일 1인 이내에 한하며, 가정간호비는 일용근로자임금을 기준으로 보험금 수령권자의 선택에 따라 일시금 또는 퇴원일부터 향후 생존 기간에 한하여 매월 정기금으로 지급한다.</p>
+    <h3>Ⅱ. 판례상 개호비 인정기준</h3>
+    <h4>1. 입원기간</h4>
+    <p>소송시에는 치료기간 중 타당한 기간에 대하여 간병비의 이름으로 개호비를 인정하고 있으며, 도시일용인 또는 농촌일용인 임금을 인정한다.</p>
+    <h4>2. 장해기간</h4>
+    <p>소송시에는 '개호비'라고 하며, 환자의 상태에 따라 여명기간 내에서 1일 0.5인~2인 범위에서 탄력적으로 인정하며, 도시일용인 또는 농촌일용인 임금을 인정한다.</p>
+    <h3>Ⅲ. 비교</h3>
+    <h4>1. 입원기간</h4>
+    <p>지급기준에서는 간병비로 1~5급 피해자에 대하여 15~60일까지 인정하나, 소송에서는 부상 정도와 치료기간에 따라 타당한 기간에 대하여 간병비 명목으로 개호비를 인정하고 있다.</p>
+    <h4>2. 장해기간</h4>
+    <p>지급기준에서는 100% 장해율의 식물인간, 사지마비 피해자에게 1일 1인의 가정간호비가 인정되나, 소송에서는 상해 및 장해정도 등에 따라 1일 0.5~2인 범위에서 탄력적으로 개호비를 인정한다.</p>
+    <h4>3. 적용임금</h4>
+    <p>지급기준에서는 일용근로자임금(건설공사 및 제조업의 일용인 또는 단순노무자 임금의 평균)을 인정하나, 소송에서는 도시일용인 또는 농촌일용인 임금을 인정한다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 약관 vs 판례 비교</div>
+    <table>
+      <tr><th>구분</th><th>약관(지급기준)</th><th>판례(소송)</th></tr>
+      <tr><td><strong>입원기간</strong></td><td>간병비: 1~5급 15~60일</td><td>타당한 기간, 탄력적 인정</td></tr>
+      <tr><td><strong>장해기간 대상</strong></td><td>100% 식물인간·사지마비만</td><td>장해 정도에 따라 탄력 인정</td></tr>
+      <tr><td><strong>인원</strong></td><td>1일 1인</td><td>0.5~2인 탄력적</td></tr>
+      <tr><td><strong>적용임금</strong></td><td>일용근로자임금(건설·제조 평균)</td><td>도시일용인 또는 농촌일용인</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>가정간호비(약관)는 조건이 매우 엄격해. 100% 장해율 + 식물인간 또는 사지완전마비만 해당돼.</p>
+    <ul>
+      <li><strong style="color:#555">판례(소송)가 더 유리</strong>: 장해정도에 따라 탄력 적용하고, 인원도 최대 2인까지 가능해. 약관보다 훨씬 폭넓게 인정해줘.</li>
+      <li><strong style="color:#555">임금 기준 차이</strong>: 약관은 건설·제조업 일용인 평균. 판례는 도시일용인 기준 — 보통 도시일용인이 더 높아서 소송이 유리해.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-45">
+  <div class="problem-header">
+    <span class="prob-num">12</span>
+    <span class="prob-title">부상·후유장해 지급기준 변경내용 (2017년 개정)</span>
+    <span class="prob-year">제40회 (2017-3) <span class="score-badge">20점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>2017년 3월 자동차보험 표준약관의 대인배상 및 무보험자동차에 의한 상해보험금 지급기준이 개정된 바, 그 가운데 "부상" 및 "후유장해"의 보험금 산출과 관련된 지급기준의 변경내용을 기술하시오. (20점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>제도변경 사항에 대하여 답안 작성(참고용으로 학습)</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 변경취지</h3>
+    <p>2017년 3월 자동차보험 표준약관 개정으로 보험금 지급기준이 현실화되었으며, 특히 부상·후유장해 부분에서 피해자 보호가 강화되었다.</p>
+    <h3>Ⅱ. 변경내용</h3>
+    <h4>1. 사망, 후유장해보험금 위자료 및 장례비 현실화</h4>
+    <h5>가. 현황</h5>
+    <p>사망·장해 위자료 및 장례비가 현실과 괴리된 낮은 수준</p>
+    <h5>나. 개선안</h5>
+    <p>사망위자료, 장해위자료, 장례비 인상 및 현실화</p>
+    <h4>2. 부상 입원간병비 신설</h4>
+    <h5>가. 현황</h5>
+    <p>입원 시 간병비 지급 기준 없음</p>
+    <h5>나. 개선안</h5>
+    <p>부상 상해급별로 입원간병비 신설 (1~5급 등급별 15~60일 한도)</p>
+    <h4>3. 부상 휴업손해 지급기준 명확화</h4>
+    <h5>가. 현황</h5>
+    <p>휴업손해 인정비율·요건이 불명확</p>
+    <h5>나. 개선안</h5>
+    <p>인정비율, 인정요건, 가사종사자 정의를 명확하게 규정</p>
+    <h4>4. 동승자 유형별 감액기준 단순화</h4>
+    <h5>가. 현황</h5>
+    <p>동승자 유형이 복잡하게 12가지로 분류</p>
+    <h5>나. 개선안</h5>
+    <p>12가지 → 6가지로 단순화</p>
+    <h4>5. 기타 표준약관 개정</h4>
+    <p>위 외에도 기타 표준약관 전반에 걸친 개정이 이루어졌다.</p>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 2017년 주요 변경</div>
+    <table>
+      <tr><th>변경항목</th><th>변경 전</th><th>변경 후</th></tr>
+      <tr><td><strong>위자료·장례비</strong></td><td>현실 괴리 (낮음)</td><td>현실화 (인상)</td></tr>
+      <tr><td><strong>부상 입원간병비</strong></td><td>없음</td><td>신설 (1~5급, 15~60일)</td></tr>
+      <tr><td><strong>휴업손해</strong></td><td>기준 불명확</td><td>인정비율·요건·가사종사자 명확화</td></tr>
+      <tr><td><strong>동승자 감액기준</strong></td><td>12가지</td><td>6가지로 단순화</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <ul>
+      <li><strong style="color:#555">간병비 신설</strong>: 2017년 전에는 약관에서 입원간병비가 없었어. 이게 신설되면서 1~5급 부상자는 입원 중 간병비를 받을 수 있게 됐어.</li>
+      <li><strong style="color:#555">동승자 감액 단순화</strong>: 12가지 유형이 복잡해서 현장 적용이 어려웠는데, 6가지로 줄여서 실무가 편해졌어.</li>
+      <li>이 문제는 제도 변경 이해를 테스트하는 문제야 — 각 항목별로 현황·개선안·기대효과 순서로 서술하면 돼.</li>
+    </ul>
+  </div>
+</section>
+<section class="problem-section" id="sec-46">
+  <div class="problem-header">
+    <span class="prob-num">13</span>
+    <span class="prob-title">과실상계·손익상계·동승자감액·기왕증 공제 및 적용 순서</span>
+    <span class="prob-year">제41회 (2018-2) <span class="score-badge">15점</span></span>
+  </div>
+  <div class="question-box">
+    <div class="q-label">문 제</div>
+    <p>현행 자동차보험 약관상 〈과실상계〉, 〈손익상계〉, 〈동승자에 대한 감액〉, 〈기왕증 공제〉에 관하여 설명하고, 그 적용 순서를 쓰시오. (15점)</p>
+  </div>
+  <div class="tip-box">
+    <div class="tip-label">답안작성 TIP</div>
+    <p>각 개념 설명, 적용 순서 작성</p>
+  </div>
+  <div class="answer-content">
+    <h3>Ⅰ. 과실상계</h3>
+    <p>과실상계란 피해자에게 손해배상 책임 여부를 정하거나 금액을 정할 때 이를 참작하는 것을 의미하는 것으로, 과실상계에서 과실은 사회통념이나 신의성실의 원칙에 따라 공동생활에 있어 요구되는 약한 의미의 부주의로 피해자 자신의 불이익을 방지할 주의를 게을리하는 것을 의미한다. 이러한 과실상계는 손해의 공평분담 원칙에서 인정이 된다.</p>
+    <h3>Ⅱ. 손익상계</h3>
+    <p>손익상계란 손해배상청구권자가 손해를 본 동일한 원인(보험사고)에 의하여 이익을 받은 경우에, 손해에서 그 이익을 상계하여 배상(보험금을 지급)하는 것을 말한다. 이는 사고로 인하여 피해자에게 손해 이상의 이득이 생기는 것을 방지하기 위함이다.</p>
+    <h3>Ⅲ. 동승자에 대한 감액</h3>
+    <p>동승자감액이란 타인의 자동차에 무상으로 동승한 자에 대한 운행자의 책임을 정함에 있어서 동승의 목적, 동승자와의 인적관계, 동승의 경위 등을 감안하여 동승자의 손해배상액을 산정할 때 일정부분 감액하는 것을 말한다. 이것은 손해의 공평한 분담 원칙에서 인정이 된다.</p>
+    <h3>Ⅳ. 기왕증 공제</h3>
+    <p>기왕증으로 인한 손해는 보상하지 않는다. 당해 자동차 사고로 인하여 기왕증이 악화된 경우에는 기왕증이 손해에 관여한 정도를 반영하여 보상한다. 이것은 손해의 공평한 분담 원칙에서 인정이 된다.</p>
+    <h3>Ⅴ. 적용 순서</h3>
+    <ol>
+      <li>기왕증 공제 및 관여도 반영 후, 동승자감액, 과실상계 후 손익상계를 한다.</li>
+      <li>단, 손익상계 대상이 근로복지공단이나, 공무원연금관리공단, 건강보험관리공단 등에서 지급한 금액인 경우에는 손익공제 후 동승자감액 및 과실상계를 적용한다(판례 태도).</li>
+    </ol>
+  </div>
+  <div class="summary-box">
+    <div class="sum-label">핵심 요약 — 4가지 개념 + 적용 순서</div>
+    <table>
+      <tr><th>개념</th><th>의미</th><th>근거</th></tr>
+      <tr><td><strong>과실상계</strong></td><td>피해자 과실 반영해 배상금 감액</td><td>손해 공평분담</td></tr>
+      <tr><td><strong>손익상계</strong></td><td>동일 원인으로 얻은 이익 공제</td><td>이중이득 방지</td></tr>
+      <tr><td><strong>동승자감액</strong></td><td>무상동승 목적·경위 감안해 감액</td><td>손해 공평분담</td></tr>
+      <tr><td><strong>기왕증 공제</strong></td><td>사고 전 기존 질환 관여도 반영</td><td>손해 공평분담</td></tr>
+    </table>
+    <p style="margin-top:14px; font-size:13.5px; color:#1e40af; font-weight:500;">📌 적용 순서: 기왕증 공제 → 동승자감액 → 과실상계 → 손익상계<br>
+    (예외: 근로복지공단·공무원연금 등 → 손익공제 먼저 → 동승자감액·과실상계)</p>
+  </div>
+  <div class="note">
+    <div class="note-label">부연설명</div>
+    <p>이 4가지는 모두 "얼마를 줄까?"를 계산할 때 쓰는 도구야. 순서가 중요해!</p>
+    <ul>
+      <li><strong style="color:#555">왜 기왕증이 먼저?</strong>: 사고 전부터 있던 건 사고 탓이 아니니까 먼저 빼야 해. 그 다음에 남은 손해에서 나머지를 적용해.</li>
+      <li><strong style="color:#555">왜 손익상계가 마지막?</strong>: 과실상계 후 실제 배상액이 정해지면, 그때 다른 데서 받은 이익을 공제하는 순서야.</li>
+      <li><strong style="color:#555">판례 예외</strong>: 건강보험·근로복지공단 급여는 손익공제를 먼저 하고 과실상계해. 이게 피해자한테 더 유리해서 판례가 이 방식을 인정해.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="bottom-nav" id="global-nav">
+  <button id="btn-prev" onclick="navigate(-1)" disabled>&#8592; 이전 문제</button>
+  <span id="nav-info">1 / 47</span>
+  <button id="btn-next" onclick="navigate(1)">다음 문제 &#8594;</button>
+</div>
+
+</main>
+</div>
+
+<script>
+var currentIdx = 0;
+var totalSections = 47;
+
+function showSection(idx) {
+  currentIdx = idx;
+  document.querySelectorAll(".problem-section").forEach(function(s, i) {
+    s.classList.toggle("active", i === idx);
+  });
+  document.querySelectorAll(".nav-item").forEach(function(n, i) {
+    n.classList.toggle("active", i === idx);
+  });
+  document.getElementById("nav-info").textContent = (idx + 1) + " / " + totalSections;
+  document.getElementById("btn-prev").disabled = idx === 0;
+  document.getElementById("btn-next").disabled = idx === totalSections - 1;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function navigate(dir) {
+  var next = currentIdx + dir;
+  if (next >= 0 && next < totalSections) showSection(next);
+}
+
+function toggleSidebar() {
+  document.body.classList.toggle("sidebar-collapsed");
+}
+</script>
+</body>
+</html>

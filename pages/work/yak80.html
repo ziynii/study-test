@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>신체손해사정사 2차 — 법률·배상책임 정리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface2: #f5f3ef;
+    --surface3: #ede9e2;
+    --border: #e0dbd0;
+    --text: #1a1814;
+    --text2: #5a544a;
+    --text3: #8a8278;
+    --accent: #c0392b;
+    --accent-bg: #fdf0ef;
+    --blue: #2c5f8a;
+    --blue-bg: #eef4f9;
+    --green: #2d6a4f;
+    --green-bg: #eef5f1;
+    --gold: #b7860b;
+    --gold-bg: #fdf6e3;
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.10);
+    --radius: 10px;
+    --sidebar-w: 280px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width 0.25s ease, min-width 0.25s ease;
+    z-index: 200;
+    flex-shrink: 0;
+  }
+  #sidebar.collapsed {
+    width: 42px;
+    min-width: 42px;
+  }
+  #sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  #sidebar-toggle .toggle-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+  #sidebar.collapsed .toggle-label { opacity: 0; }
+  #sidebar-toggle .toggle-icon {
+    font-size: 16px;
+    color: var(--text3);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  #sidebar.collapsed .toggle-icon { transform: rotate(180deg); }
+
+  .sidebar-content { padding: 8px 0; }
+  #sidebar.collapsed .sidebar-content { display: none; }
+
+  .sb-group {
+    margin-bottom: 2px;
+  }
+  .sb-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px 9px 16px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    background: var(--surface);
+    border-left: 3px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .sb-group-header:hover { background: var(--surface2); }
+  .sb-group-header.active-group {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .sb-group-arrow {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .sb-group.open .sb-group-arrow { transform: rotate(180deg); }
+  .sb-group-items {
+    display: none;
+    background: var(--surface2);
+  }
+  .sb-group.open .sb-group-items { display: block; }
+  .sb-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 12px 7px 20px;
+    cursor: pointer;
+    font-size: 11.5px;
+    color: var(--text2);
+    line-height: 1.5;
+    border-left: 3px solid transparent;
+    transition: background 0.12s, color 0.12s;
+  }
+  .sb-item:hover { background: var(--surface3); color: var(--text); }
+  .sb-item.active {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border-left-color: var(--blue);
+    font-weight: 600;
+  }
+  .sb-item-num {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--surface3);
+    color: var(--text3);
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-top: 2px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .sb-item.active .sb-item-num { background: var(--blue); color: #fff; }
+  .sb-gichul {
+    font-size: 9px;
+    background: var(--gold);
+    color: #fff;
+    padding: 1px 4px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  #main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Search bar at top */
+  .search-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .search-wrap-inner { position: relative; flex: 1; max-width: 600px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 16px 9px 38px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .search-input:focus { border-color: var(--blue); background: var(--surface); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; }
+  #searchInfo { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+  /* Article view */
+  #article-view {
+    flex: 1;
+    padding: 32px 40px 80px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Article card */
+  .article-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .article-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 24px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .article-card-num {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .article-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .gichul {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--gold);
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.05em;
+  }
+  .article-card-body {
+    padding: 28px 28px 32px;
+  }
+  .article-tab-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  /* Navigation buttons */
+  .article-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text2);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-width: 120px;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--surface2); color: var(--text); border-color: var(--text3); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-btn.next { justify-content: flex-end; }
+  .article-counter {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Search results overlay */
+  #search-results {
+    display: none;
+    padding: 24px 40px 80px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .search-result-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .search-result-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--blue);
+  }
+  .search-result-num {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .search-result-info { flex: 1; }
+  .search-result-title { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.5; }
+  .search-result-tab { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* CONTENT STYLES */
+  h3.sec {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    border-left: 3px solid var(--blue);
+    padding-left: 10px;
+    margin: 18px 0 10px;
+  }
+  h3.sec:first-child { margin-top: 0; }
+  h4.subsec { font-size: 13px; font-weight: 600; color: var(--text2); margin: 12px 0 6px; }
+
+  ul.dot { list-style: none; margin: 0; padding: 0; }
+  ul.dot > li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 5px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  ul.dot > li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+  ul.dot ul.dot { margin-top: 5px; }
+  ul.dot ul.dot > li::before { content: '–'; color: var(--text3); }
+
+  ol.num { list-style: none; margin: 0; padding: 0; }
+  ol.num > li { position: relative; padding-left: 26px; margin-bottom: 6px; font-size: 13.5px; line-height: 1.8; }
+  ol.num > li .n {
+    position: absolute; left: 0; top: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 10px; font-weight: 700;
+    background: var(--blue-bg); color: var(--blue);
+    border-radius: 3px; padding: 1px 5px; line-height: 1.4;
+  }
+
+  .box { border-radius: 7px; padding: 12px 16px; margin: 10px 0; font-size: 13.5px; line-height: 1.8; }
+  .box.red { background: var(--accent-bg); border-left: 3px solid var(--accent); }
+  .box.blue { background: var(--blue-bg); border-left: 3px solid var(--blue); }
+  .box.green { background: var(--green-bg); border-left: 3px solid var(--green); }
+  .box.gold { background: var(--gold-bg); border-left: 3px solid var(--gold); }
+
+  .formula {
+    background: #f0f0f5; border: 1px solid #d8d8e8; border-radius: 7px;
+    padding: 10px 16px; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12.5px; color: var(--blue); margin: 8px 0;
+  }
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  table.t th {
+    background: var(--surface2); padding: 8px 12px; text-align: left;
+    font-weight: 600; color: var(--text2); border: 1px solid var(--border); font-size: 12px;
+  }
+  table.t td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; line-height: 1.7; }
+  table.t tr:hover td { background: var(--surface2); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip { font-size: 11.5px; padding: 3px 10px; border-radius: 20px; font-weight: 500; border: 1px solid; }
+  .chip.r { background: var(--accent-bg); color: var(--accent); border-color: #f5c0bc; }
+  .chip.b { background: var(--blue-bg); color: var(--blue); border-color: #bed3e8; }
+  .chip.g { background: var(--green-bg); color: var(--green); border-color: #b8d9c8; }
+  .chip.gold { background: var(--gold-bg); color: var(--gold); border-color: #e8d48a; }
+  .chip.gray { background: var(--surface3); color: var(--text2); border-color: var(--border); }
+
+  em { color: var(--accent); font-style: normal; font-weight: 600; }
+  strong { font-weight: 700; }
+  hr.div { border: none; border-top: 1px dashed var(--border); margin: 16px 0; }
+
+  .note {
+    background: #f4f3f0;
+    border-left: 3px solid #c8c4bc;
+    border-radius: 5px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 12.5px;
+    color: var(--text3);
+    line-height: 1.75;
+  }
+
+  @media(max-width: 700px) {
+    #sidebar { position: fixed; left: 0; top: 0; height: 100vh; }
+    #sidebar.collapsed { width: 0; min-width: 0; }
+    #article-view { padding: 20px 16px 60px; }
+    #search-results { padding: 20px 16px 60px; }
+    .search-bar { padding: 8px 12px; }
+    .article-card-header { padding: 14px 16px; }
+    .article-card-body { padding: 18px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+<div id="sidebar-toggle" onclick="toggleSidebar()"><span class="toggle-label">문제 목록</span><span class="toggle-icon">◀</span></div>
+<div class="sidebar-content" id="sidebar-content">
+<div class="sb-group" id="sbgroup-0">
+<div class="sb-group-header" onclick="toggleGroup(0)">
+<span>① 민법·불법행위</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-0" onclick="goToArticle(0)"><span class="sb-item-num">01</span><span class="sb-item-text">민법 제750조 일반불법행위책임에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-1" onclick="goToArticle(1)"><span class="sb-item-num">02</span><span class="sb-item-text">민법 제755조의 책임 무능력자의 감독자책임에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-2" onclick="goToArticle(2)"><span class="sb-item-num">03</span><span class="sb-item-text">민법 제756조 사용자 배상책임에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-3" onclick="goToArticle(3)"><span class="sb-item-num">04</span><span class="sb-item-text">민법 제758조의 공작물 등의 점유자·소유자 책임에 대하여 설명…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-4" onclick="goToArticle(4)"><span class="sb-item-num">05</span><span class="sb-item-text">입증책임 전환이론(중간책임주의)과 민법상 특수불법행위 조항</span></div>
+<div class="sb-item" id="sb-5" onclick="goToArticle(5)"><span class="sb-item-num">06</span><span class="sb-item-text">민법 제760조의 공동불법행위에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-6" onclick="goToArticle(6)"><span class="sb-item-num">07</span><span class="sb-item-text">민법 제755조부터 제760조까지 특수불법행위에 대하여 약술하시…</span></div>
+<div class="sb-item" id="sb-7" onclick="goToArticle(7)"><span class="sb-item-num">08</span><span class="sb-item-text">민법상 채무불이행책임에 대하여 설명하고, 불법행위책임과 비교하여…</span></div>
+<div class="sb-item" id="sb-8" onclick="goToArticle(8)"><span class="sb-item-num">09</span><span class="sb-item-text">소멸시효의 의의 및 효과, 중단사유와 정지사유에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-9" onclick="goToArticle(9)"><span class="sb-item-num">10</span><span class="sb-item-text">제조물 책임법상 '제조물 책임'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-10" onclick="goToArticle(10)"><span class="sb-item-num">11</span><span class="sb-item-text">의료과실(과오)책임의 개념과 그 책임법리에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-11" onclick="goToArticle(11)"><span class="sb-item-num">11-1</span><span class="sb-item-text">의료과실책임과 관련하여 '의사의 설명의무'에 대해서 설명하시오</span></div>
+<div class="sb-item" id="sb-12" onclick="goToArticle(12)"><span class="sb-item-num">12</span><span class="sb-item-text">징벌적 배상책임(Punitive Damage)에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-13" onclick="goToArticle(13)"><span class="sb-item-num">13</span><span class="sb-item-text">'실화책임에 관한 법률'의 의의와 목적 및 적용범위 손해액 경감…</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-1">
+<div class="sb-group-header" onclick="toggleGroup(1)">
+<span>② 손해배상 산정</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-14" onclick="goToArticle(14)"><span class="sb-item-num">14</span><span class="sb-item-text">법률상 손해배상금 산출 시 '일실수입(수익)'의 본질과 산정요소…</span></div>
+<div class="sb-item" id="sb-15" onclick="goToArticle(15)"><span class="sb-item-num">14-1</span><span class="sb-item-text">사업소득자의 수입, 필요경비 등 객관적 자료가 없는 경우에 일실…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-16" onclick="goToArticle(16)"><span class="sb-item-num">14-2</span><span class="sb-item-text">외국인(합법체류자, 불법체류자)의 소득 산정기준에 대하여 약술하…</span></div>
+<div class="sb-item" id="sb-17" onclick="goToArticle(17)"><span class="sb-item-num">15</span><span class="sb-item-text">법률상 손해배상금 산출 시 '중간이자 공제'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-18" onclick="goToArticle(18)"><span class="sb-item-num">16</span><span class="sb-item-text">손해배상금 산정시 배상의무자의 책임 제한사유에 대하여 약술하시오</span></div>
+<div class="sb-item" id="sb-19" onclick="goToArticle(19)"><span class="sb-item-num">16-1</span><span class="sb-item-text">법률상 손해배상금 산출 시 '피해자 과실상계'에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-20" onclick="goToArticle(20)"><span class="sb-item-num">16-2</span><span class="sb-item-text">법률상 손해배상금 산출 시 '손익상계'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-21" onclick="goToArticle(21)"><span class="sb-item-num">17</span><span class="sb-item-text">위자료에 대한 법률적 근거와 산정기준에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-2">
+<div class="sb-group-header" onclick="toggleGroup(2)">
+<span>③ 배상책임보험 기초</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-22" onclick="goToArticle(22)"><span class="sb-item-num">18</span><span class="sb-item-text">기초, 초과, 포괄배상책임 보험 및 DIC Policy에 대하여…</span></div>
+<div class="sb-item" id="sb-23" onclick="goToArticle(23)"><span class="sb-item-num">19</span><span class="sb-item-text">손해사고기준 증권(Occurrence basis policy)에…</span></div>
+<div class="sb-item" id="sb-24" onclick="goToArticle(24)"><span class="sb-item-num">20</span><span class="sb-item-text">배상청구기준증권(Claim-made basis Policy)에 …</span></div>
+<div class="sb-item" id="sb-25" onclick="goToArticle(25)"><span class="sb-item-num">21</span><span class="sb-item-text">배상책임보험의 보상한도액(L.O.L)에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-26" onclick="goToArticle(26)"><span class="sb-item-num">22</span><span class="sb-item-text">자기부담금(Deductible)의 개념과 취지, 국문 영업배상책…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-27" onclick="goToArticle(27)"><span class="sb-item-num">23</span><span class="sb-item-text">국문 영업배상책임보험에서 보상하는 비용에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-28" onclick="goToArticle(28)"><span class="sb-item-num">24</span><span class="sb-item-text">상법 제724조 제2항의 '피해자 직접청구권'에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-29" onclick="goToArticle(29)"><span class="sb-item-num">24-1</span><span class="sb-item-text">피해자가 보험금 직접청구권을 행사할 때에 약관에서 규정하고 있는…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-30" onclick="goToArticle(30)"><span class="sb-item-num">25</span><span class="sb-item-text">보험계약자와 피보험자의 '사고발생 통지의무'와 '배상청구사실 통…</span></div>
+<div class="sb-item" id="sb-31" onclick="goToArticle(31)"><span class="sb-item-num">26</span><span class="sb-item-text">배상책임보험의 중복보험 시 '보험금 분담'에 대하여 약술하시오</span></div>
+<div class="sb-item" id="sb-32" onclick="goToArticle(32)"><span class="sb-item-num">26-1</span><span class="sb-item-text">'수개의 책임보험'에 대한 상법 규정과 국문 영업배상책임보험 보…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-33" onclick="goToArticle(33)"><span class="sb-item-num">26-2</span><span class="sb-item-text">국문 영업배상책임보험 보통약관의 '의무보험과의 관계 및 보험금 …</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-34" onclick="goToArticle(34)"><span class="sb-item-num">27</span><span class="sb-item-text">상법 제682조의 '보험자의 대위권'에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-3">
+<div class="sb-group-header" onclick="toggleGroup(3)">
+<span>④ 특별약관 I</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-35" onclick="goToArticle(35)"><span class="sb-item-num">28</span><span class="sb-item-text">영업배상책임보험 시설소유(관리)자 특별약관의 담보위험과 책임법리</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-36" onclick="goToArticle(36)"><span class="sb-item-num">29</span><span class="sb-item-text">영업배상책임보험 시설소유(관리)자 특별약관의 구내치료비 추가특별…</span></div>
+<div class="sb-item" id="sb-37" onclick="goToArticle(37)"><span class="sb-item-num">29-1</span><span class="sb-item-text">국문 영업배상책임보험의 구내치료비 추가 특별약관과 영문 영업배상…</span></div>
+<div class="sb-item" id="sb-38" onclick="goToArticle(38)"><span class="sb-item-num">30</span><span class="sb-item-text">영업배상책임보험 시설소유(관리)자 특별약관의 '비행 추가 특별약…</span></div>
+<div class="sb-item" id="sb-39" onclick="goToArticle(39)"><span class="sb-item-num">31</span><span class="sb-item-text">영업배상책임보험 '도급업자 특별약관'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-40" onclick="goToArticle(40)"><span class="sb-item-num">31-1</span><span class="sb-item-text">영업배상책임보험의 '시설소유자(관리)자 특별약관'과 '도급업자 …</span></div>
+<div class="sb-item" id="sb-41" onclick="goToArticle(41)"><span class="sb-item-num">32</span><span class="sb-item-text">영업배상책임보험 '발주자 미필적 배상책임 특별약관'에 대하여 설…</span></div>
+<div class="sb-item" id="sb-42" onclick="goToArticle(42)"><span class="sb-item-num">34</span><span class="sb-item-text">영업배상책임보험 '임상시험 배상책임 특별약관'에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-43" onclick="goToArticle(43)"><span class="sb-item-num">35</span><span class="sb-item-text">국문 영업배상책임보험 '오염사고 추가 특별약관'에 대하여 설명하…</span></div>
+<div class="sb-item" id="sb-44" onclick="goToArticle(44)"><span class="sb-item-num">35-1</span><span class="sb-item-text">국문 영업배상책임보험 '오염사고 추가 특별약관'과 '환경책임보험…</span></div>
+<div class="sb-item" id="sb-45" onclick="goToArticle(45)"><span class="sb-item-num">36</span><span class="sb-item-text">국문 영업배상책임보험에 규정되어 있는 특별약관에 대하여 각각 설…</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-4">
+<div class="sb-group-header" onclick="toggleGroup(4)">
+<span>⑤ 특별약관 II</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-46" onclick="goToArticle(46)"><span class="sb-item-num">37</span><span class="sb-item-text">일상생활 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-47" onclick="goToArticle(47)"><span class="sb-item-num">38</span><span class="sb-item-text">'생산물 배상책임보험'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-48" onclick="goToArticle(48)"><span class="sb-item-num">38-1</span><span class="sb-item-text">생산물 배상책임보험의 '판매인 특별약관'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-49" onclick="goToArticle(49)"><span class="sb-item-num">39</span><span class="sb-item-text">전문인 배상책임보험(Professional Liability)에…</span></div>
+<div class="sb-item" id="sb-50" onclick="goToArticle(50)"><span class="sb-item-num">40</span><span class="sb-item-text">의사 및 병원 배상책임보험에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-5">
+<div class="sb-group-header" onclick="toggleGroup(5)">
+<span>⑥ 의무보험</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-51" onclick="goToArticle(51)"><span class="sb-item-num">41</span><span class="sb-item-text">화재보험법에 따른 '특약부 화재보험'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-52" onclick="goToArticle(52)"><span class="sb-item-num">42</span><span class="sb-item-text">다중이용업소 화재배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-53" onclick="goToArticle(53)"><span class="sb-item-num">43</span><span class="sb-item-text">재난안전 기본법에 근거한 '재난배상책임보험'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-54" onclick="goToArticle(54)"><span class="sb-item-num">44</span><span class="sb-item-text">다중이용업소 화재배상책임보험의 부상 및 장해등급 조정기준에 대하…</span></div>
+<div class="sb-item" id="sb-55" onclick="goToArticle(55)"><span class="sb-item-num">44-1</span><span class="sb-item-text">재난배상책임보험의 부상 및 장해등급 조정기준에 대하여 약술하시오</span></div>
+<div class="sb-item" id="sb-56" onclick="goToArticle(56)"><span class="sb-item-num">45</span><span class="sb-item-text">가스사고 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-57" onclick="goToArticle(57)"><span class="sb-item-num">46</span><span class="sb-item-text">가스사고 배상책임보험 약관에 규정되어 있는 '액화석유가스 소비자…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-58" onclick="goToArticle(58)"><span class="sb-item-num">47</span><span class="sb-item-text">유·도선 사업자 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-59" onclick="goToArticle(59)"><span class="sb-item-num">48</span><span class="sb-item-text">체육시설업자 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-60" onclick="goToArticle(60)"><span class="sb-item-num">49</span><span class="sb-item-text">수련시설업자 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-61" onclick="goToArticle(61)"><span class="sb-item-num">50</span><span class="sb-item-text">청소년활동 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-62" onclick="goToArticle(62)"><span class="sb-item-num">51</span><span class="sb-item-text">어린이 놀이시설 배상책임보험에 대하여 약술하시오</span></div>
+<div class="sb-item" id="sb-63" onclick="goToArticle(63)"><span class="sb-item-num">52</span><span class="sb-item-text">야영장 사고 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-64" onclick="goToArticle(64)"><span class="sb-item-num">53</span><span class="sb-item-text">승강기 사고 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-65" onclick="goToArticle(65)"><span class="sb-item-num">54</span><span class="sb-item-text">'환경책임보험'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-66" onclick="goToArticle(66)"><span class="sb-item-num">55</span><span class="sb-item-text">맹견 배상책임보험에 대하여 약술하시오</span></div>
+<div class="sb-item" id="sb-67" onclick="goToArticle(67)"><span class="sb-item-num">56</span><span class="sb-item-text">옥외광고물 배상책임보험에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-68" onclick="goToArticle(68)"><span class="sb-item-num">57</span><span class="sb-item-text">기계식 주차장 배상책임보험에 대하여 설명하시오</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-6">
+<div class="sb-group-header" onclick="toggleGroup(6)">
+<span>⑦ 근재보험 I</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-69" onclick="goToArticle(69)"><span class="sb-item-num">61</span><span class="sb-item-text">근로자재해보장책임보험의 약관 체계에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-70" onclick="goToArticle(70)"><span class="sb-item-num">61-1</span><span class="sb-item-text">근로자재해보장책임보험의 책임법리 및 사용자의 '안전배려의무'에 …</span></div>
+<div class="sb-item" id="sb-71" onclick="goToArticle(71)"><span class="sb-item-num">62</span><span class="sb-item-text">근로자의 개념과 요건, 노무제공자에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-72" onclick="goToArticle(72)"><span class="sb-item-num">63</span><span class="sb-item-text">근재보험에서 '업무상 재해'에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-73" onclick="goToArticle(73)"><span class="sb-item-num">64</span><span class="sb-item-text">산재보험법상 업무상 재해의 유형 중 '출퇴근 재해'의 개념과 '…</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-74" onclick="goToArticle(74)"><span class="sb-item-num">65</span><span class="sb-item-text">근재보험에서 인정되는 임금의 개념과 요건, 범위에 대하여 설명하…</span></div>
+<div class="sb-item" id="sb-75" onclick="goToArticle(75)"><span class="sb-item-num">66</span><span class="sb-item-text">평균임금의 개념 및 적용범위, 산정 제외기간에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-76" onclick="goToArticle(76)"><span class="sb-item-num">66-1</span><span class="sb-item-text">산재법상 일용근로자의 평균임금 산정 시 적용하는 통상근로계수의 …</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-77" onclick="goToArticle(77)"><span class="sb-item-num">67</span><span class="sb-item-text">통상임금의 개념 및 요건, 적용범위에 대하여 설명하시오</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-7">
+<div class="sb-group-header" onclick="toggleGroup(7)">
+<span>⑧ 근재보험 II</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-78" onclick="goToArticle(78)"><span class="sb-item-num">68</span><span class="sb-item-text">근로기준법에 의한 '재해보상'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-79" onclick="goToArticle(79)"><span class="sb-item-num">68-1</span><span class="sb-item-text">산업재해보상보험법에 의한 '재해보상'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-80" onclick="goToArticle(80)"><span class="sb-item-num">68-2</span><span class="sb-item-text">선원법에 의한 '재해보상'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-81" onclick="goToArticle(81)"><span class="sb-item-num">69</span><span class="sb-item-text">근재보험 재해보상책임 특별약관의 요양보상 특례에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-82" onclick="goToArticle(82)"><span class="sb-item-num">70</span><span class="sb-item-text">사용자 배상책임(EL) 특별약관에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-83" onclick="goToArticle(83)"><span class="sb-item-num">71</span><span class="sb-item-text">근로기준법상 재해보상에 있어서 유족의 범위와 순위에 대하여 설명…</span></div>
+<div class="sb-item" id="sb-84" onclick="goToArticle(84)"><span class="sb-item-num">71-1</span><span class="sb-item-text">산업재해보상보험법상 유족급여에 있어서 유족의 범위와 순위에 대하…</span></div>
+<div class="sb-item" id="sb-85" onclick="goToArticle(85)"><span class="sb-item-num">71-2</span><span class="sb-item-text">선원법상 재해보상에 있어서 유족의 범위와 순위에 대하여 설명하시…</span></div>
+<div class="sb-item" id="sb-86" onclick="goToArticle(86)"><span class="sb-item-num">72</span><span class="sb-item-text">민법상 상속순위에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-87" onclick="goToArticle(87)"><span class="sb-item-num">73</span><span class="sb-item-text">산재법상 급여 수급권자와 민법상 상속인이 불일치하는 경우의 손해…</span></div>
+<div class="sb-item" id="sb-88" onclick="goToArticle(88)"><span class="sb-item-num">74</span><span class="sb-item-text">근로자재해보장책임보험의 '비업무상 재해 확장 특별약관'에 대하여…</span></div>
+<div class="sb-item" id="sb-89" onclick="goToArticle(89)"><span class="sb-item-num">75</span><span class="sb-item-text">근로자재해보장책임보험의 '간병보상 추가 특별약관'에 대하여 설명…</span></div>
+<div class="sb-item" id="sb-90" onclick="goToArticle(90)"><span class="sb-item-num">76</span><span class="sb-item-text">근재보험의 '일시보상'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-91" onclick="goToArticle(91)"><span class="sb-item-num">77</span><span class="sb-item-text">근재보험 약관상 '장해등급 조정 및 가중'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-92" onclick="goToArticle(92)"><span class="sb-item-num">78</span><span class="sb-item-text">'해외취업선원 재해보상 추가 특별약관'에 대하여 설명하시오</span></div>
+<div class="sb-item" id="sb-93" onclick="goToArticle(93)"><span class="sb-item-num">79</span><span class="sb-item-text">'중대재해 처벌 등에 관한 법률(중처법)'의 제정 목적 및 적용…</span></div>
+<div class="sb-item" id="sb-94" onclick="goToArticle(94)"><span class="sb-item-num">80</span><span class="sb-item-text">'기업중대사고 배상책임보험'의 담보 위험과 특별약관에 대하여 설…</span><span class="sb-gichul">기출</span></div>
+</div>
+</div>
+<div class="sb-group" id="sbgroup-8">
+<div class="sb-group-header" onclick="toggleGroup(8)">
+<span>⑨ 영문·CGL</span><span class="sb-group-arrow">▾</span>
+</div>
+<div class="sb-group-items">
+<div class="sb-item" id="sb-95" onclick="goToArticle(95)"><span class="sb-item-num">58</span><span class="sb-item-text">영문 영업배상책임보험(C.G.L Policy)의 담보 구성에 대…</span></div>
+<div class="sb-item" id="sb-96" onclick="goToArticle(96)"><span class="sb-item-num">59</span><span class="sb-item-text">C.G.L Policy의 특별약관에 대하여 설명하시오</span><span class="sb-gichul">기출</span></div>
+<div class="sb-item" id="sb-97" onclick="goToArticle(97)"><span class="sb-item-num">60</span><span class="sb-item-text">재보험에서의 특별약관(Clause)에 대하여 설명하시오</span></div>
+</div>
+</div>
+</div>
+</div>
+<div id="main-wrap">
+<div class="search-bar">
+  <div class="search-wrap-inner">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="키워드 검색 (예: 중간책임, 과실상계…)" oninput="handleSearch()">
+  </div>
+  <span id="searchInfo"></span>
+</div>
+<div id="article-view">
+<div class="article-card" id="article-card">
+<div class="article-card-header"><span class="article-card-num" id="card-num"></span><span class="article-card-title" id="card-title"></span></div>
+<div class="article-card-body" id="card-body"></div>
+</div>
+<div class="article-nav">
+  <button class="nav-btn prev" id="btn-prev" onclick="navigate(-1)">◀ 이전 문제</button>
+  <span class="article-counter" id="article-counter"></span>
+  <button class="nav-btn next" id="btn-next" onclick="navigate(1)">다음 문제 ▶</button>
+</div>
+</div>
+<div id="search-results"></div>
+</div>
+<script>
+const ARTICLES = [{"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "01", "title": "민법 제750조 일반불법행위책임에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 고의 또는 과실 / 위법행위로 타인에게 손해 / <em>일반 불법행위책임</em> 규정</li>\n</ul>\n<h3 class=\"sec\">2. 성립조건</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 고의 또는 과실</strong>: <em>과실책임의 원칙</em> / 타인의 행위엔 책임 X (<em>자기책임의 원칙</em>)</li>\n  <li><strong>(2) 책임능력</strong>: 위법성 및 법률상 비난을 인식하는 능력 / 부재 시 가해자 스스로 입증 / 미성년자 책임변식 지능 부재 시 책임 면제(민법 753조) / 판례상 <em>만 12세 이하(무능력)</em>, 13~14세(사례별 상이), 15세 이상(인정) / 심신상실자 면책(단, 고의·과실로 초래 시 책임 인정)</li>\n  <li><strong>(3) 위법행위</strong>\n    <ul class=\"dot\">\n      <li><strong>1) 의의</strong>: 비난 가능한 반사회적 행위 / 위법성 추정되므로 가해자가 <em>위법성 조각사유</em> 입증 책임</li>\n      <li><strong>2) 위법성 조각사유</strong>: 정당방위, 긴급피난(민법 규정), 피해자의 승낙, 정당행위, 자력구제(해석상 인정)</li>\n    </ul>\n  </li>\n  <li><strong>(4) 손해의 발생</strong>: 이익 침해로 생긴 불이익 / <em>입증책임은 피해자</em>에게 있음</li>\n  <li><strong>(5) 인과관계</strong>: 위법행위와 손해 사이 관계 / 통설과 판례는 <em>상당인과관계설</em> 채택</li>\n</ul>\n<h3 class=\"sec\">3. 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 피해자의 가해자에 대한 <em>손해배상청구권</em> 발생</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "02", "title": "민법 제755조의 책임 무능력자의 감독자책임에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 미성년자·심신상실자 등 <em>책임무능력자</em>의 위법행위 시 / 친권자·후견인 등 <em>감독 지위에 있는 자</em>가 손해배상책임 부담</li>\n</ul>\n<h3 class=\"sec\">2. 성립요건</h3>\n<ul class=\"dot\">\n  <li><strong>1) 책임무능력자의 위법행위가 있을 것</strong>: 타인에 대한 손해 발생 / 책임능력을 제외한 <em>불법행위 성립요건 충족</em> 필수</li>\n  <li><strong>2) 감독의무자 또는 대리감독 하는 자의 감독의무 태만이 있을 것</strong>: 과실에 대한 <em>입증책임 전환(중간책임주의)</em> / 법정감독자(친권자, 후견인 등) 및 대리감독자(의사, 교사, 원장 등) 포함</li>\n</ul>\n<h3 class=\"sec\">3. 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 가해자가 책임무능력으로 면책되더라도 <em>감독자가 손해배상책임 부담</em></li>\n</ul>\n<h3 class=\"sec\">4. 책임능력 있는 미성년자의 감독자 책임</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 책임능력 있는 미성년자 사고 시 부모의 책임 공백 문제 해결 / <em>판례이론</em>으로 감독자 책임 인정</li>\n  <li><strong>판례 내용</strong>: 감독을 게을리한 경우 <em>민법 제750조(일반불법행위)</em>에 따른 책임 부담 / 감독자 본인의 관리감독 소홀 과실 인정</li>\n  <li><strong>입증책임</strong>: 민법 제755조와 달리 <em>피해자 측이 감독자의 과실을 입증</em>해야 함 (입증책임 전환 X)</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "03", "title": "민법 제756조 사용자 배상책임에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 피용자의 <em>업무 수행 중</em> 타인 가해 / <em>사용자 또는 대리감독자</em>가 손해배상 책임을 지는 것(민법 756조)</li>\n</ul>\n<h3 class=\"sec\">2. 책임법리</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 선임·감독상 과실 근거(<em>과실책임주의</em>) / 입증책임이 사용자에게 전환된 <em>중간책임주의</em> / 판례상 면책 인정 희박하여 사실상 <em>무과실책임주의</em>화</li>\n</ul>\n<h3 class=\"sec\">3. 성립요건</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 사무집행을 위하여 '타인을 이용'할 것</strong>: 사용자와 피용자 간 <em>사용관계</em> 존재 / 실질적인 <em>사실상 지휘·감독관계</em> 여부가 판단 기준</li>\n  <li><strong>(2) 피용자가 '사무집행'에 관하여 제3자에게 손해를 주었을 것</strong>: 사무집행 관련성 필요 / 판례는 <em>외형상·객관적</em>으로 사무집행으로 보이면 인정(<em>외형이론</em>)</li>\n  <li><strong>(3) 피용자의 불법행위가 있을 것</strong>: 피용자 본인의 행위가 <em>민법 제750조</em> 요건(고의·과실, 책임능력, 위법성 등) 충족</li>\n  <li><strong>(4) 사용자가 면책사유를 입증하지 못할 것</strong>: 선임 및 감독에 상당한 주의를 했음을 입증하면 면책 가능 / 입증책임이 전환된 <em>중간책임주의</em> 적용</li>\n</ul>\n<h3 class=\"sec\">4. 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 사용자와 대리감독자의 배상책임 발생 / 피용자 본인의 민법 제750조 책임과 <em>병존</em> / 피해자는 양측 모두에게 손해배상 청구 가능</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "04", "title": "민법 제758조의 공작물 등의 점유자·소유자 책임에 대하여 설명하시오 <span class=\"gichul\">2025기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 공작물 설치·보존상 하자로 타인 가해 시 <em>점유자</em>가 배상 책임 / 점유자가 주의의무 다한 경우 <em>소유자</em>가 배상 책임(민법 758조)</li>\n</ul>\n<h3 class=\"sec\">2. 책임법리</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <em>위험법리</em> 근거(위험한 공작물 관리자는 충분한 주의 의무 가짐) / <em>점유자는 중간책임</em>, <em>소유자는 무과실책임</em>에 해당</li>\n</ul>\n<h3 class=\"sec\">3. 성립요건</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 공작물의 설치·보존상에 하자가 있을 것</strong>: 인공적 작업물(공작물)이 용도에 따른 <em>통상적 안전성</em>을 갖추지 못한 상태 / 하자의 입증책임은 <em>피해자</em>에게 있음</li>\n  <li><strong>(2) 공작물의 '하자'와 '손해' 발생 사이에 인과관계가 있을 것</strong>: 하자로 인한 손해 발생 필요 / 불가항력(자연재해) 또는 제3자 행위로 인한 손해 시 책임 면제</li>\n  <li><strong>(3) 공작물 점유자에게 면책사유가 없을 것</strong>: 점유자가 손해방지 주의의무 이행 입증 시 면책 가능 / 이 경우 입증책임이 전환된 중간책임 성격</li>\n</ul>\n<h3 class=\"sec\">4. 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <em>점유자 1차 책임</em> → 점유자 면책 시 <em>소유자 2차 책임</em> / 소유자 책임은 <em>무과실책임</em>으로, 소유자에게 과실이 없어도 책임을 면할 수 없음</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "05", "title": "입증책임 전환이론(중간책임주의)과 민법상 특수불법행위 조항", "body": "<h3 class=\"sec\">1. 입증책임의 전환 (중간책임주의)</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 원칙적 입증책임은 피해자에게 있으나, 이를 <em>가해자에게 전환</em>하는 것 / 가해자가 스스로 고의·과실 없음을 증명 못 하면 배상책임 부담</li>\n</ul>\n<h3 class=\"sec\">2. 민법상 중간책임주의가 적용된 조항</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제755조 책임무능력자의 감독자 책임</strong>: 감독자가 스스로 <em>감독의무 소홀히 하지 않았음</em>을 입증해야 면책</li>\n  <li><strong>(2) 제756조 사용자 책임</strong>: 사용자가 피용자의 <em>선임 및 사무감독의무</em>를 소홀히 하지 않았음을 입증해야 면책</li>\n  <li><strong>(3) 제758조 공작물 점유자 책임</strong>: 점유자 스스로 <em>손해방지를 위한 주의의무</em>를 소홀히 하지 않았음을 입증해야 면책</li>\n  <li><strong>(4) 제759조 동물 점유자 책임</strong>: 점유자·보관자가 동물의 성질에 따라 <em>상당한 주의</em>를 다했음을 입증해야 면책</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "06", "title": "민법 제760조의 공동불법행위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 수인이 공동으로 타인에게 손해 발생 / 각 행위자가 <em>연대책임</em> 부담 / 피해자는 각자에게 <em>전액 청구</em> 가능</li>\n  <li><strong>부진정 연대책임</strong>: 채무 소멸 사유(변제, 상계 등) 외에는 다른 행위자에게 효력 미치지 않음 (<em>피해자 보호 강화</em>)</li>\n</ul>\n<h3 class=\"sec\">2. 공동불법행위의 유형</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 협의의 공동불법행위(제1항)</strong>: 수인이 공동의 행위로 가해 (예: 집단 폭행)</li>\n  <li><strong>(2) 가해자 불명의 공동불법행위(제2항)</strong>: 누구의 행위인지 알 수 없는 때에도 공동책임 부여</li>\n  <li><strong>(3) 교사·방조자(제3항)</strong>: 실행 의사를 결정케 하거나(<em>교사</em>), 실행을 조력(<em>방조</em>)한 자도 공동불법행위자로 간주</li>\n</ul>\n<h3 class=\"sec\">3. 공동불법행위자의 책임</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 피해자에 대해 <em>부진정 연대채무</em> 부담 / 1인에게 발생한 사유 중 변제·상계 등 채권 목적 달성 사유 외에는 타인에게 항변 불가</li>\n</ul>\n<h3 class=\"sec\">4. 구상관계</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 원칙적 구상권 행사는 불가하나, 판례는 <em>공평한 손해분담</em> 차원에서 <em>과실비율</em>에 따른 구상권 행사 인정</li>\n</ul>\n<div class=\"box gold\"><strong>[참고] 부진정 연대채무 인정 사례</strong>: 공동불법행위자 간 / 사용자-피용자 간 / 법정감독의무자-대리감독자 간"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "07", "title": "민법 제755조부터 제760조까지 특수불법행위에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 민법 제750조(일반불법행위)와 달리 <em>특수한 성립요건</em>이 정해진 불법행위 / 총 6가지 규정</li>\n</ul>\n<h3 class=\"sec\">2. 민법상 특수불법행위</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제755조 책임무능력자의 감독자 책임</strong>: 미성년자·심신상실자 등 책임무능력자의 가해 시 <em>감독자</em>가 책임 / 감독자가 <em>감독의무 이행 입증</em> 시 면책</li>\n  <li><strong>(2) 제756조 사용자책임</strong>: 피용자의 사무집행 중 가해 시 <em>사용자</em>가 책임 / 사용자가 <em>선임·감독의무 이행 입증</em> 시 면책</li>\n  <li><strong>(3) 제757조 도급인의 책임</strong>: 원칙적 수급인 부담(<em>도급인 면책</em>) / 예외적으로 도급·지시에 <em>중과실</em> 시 도급인 책임</li>\n  <li><strong>(4) 제758조 공작물 점유자 소유자 책임</strong>: 설치·보존 하자로 인한 손해 / <em>점유자 1차 책임</em>(주의의무 입증 시 면책) → <em>소유자 2차 무과실 책임</em></li>\n  <li><strong>(5) 제759조 동물 점유자책임</strong>: 동물의 가해 시 <em>점유자·보관자</em> 책임 / 상당한 <em>주의의무 이행 입증</em> 시 면책</li>\n  <li><strong>(6) 제760조 공동불법행위책임</strong>: 수인이 공동으로 가해 / <em>부진정 연대채무</em> 성격 / 피해자는 각자에게 <em>전액 청구</em> 가능</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "08", "title": "민법상 채무불이행책임에 대하여 설명하고, 불법행위책임과 비교하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 민법 제390조 근거 / <em>계약 관계</em> 전제 / 채무자가 계약 내용대로 이행하지 않아 발생한 손해배상 책임</li>\n</ul>\n<h3 class=\"sec\">2. 성립요건</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 채무불이행</strong>: <br>①<em>이행지체</em>(이행기 경과, 보증보험 영역) <br>②<em>이행불능</em>(계약 후 이행 불가) <br>③<em>불완전이행</em>(흠결 있는 이행)</li>\n  <li><strong>(2) 고의·과실</strong>: <em>채무자</em>가 자신에게 고의·과실 없음을 <em>입증</em>해야 함 (<em>입증책임 전환</em>)</li>\n  <li><strong>(3) 손해의 발생</strong>: 경제적 손해 발생 필요</li>\n  <li><strong>(4) 인과관계</strong>: 상당인과관계 존재</li>\n</ul>\n<h3 class=\"sec\">3. 효과 &amp; 소멸시효</h3>\n<ul class=\"dot\">\n  <li>민법 제390조에 기한 손해배상책임 발생</li>\n  <li>소멸시효: 채무불이행일로부터 <em>10년</em></li>\n</ul>\n<h3 class=\"sec\">4. 불법행위책임과 채무불이행책임의 비교</h3>\n<table class=\"t\">\n  <thead><tr><th>구분</th><th>불법행위</th><th>채무불이행</th></tr></thead>\n  <tbody>\n    <tr><td>근거조항</td><td>제750조</td><td>제390조</td></tr>\n    <tr><td>입증책임</td><td><em>피해자</em>가 입증</td><td><em>채무자</em>가 무과실 입증</td></tr>\n    <tr><td>소멸시효</td><td><em>3년/10년</em></td><td><em>10년</em></td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "09", "title": "소멸시효의 의의 및 효과, 중단사유와 정지사유에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 소멸시효의 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 권리 행사 가능함에도 일정 기간 불행사 시 <em>권리 소멸</em>시키는 제도</li>\n</ul>\n<h3 class=\"sec\">2. 소멸시효 완성의 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 기산일에 소급하여 권리 소멸 / 판례는 <em>절대적 소멸설</em>(완성 시 당연 소멸) 입장</li>\n</ul>\n<h3 class=\"sec\">3. 소멸시효의 중단</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의의</strong>: 시효 진행 중 권리 행사가 있으면 진행된 시효를 없애고 <em>새로 처음부터 진행</em></li>\n  <li><strong>(2) 중단사유</strong>\n    <ol class=\"num\">\n      <li><span class=\"n\">1</span><strong>청구</strong>: 재판상 청구, 파산절차 참가, 지급명령, 화해 소환, 임의출석, <em>최고</em></li>\n      <li><span class=\"n\">2</span><strong>압류, 가압류, 가처분</strong>: 강제집행 또는 보전처분</li>\n      <li><span class=\"n\">3</span><strong>승인</strong>: 채무 일부 변제, 이자 지급, 담보 제공 등</li>\n    </ol>\n  </li>\n</ul>\n<h3 class=\"sec\">4. 소멸시효의 정지</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의의</strong>: 일시적 정지 후 사유 종료 시 <em>남은 기간 다시 진행</em> (중단과 구별)</li>\n  <li><strong>(2) 정지사유</strong>: 제한능력자(6개월), 부부간(6개월), 상속재산(6개월), 천재지변(1개월) 등</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "10", "title": "제조물 책임법상 '제조물 책임'에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 제조물 결함으로 인한 생명·신체·재산 손해 배상 / 제조물 자체 손해 제외(<em>확대손해</em>만 대상)</li>\n  <li><strong>2. 제조물</strong>: 제조·가공된 <em>동산</em> (부동산, 무형 동산 제외)</li>\n  <li><strong>3. 책임법리</strong>: <em>결함책임주의</em> / 위법성·고의·과실 불요 / <em>무과실책임</em></li>\n  <li><strong>4. 배상책임자</strong>: 제조업자, 수입업자, 표시상의 제조업자, 공급업자(제조업자 불명 시 등)</li>\n</ul>\n<h3 class=\"sec\">5. 결함의 유형</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1</span><strong>제조상 결함</strong>: 설계와 다르게 제조되어 안전성 결여</li>\n  <li><span class=\"n\">2</span><strong>설계상 결함</strong>: 합리적 대체설계 미채용으로 위험 발생</li>\n  <li><span class=\"n\">3</span><strong>표시상 결함</strong>: 지시·경고·설명 미비로 위험 발생</li>\n</ol>\n<ul class=\"dot\"><li><strong>판단기준</strong>: <em>소비자 기대기준</em> 채택</li></ul>\n<h3 class=\"sec\">6. 입증책임의 완화 (결함의 추정)</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①정상 사용 상태에서 손해 발생 <br>②제조업자 실질적 지배영역 원인 <br>③결함 없이는 통상 발생 안 함 → 세 가지 증명 시 <em>인과관계 추정</em></li>\n</ul>\n<h3 class=\"sec\">7. 면책사유 (제4조)</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①공급 안 함 <br>②공급 당시 과학·기술 수준으로 발견 불가(<em>개발위험 면책</em>) <br>③법령 기준 준수 <br>④원재료/부품의 경우 제조업자 지시 준수</li>\n  <li><strong>사후조치</strong>: 결함 인지 후에도 방지 조치 미흡 시 면책 주장 불가</li>\n</ul>\n<h3 class=\"sec\">8. 소멸시효</h3>\n<ul class=\"dot\"><li>안 날로부터 <em>3년</em> 또는 공급한 날로부터 <em>10년</em></li></ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "11", "title": "의료과실(과오)책임의 개념과 그 책임법리에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 의료인 과실로 인한 환자의 신체손해 배상책임 / 진료계약상 <em>진료채무</em> 위반 시 채무불이행 또는 불법행위책임 발생</li>\n</ul>\n<h3 class=\"sec\">2. 의료과실의 개념과 판단기준</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 의료행위 중 <em>업무상 주의의무위반</em>(작위 또는 부작위) / 판단기준은 통상적 의료지식·기술을 갖춘 <em>'선량한 관리자의 주의의무'</em> 이행 여부</li>\n</ul>\n<h3 class=\"sec\">3. 책임 법리</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 과실책임주의</strong>: 민법 제390조(채무불이행) 및 제750조(불법행위) 적용 / 판례는 주로 <em>불법행위책임</em> 청구 / 원칙적 입증책임은 <em>환자</em>측</li>\n  <li><strong>(2) 입증책임의 완화</strong>\n    <ol class=\"num\">\n      <li><span class=\"n\">1</span><strong>과실의 추정</strong>: 전문지식 없는 일반인의 입증 곤란 고려 / 손해 발생 입증 시 의사의 과실을 추정하는 <em>'과실추정의 법리'</em> 적용</li>\n      <li><span class=\"n\">2</span><strong>인과관계의 추정</strong>: 의사의 과실 증명 및 다른 원인 개입 불가 증명 시, 의료인 측에서 반증하지 못하면 <em>인과관계 추정</em> (대법원 판례)</li>\n    </ol>\n  </li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "11-1", "title": "의료과실책임과 관련하여 '의사의 설명의무'에 대해서 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 수술·수혈·전신마취 등 중대한 위해 우려 시 중요사항 설명 및 서면 동의 의무(의료법 제24조의2) / 환자의 <em>자기결정권</em>에 대응하는 의무</li>\n</ul>\n<h3 class=\"sec\">2. 설명의무의 범위</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①진단명 <br>②필요성·방법·내용 <br>③의사 성명 <br>④예상 후유증·부작용 <br>⑤준수사항</li>\n</ul>\n<h3 class=\"sec\">3. 설명의무 위반의 효과</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 자기결정권 침해로 인한 위법행위 / 위자료 등 손해배상 청구 가능</li>\n  <li><strong>(1) 자기결정권 침해 위자료</strong>: 선택 기회 상실 입증으로 족함 (<em>인과관계 증명 불요</em>)</li>\n  <li><strong>(2) 위자료 이외 손해배상금</strong>: 설명이 제대로 이행되었다면 신체손해가 발생하지 않았으리라는 <em>인과관계 증명 필요</em></li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "12", "title": "징벌적 배상책임(Punitive Damage)에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 가해행위가 <em>악의적</em>인 경우 실제 손해액 외에 추가로 부과하는 배상금 / 제조물책임법 등에서 채택</li>\n</ul>\n<h3 class=\"sec\">2. 목적</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 가해자 제재 및 법 준수 강화 / 사고 재발 방지 및 억제 / 피해자 추가 보상 및 위로</li>\n</ul>\n<h3 class=\"sec\">3. 성립요건</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 가해행위의 <em>악의성</em> / 가해자의 <em>고의 또는 중과실</em> 필수</li>\n</ul>\n<h3 class=\"sec\">4. 법률 적용례</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제조물 책임법</strong>: 결함 인지 후 미조치로 중대 손해 발생 시 <em>3배</em> 이내 배상</li>\n  <li><strong>(2) 중대재해 처벌법</strong>: 고의·중과실로 안전보건의무 위반 시 <em>5배</em> 이하 배상</li>\n</ul>\n<h3 class=\"sec\">5. 배상책임보험에서 징벌적 배상책임 면책조항</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 일반 배상책임보험에선 <em>'보상하지 않는 손해'</em> / 특별약관 가입 시 예외적 보상 가능(예: 기업중대사고배상책임보험)</li>\n</ul>"}, {"tab_idx": 0, "tab_name": "① 민법·불법행위", "num": "13", "title": "'실화책임에 관한 법률'의 의의와 목적 및 적용범위 손해액 경감조항에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 실화책임에 관한 법률의 의의</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 실화자에게 <em>중대한 과실이 없는 경우(경과실)</em> 손해배상책임을 경감함 / 중과실 실화자는 경감 대상 아님</li>\n</ul>\n<h3 class=\"sec\">2. 실화책임법의 규정</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 목적(제1조)</strong>: 실화의 특수성을 고려하여 민법 제750조(일반불법행위) 등에 대한 <em>특례</em> 규정</li>\n  <li><strong>(2) 적용범위(제2조)</strong>: 실화로 인한 화재 중 <em>'연소(延燒)'</em>로 인한 부분에 한정하여 적용</li>\n  <li><strong>(3) 손해배상액의 경감(제3조)</strong>\n    <ul class=\"dot\">\n      <li><strong>내용</strong>: 중과실이 아닌 경우 배상의무자는 법원에 <em>책임액 경감 청구</em> 가능</li>\n      <li><strong>고려사정</strong>: <br>①화재 원인·규모 <br>②피해 대상·정도 <br>③연소 및 확대 원인 <br>④실화자의 방지 노력 <br>⑤경제상태 <br>⑥기타 사정</li>\n    </ul>\n  </li>\n</ul>\n<div class=\"box gold\"><strong>[참고] 민법 제765조와의 관계</strong>: 실화책임법은 민법 제765조(배상책임액의 경감청구)의 <em>특별법</em> 성격"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "14", "title": "법률상 손해배상금 산출 시 '일실수입(수익)'의 본질과 산정요소에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 노동능력 상실로 인해 <em>사고가 없었을 경우 얻게 되는 이익</em>의 상실분</li></ul>\n<h3 class=\"sec\">2. 일실수입의 본질</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 차액설(소득 상실설)</strong>: 사고 전후 <em>수입의 감소</em>만을 손해로 봄 / 소득 감소가 없으면 손해 미인정 (무직자 등 보호 미흡)</li>\n  <li><strong>(2) 평가설(노동능력 상실설)</strong>: <em>노동능력 상실 그 자체</em>를 손해로 봄 / 수입 감소 여부와 관계없이 능력 상실 시 손해 인정</li>\n  <li><strong>(3) 판례의 태도</strong>: 대체로 <em>평가설</em> 입장이나, 반드시 하나만 고집하지 않고 구체적 사정에 따라 합리적인 기대수익액 산정</li>\n</ul>\n<h3 class=\"sec\">3. 일실수입의 산정요소</h3>\n<ul class=\"dot\">\n  <li><strong>핵심 3요소</strong>: <br>①<em>소득</em> <br>②<em>가동기간</em> <br>③<em>노동능력 상실률</em></li>\n  <li><strong>조정 요소</strong>: <br>④생활비 공제 <br>⑤중간이자 공제 <br>⑥피해자 과실상계</li>\n</ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "14-1", "title": "사업소득자의 수입, 필요경비 등 객관적 자료가 없는 경우에 일실수익 산정방법 <span class=\"gichul\">2023기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 객관적·검증 가능한 자료로 산정함이 원칙 / 자영업자·프리랜서 등은 수입, 경비, 기여도 확인이 어려운 경우가 많음</li></ul>\n<h3 class=\"sec\">2. 객관적 자료가 없는 경우에 일실수익 산정방법</h3>\n<ul class=\"dot\">\n  <li><strong>대체고용비용</strong>: 업종, 규모, 경영실적 등을 참작 / 피해자와 비슷한 수준의 사람을 고용할 때의 <em>보수상당액(대체고용비)</em>을 산출하여 기초로 인정</li>\n  <li><strong>통계소득</strong>: 고용노동부 발간 <em>'고용형태별 근로실태조사보고서'</em>상의 통계소득을 피해자의 업종·경력에 맞춰 적용</li>\n  <li><strong>최저기준</strong>: 산출 소득액이 <em>도시 보통인부 임금</em>보다 적은 경우, 도시 보통인부 임금을 하한선으로 적용</li>\n</ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "14-2", "title": "외국인(합법체류자, 불법체류자)의 소득 산정기준에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 합법 체류자</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 국내 취업·체류 가능 기간은 <em>국내 소득</em> 기준 / 그 이후 기간은 본국에서 얻을 수 있는 수입 기준</li></ul>\n<h3 class=\"sec\">2. 불법 체류자</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 견해 대립 있으나 통상적인 취업 기간(사안별 결정)은 <em>국내 소득</em> 인정 / 그 이후는 본국 수입 기준</li></ul>\n<h3 class=\"sec\">3. 판례</h3>\n<ul class=\"dot\">\n  <li><strong>산정원칙</strong>: 예상 체류 기간 내 국내 수입 → 출국 후 본국 수입 기준 산정</li>\n  <li><strong>취업 가능 기간 고려요소</strong>: 입국 목적, 본인 의사, 체류자격 및 기간 연장 개연성, 취업 현황 등</li>\n  <li><strong>불법체류자 적용</strong>: 취업활동 자체가 사회질서에 반하여 무효가 아닌 이상, <em>불법체류자에게도 동일한 법리 적용</em></li>\n</ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "15", "title": "법률상 손해배상금 산출 시 '중간이자 공제'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 장래 지급할 손해배상금을 합의 시점에 일시금으로 줄 때, <em>이자 상당액을 미리 빼는 것</em></li></ul>\n<h3 class=\"sec\">2. 중간이자 공제 방법</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 호프만식</strong>: <em>단리</em> 계산 방식 / 법원에서 주로 사용 / 연간 호프만계수(향후치료비 등)와 월간 호프만계수(일실수입 등)가 있음</li>\n  <li><strong>(2) 라이프니츠식</strong>: <em>복리</em> 계산 방식 / 자동차보험 약관상 적용 / 호프만식보다 공제액이 많아 피해자에게 불리함</li>\n</ul>\n<h3 class=\"sec\">3. 중간이자 공제 대상</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 일실수입, 일실퇴직금, 향후치료비, 보조구비, 개호비 등</li></ul>\n<h3 class=\"sec\">4. 월 호프만 계수가 240을 넘는 경우 일실수입의 산정</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 과잉배상 방지 목적으로 <em>최대 240</em>까지만 적용 / 240 초과 적용 시 원금 이자만으로 매월 손해액을 넘어서기 때문</li></ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "16", "title": "손해배상금 산정시 배상의무자의 책임 제한사유에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>3대 제한사유</strong>: <br>① <em>기왕증 상계</em> <br>② <em>과실 상계</em> <br>③ <em>손익 상계</em></li></ul>\n<h3 class=\"sec\">2. 기왕증 상계</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 사고 전부터 있던 지병·질환·체질적 소인 / 기왕증이 손해 확대에 기여한 만큼 배상액에서 상계</li></ul>\n<h3 class=\"sec\">3. 과실상계</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 피해자의 <em>약한 부주의</em> 참작 / 가해자의 책임능력과 달리 <em>'사리변별능력'</em>만 있으면 됨(판례상 <em>만 7세 정도</em> 이상)</li></ul>\n<h3 class=\"sec\">4. 손익상계</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 사고로 인해 이익(이득)을 얻은 경우 이를 공제함 (<em>이득금지 원칙</em>) / 예: <em>생계비 공제</em>, 산재보험급여 공제 등</li></ul>\n<h3 class=\"sec\">5. 적용순서</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>기왕증 상계 → 과실상계 → 손익상계</em> 순으로 적용</li></ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "16-1", "title": "법률상 손해배상금 산출 시 '피해자 과실상계'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 손해배상금 산정 시 피해자의 과실 참작 / 가해자의 강력한 과실과 달리 신의칙상 요구되는 <em>'약한 부주의'</em>를 의미</li></ul>\n<h3 class=\"sec\">2. 법적근거</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 민법 제396조(채권자 과실 참작) 및 <em>제763조</em>(불법행위 준용)</li></ul>\n<h3 class=\"sec\">3. 과실능력</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 가해자의 '책임능력'과 달리 <em>'사리변별능력'</em>만 있으면 됨 / 통상 <em>만 7세 정도</em> 이상이면 인정(사안별 구체적 판단)</li></ul>\n<h3 class=\"sec\">4. 피해자측 과실</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 피해자 본인 외에 <em>동일시할 수 있는 제3자</em>의 과실도 포함 / 예: 만 7세 미만 아동 사고 시 <em>감독자(부모)의 감독 태만</em>을 과실로 참작</li></ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "16-2", "title": "법률상 손해배상금 산출 시 '손익상계'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 불법행위로 인해 손해와 동시에 <em>이득</em>을 얻은 경우, 공평의 관념상 그 이득을 공제함</li></ul>\n<h3 class=\"sec\">2. 손익상계의 요건</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①손해 발생의 <em>원인사실로부터 발생</em>할 것 <br>②불법행위와 <em>상당인과관계</em>가 있을 것 / 판례상 조의금 등 별개 원인에 의한 이득은 미공제</li></ul>\n<h3 class=\"sec\">3. 손익상계의 유형</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 생계비 공제</strong>: 사망 시 지출을 면하게 된 <em>생계비(소득의 1/3)</em> 공제</li>\n  <li><strong>(2) 재해보상금 공제</strong>: 사용자 배상책임 산정 시 산재보험급여(요양, 휴업, 장해, 유족급여 등) 공제</li>\n</ul>\n<h3 class=\"sec\">4. 과실상계와의 관계</h3>\n<ul class=\"dot\">\n  <li><strong>원칙</strong>: <em>과실상계 후 손익상계</em> 적용</li>\n  <li><strong>특례</strong>: 최근 대법원 전합 판결은 산재보험 구상금 산정 시 <em>'공제 후 과실상계'</em> 적용(단, 손해배상 산정의 일반 원칙인 '과실상계 후 손익상계' 자체가 바뀐 것은 아님)</li>\n</ul>"}, {"tab_idx": 1, "tab_name": "② 손해배상 산정", "num": "17", "title": "위자료에 대한 법률적 근거와 산정기준에 대하여 설명하시오 <span class=\"gichul\">2023기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 피해자의 <em>정신적 고통</em>에 대한 배상 / 법원의 자유재량 사항 / 통상 <em>1억원</em> 기준 산정</li></ul>\n<h3 class=\"sec\">2. 법률적 근거</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 민법 제751조</strong>: 타인의 신체·자유·명예를 해하거나 정신상 고통을 가한 자는 <em>재산 이외의 손해(위자료)</em> 배상 책임 / 정기금 지급 가능</li>\n  <li><strong>(2) 민법 제752조</strong>: 피해자 사망 시 <em>직계존속, 직계비속, 배우자</em>는 재산상 손해가 없어도 위자료 청구 가능</li>\n</ul>\n<h3 class=\"sec\">3. 위자료의 산정</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 피해 정도, 연령, 직업, 과실, <em>노동능력 상실률</em> 등 제반 사정 고려</li>\n  <li><strong>산출식</strong>:</li>\n</ul>\n<div class=\"formula\">1억원 × 노동능력상실률(%) × [1 - (피해자 과실 × 0.6)]</div>\n<ul class=\"dot\"><li><strong>특이사항</strong>: 위자료 산정 시 피해자 과실은 그대로 적용하지 않고 <em>60%</em>만 곱하여 경감 반영</li></ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "18", "title": "기초, 초과, 포괄배상책임 보험 및 DIC Policy에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 기초 배상책임보험 (Primary Liability Insurance)</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 손해를 <em>일차적</em>으로 보상 / 일반적인 배상책임보험(근재, 자동차, 생산물 등)</li></ul>\n<h3 class=\"sec\">2. 초과 배상책임보험 (Excess Liability Insurance)</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 기초 보험의 <em>보상한도를 초과</em>하는 손해를 보상</li></ul>\n<h3 class=\"sec\">3. 포괄 배상책임보험 (Umbrella Liability Insurance)</h3>\n<ul class=\"dot\">\n  <li><strong>의의</strong>: 기초 보험의 한도 초과분과 <em>부담보 위험</em>을 포괄 담보 / 개별 위험에 맞춘 <em>Tailor made policy</em></li>\n  <li><strong>기능</strong>: <br>①기초 보험 한도 <em>증액</em> <br>②미담보 위험 <em>보장</em> <br>③기초 보험 한도 소진 시 <em>기초 보험 역할</em> 수행</li>\n</ul>\n<h3 class=\"sec\">4. DIC (Difference in Condition) Policy</h3>\n<ul class=\"dot\">\n  <li><strong>의의</strong>: 기초 보험과 초과·포괄 보험 사이의 <em>담보 공백(사각지대)</em>을 보장</li>\n  <li><strong>공백 유형</strong>\n    <ol class=\"num\">\n      <li><span class=\"n\">1</span><strong>책임법리 차이</strong>: 기초(무과실) vs 포괄(과실) 책임 적용 시, 무과실 사고 발생 시의 공백 담보</li>\n      <li><span class=\"n\">2</span><strong>담보범위 차이</strong>: 주로 포괄 보험의 <em>자기부담금(SIR)</em> 등으로 인해 발생하는 공백 담보</li>\n    </ol>\n  </li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "19", "title": "손해사고기준 증권(Occurrence basis policy)에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>보험기간 중 발생한 사고</em>를 담보 기준으로 함 / 사고가 기간 내 발생했다면 배상청구 시점과 관계없이 보상 가능</li></ul>\n<h3 class=\"sec\">2. 적용대상</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 일반적인 배상책임보험 / <em>국문 영업배상책임보험</em>이 대표적</li></ul>\n<h3 class=\"sec\">3. 문제점</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 급격한 사고는 일자가 명확하나, <em>장기축적사고(누적·반복적 사고)</em>의 경우 사고 발생일자 특정 및 담보 여부 논란 발생 가능</li></ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "20", "title": "배상청구기준증권(Claim-made basis Policy)에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 보험기간 중 피해자가 피보험자에게 <em>최초로 배상청구한 날짜</em>를 기준으로 담보 결정 / 기간 내 사고라도 기간 종료 후 청구 시 보상 불가</li></ul>\n<h3 class=\"sec\">2. 적용대상</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 잠재기간이 긴 <em>장기축적 사고</em>에 유용 / 전문인배상(의사 등), 생산물배상, 환경배상책임보험 등</li></ul>\n<h3 class=\"sec\">3. 소급담보일자 (R/D : Retroactive Date)</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의의</strong>: 보험기간 이전 사고의 담보 범위를 특정 일자로 제한하는 것 / 증권상 R/D란에 기재 / 최초 계약 시 시작일과 같고 갱신 시 최초 시작일로 설정함</li>\n  <li><strong>(2) 기능</strong>: 보험기간 이전 사고에 대한 <em>보험자의 위험인수 범위 조정</em></li>\n</ul>\n<h3 class=\"sec\">4. 보고 연장기간(ERP : Extended Reporting Period)</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의의</strong>: 만기 임박 사고 등 불가피한 사유로 청구하지 못한 경우를 위해 <em>사고 보고 기간을 연장</em>해주는 제도</li>\n  <li><strong>(2) 적용 조건</strong>: <br>①미납 외 해지/비갱신 시 <br>②R/D를 늦춘 보험으로 갱신/대체 시 <br>③손해사고기준 증권으로 대체 시</li>\n  <li><strong>(3) 종류</strong>\n    <ol class=\"num\">\n      <li><span class=\"n\">1</span><strong>단기 자동 보고연장기간(Mini tail)</strong>: 만기일 후 <em>60일</em> 이내 청구 시 담보</li>\n      <li><span class=\"n\">2</span><strong>중기 자동 보고연장기간(Mid tail)</strong>: 만기 후 60일 내 사고 통보 후 <em>5년</em> 이내 청구 시 담보</li>\n      <li><span class=\"n\">3</span><strong>선택 보고연장기간(Full tail)</strong>: 만기 후 60일 내 신청 및 <em>추가보험료(200% 이내)</em> 납부 시 <em>기간 제한 없이</em> 담보</li>\n    </ol>\n  </li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "21", "title": "배상책임보험의 보상한도액(L.O.L)에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 보험자의 책임을 제한하고 보험료를 산출하는 기준 / 계약자의 재정 상태에 따라 결정</li></ul>\n<h3 class=\"sec\">2. 보상한도 설정 방법</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 분할 보상한도(Split Limit)</strong>\n    <ul class=\"dot\">\n      <li><strong>내용</strong>: 대인(BI)과 대물(PD) 한도를 별도로 설정</li>\n      <li><strong>방식</strong>: <br>① 피해자 <em>1인당(any one person)</em> <br>② <em>1사고당(any one occurrence)</em> 한도를 정하며, 두 방식을 혼용하기도 함</li>\n    </ul>\n  </li>\n  <li><strong>(2) 포괄 단일 보상한도(CSL : Combined Single Limit)</strong>\n    <ul class=\"dot\"><li><strong>내용</strong>: 신체손해와 재물손해를 구분하지 않고 <em>하나의 통합 한도</em> 내에서 보상</li></ul>\n  </li>\n  <li><strong>(3) 총 보상한도(Aggregate Limit)</strong>\n    <ul class=\"dot\"><li><strong>내용</strong>: 보험기간 중 발생하는 모든 보험금을 차감해 나가는 방식 / 한도 소진 시 계약 소멸 / 총 한도 내에서 1인당·1사고당 한도 병행 설정 가능</li></ul>\n  </li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "22", "title": "자기부담금(Deductible)의 개념과 취지, 국문 영업배상책임보험과 C.G.L Policy의 지급보험금 산정에서 자기부담금 적용방법 <span class=\"gichul\">2025기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 발생 손해액 중 <em>피보험자 본인이 부담</em>하는 금액 / 사고 규모와 빈도에 따라 선택 결정</li></ul>\n<h3 class=\"sec\">2. 취지</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>① 보험료 부담 경감 <br>② 경미 사고의 보상 처리 사무 번잡 회피 <br>③ 피보험자의 <em>적극적 위험관리 도모</em>(사고 예방 및 손해 경감)</li></ul>\n<h3 class=\"sec\">3. 국문 영업배상책임보험과 영문 영업배상책임보험(C.G.L Policy)의 비교</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 국문 영업배상책임보험</strong>\n    <ul class=\"dot\">\n      <li><strong>원칙</strong>: 손해액에서 자기부담금을 먼저 뺀 후, 보상한도액을 한도로 지급</li>\n    </ul>\n  </li>\n</ul>\n<div class=\"formula\">지급보험금 = (손해액 - 자기부담금) ≤ 보상한도액</div>\n<ul class=\"dot\">\n  <li><strong>(2) 영문 영업배상책임보험(C.G.L Policy)</strong>\n    <ul class=\"dot\">\n      <li><strong>원칙</strong>: 보상한도액 자체에서 자기부담금을 공제한 금액을 실질적 한도로 봄</li>\n    </ul>\n  </li>\n</ul>\n<div class=\"formula\">지급보험금 = (손해액 - 자기부담금) ≤ (보상한도액 - 자기부담금)"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "23", "title": "국문 영업배상책임보험에서 보상하는 비용에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 손해방지비용</strong>: 사고 발생 후 손해 확대 방지·경감을 위해 지출한 비용 / 효과 여부 불문 인정 / <em>보상한도액 초과 시에도 전액 보상</em> (예방비용과 구별)</li>\n  <li><strong>2. 대위권 보전비용</strong>: 제3자에 대한 손해배상청구권 보전을 위한 비용 (예: 가해자 재산 가압류 비용 등)</li>\n  <li><strong>3. 협력비용</strong>: 보험자의 요구에 따르기 위해 지출한 비용 / <em>보상한도액 초과 시에도 보상</em></li>\n  <li><strong>4. 소송비용</strong>: 배상책임 사고 관련 <em>민사소송비용</em>(중재, 조정, 화해 포함) / 형사소송비용은 제외</li>\n  <li><strong>5. 공탁보증보험료</strong>: 책임 경감을 위해 법원에 공탁 시 발생하는 보증보험료 / <em>보상한도액 내에서만 보상</em></li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "24", "title": "상법 제724조 제2항의 '피해자 직접청구권'에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 가해자(피보험자)의 사고접수 거부 시 등 피해자가 <em>보험사에 직접 보험금을 청구</em>하는 권리</li>\n  <li><strong>2. 법적 근거</strong>: 상법 제724조 제2항 (보험금액 한도 내 직접 보상 청구 가능)</li>\n</ul>\n<h3 class=\"sec\">3. 법적 성질</h3>\n<ul class=\"dot\">\n  <li><strong>손해배상 청구권설</strong>: 보험자가 배상책임을 병존적 인수 / 소멸시효 <em>3년/10년</em> (<em>판례의 입장</em>)</li>\n  <li><strong>보험금 청구권설</strong>: 보상을 약정한 것으로 간주 / 소멸시효 상법상 <em>3년</em></li>\n</ul>\n<h3 class=\"sec\">4. 보험자의 항변 사유</h3>\n<ul class=\"dot\">\n  <li><strong>피보험자의 항변</strong>: 과실상계 등 피보험자가 피해자에게 가지는 항변권 행사 가능</li>\n  <li><strong>보험자의 항변</strong>: 면책사유 등 보험자가 피보험자에게 가지는 항변권으로 피해자에게 대항 가능</li>\n</ul>\n<h3 class=\"sec\">5. 의무</h3>\n<ul class=\"dot\">\n  <li><strong>보험자</strong>: 직접청구 접수 시 지체 없이 피보험자에게 통지</li>\n  <li><strong>피보험자</strong>: 증거확보, 권리보전 등 협조 의무 (불이행 시 늘어난 손해 부보상)</li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "24-1", "title": "피해자가 보험금 직접청구권을 행사할 때에 약관에서 규정하고 있는 보험회사의 권리와 의무 <span class=\"gichul\">2024기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>상법 제724조 2항 및 국문 영업배상책임보험 보통약관 제12조에 근거 / 판례는 <em>'손해배상청구권설'</em> 입장</li></ul>\n<h3 class=\"sec\">2. 약관규정 (영업배상 제12조)</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1</span><strong>한도 및 항변</strong>: 지급책임 금액 한도 내 직접 청구 가능 / 피보험자가 가지는 항변으로 피해자에게 대항 가능</li>\n  <li><span class=\"n\">2</span><strong>통지 및 서류제출</strong>: 청구 접수 시 피보험자에게 지체 없이 통지 / 회사의 요구 시 피보험자의 증거 제출·출석 협조 의무</li>\n  <li><span class=\"n\">3</span><strong>대리 해결</strong>: 회사가 필요 시 피보험자를 대신해 비용을 들여 해결 가능 / 피보험자의 협력 의무</li>\n  <li><span class=\"n\">4</span><strong>협력의무 위반</strong>: 정당한 이유 없이 협조하지 않을 경우, 그로 인해 <em>늘어난 손해</em>는 보상하지 않음</li>\n</ol>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "25", "title": "보험계약자와 피보험자의 '사고발생 통지의무'와 '배상청구사실 통지의무'에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 상법</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제657조(사고발생 통지)</strong>: 사고 발생을 안 때 <em>지체 없이</em> 통지 발송 / 의무 해태로 손해 증가 시 <em>증가된 손해 부보상</em></li>\n  <li><strong>(2) 제722조(배상청구사실 통지)</strong>: 제3자로부터 청구 받은 때 <em>지체 없이</em> 통지 발송 / 의무 게을리하여 손해 증가 시 <em>증가된 손해 부보상</em> (단, 사고발생 통지를 이미 한 경우는 제외)</li>\n</ul>\n<h3 class=\"sec\">2. 국문 영업배상책임보험약관상 규정</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 알릴 내용</strong>: <br>①사고 일시·장소·피해자 정보·상황·증인 <br>②손해배상 청구 접수 <br>③손해배상 <em>소송 제기</em></li>\n  <li><strong>(2) 위반 시 효과</strong>: 통지 해태로 증가된 손해 부보상 / 특히 <em>소송 통지 게을리 시 소송비용·변호사비용 부보상</em></li>\n  <li><strong>(3) 단서</strong>: 상법 제657조에 따라 사고 발생을 알린 경우, 손해배상금·방어비용·공탁보증보험료는 한도 내 보상</li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "26", "title": "배상책임보험의 중복보험 시 '보험금 분담'에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 동일 사고에 대해 2개 이상 보험 존재 시, 지급보험금 합계가 손해액을 초과할 경우 각 보험자가 <em>보험금을 안분</em>하여 지급하는 것 (영문명: Other insurance clause)</li></ul>\n<h3 class=\"sec\">2. 보험금 분담방식의 유형</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 독립책임액 분담방식</strong>: 타 보험이 없다고 가정 시 각자가 줄 금액(<em>독립책임액</em>)을 산출한 뒤, 그 비율대로 분담 (<em>국문 약관 방식</em>)</li>\n  <li><strong>(2) 보험가입금액 분담방식</strong>: 각 보험의 <em>보상한도액(가입금액)</em> 합계 중 각 한도액이 차지하는 비율대로 분담 (<em>상법 제725조의 2</em>)</li>\n  <li><strong>(3) 균등액 분담방식</strong>: 낮은 한도의 보험이 소진될 때까지 <em>똑같은 금액</em>을 순차 분담 (조건 동일 시 적용)</li>\n  <li><strong>(4) 초과액 분담방식</strong>: 다른 보험(<em>기초보험</em>)에서 먼저 보상받은 후, 남은 <em>초과 손해</em>를 지급하는 방식</li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "26-1", "title": "'수개의 책임보험'에 대한 상법 규정과 국문 영업배상책임보험 보통약관의 보험금 분담조항 <span class=\"gichul\">2022기출</span>", "body": "<h3 class=\"sec\">1. 상법의 규정</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 상법 제725조의 2(수개의 책임보험)</strong>: 동일 사고에 대해 수개의 책임보험 체결 시 보험금 총액이 손해배상액을 초과하면 <em>중복보험 규정(제672조, 제673조) 준용</em></li>\n  <li><strong>(2) 상법 제672조(가입금액 안분방식)</strong>: 중복보험 시 각 보험자는 한도 내 연대책임을 지며, 보상책임은 각자의 <em>보험금액(보상한도) 비율</em>에 따름</li>\n  <li><strong>(3) 상법 제673조(권리포기)</strong>: 보험자 1인에 대한 권리 포기는 <em>다른 보험자의 권리·의무에 영향을 미치지 않음</em></li>\n</ul>\n<h3 class=\"sec\">2. 국문 영업배상책임보험 보통약관상 보험금 분담조항</h3>\n<ul class=\"dot\">\n  <li><strong>분담방식</strong>: 타 계약이 없는 것으로 가정하여 산출한 보상책임액 합계가 손해액 초과 시 <em>독립책임액 안분방식</em> 적용</li>\n</ul>\n<div class=\"formula\">손해액 × (이 계약의 독립책임액 / 독립책임액의 합계액)</div>\n<ul class=\"dot\">\n  <li><strong>의무보험 관계</strong>: 이 계약이 임의보험이고 의무보험이 따로 있다면, <em>의무보험 보상액을 차감한 금액</em>을 손해액으로 간주하여 분담액 결정</li>\n  <li><strong>포기 시 처리</strong>: 타 계약 청구 포기 시에도 회사의 지급보험금 결정에는 영향 없음</li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "26-2", "title": "국문 영업배상책임보험 보통약관의 '의무보험과의 관계 및 보험금 분담조항' <span class=\"gichul\">2025기출</span>", "body": "<h3 class=\"sec\">1. 보통약관상 의무보험과의 관계 (제9조)</h3>\n<ul class=\"dot\">\n  <li><strong>초과액 보상</strong>: 의무보험에서 보상하는 금액을 <em>초과할 때에 한하여 그 초과액</em>만 보상</li>\n  <li><strong>의무보험의 정의</strong>: 법률에 따라 의무 가입해야 하는 보험 및 공제계약 포함</li>\n  <li><strong>미가입 시 처리</strong>: 피보험자가 의무보험 미가입 시에도 <em>가입했더라면 보상받았을 금액</em>을 차감하고 보상</li>\n</ul>\n<h3 class=\"sec\">2. 보통약관상 보험금 분담조항 (제10조)</h3>\n<ul class=\"dot\">\n  <li><strong>독립책임액 분담</strong>: 동일 위험 보장 계약이 여럿일 때 <em>독립책임액 안분방식</em>에 따라 보상</li>\n</ul>\n<div class=\"formula\">손해액 × (이 계약의 독립책임액 / 독립책임액의 합계액)</div>\n<ul class=\"dot\">\n  <li><strong>임의보험의 순위</strong>: 의무보험이 아닌 경우, 다른 의무보험 보상액을 뺀 금액을 손해액으로 보아 계산</li>\n  <li><strong>권리포기</strong>: 타 계약에 대한 청구 포기는 회사의 보험금 결정에 영향 미치지 않음</li>\n</ul>"}, {"tab_idx": 2, "tab_name": "③ 배상책임보험 기초", "num": "27", "title": "상법 제682조의 '보험자의 대위권'에 대하여 설명하시오 <span class=\"gichul\">2021기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 제3자의 행위로 발생한 손해에 대해 보험금을 지급한 보험자가 피보험자의 권리를 취득하는 것(<em>청구권 대위</em>) / <em>이득금지의 원칙</em> 실현 수단</li></ul>\n<h3 class=\"sec\">2. 요건</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제3자의 행위에 의한 손해</strong>: 타인에 의한 사고여야 함 / 단, <em>생계를 같이하는 가족</em>은 원칙적 제외</li>\n  <li><strong>(2) 보험금의 지급</strong>: 보험금의 전부 또는 일부 지급 시 발생</li>\n</ul>\n<h3 class=\"sec\">3. 효과</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 권리 취득</strong>: 별도 절차 없이 보험자에게 당연 이전</li>\n  <li><strong>(2) 권리행사 범위</strong>: 기존 피보험자의 권리를 그대로 승계 / 제3자는 보험자에게 항변 가능 / 소멸시효 유지</li>\n  <li><strong>(3) 대위권 보전의무</strong>: 피보험자는 권리 보전을 위해 협조할 의무가 있음 / 조치 비용은 <em>'대위권 보전비용'</em>으로 보상</li>\n</ul>\n<h3 class=\"sec\">4. 대위권 행사의 제한</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 피보험자 권리 우선</strong>: 일부 지급 시 피보험자의 권리를 침해하지 않는 범위 내에서만 행사 가능</li>\n  <li><strong>(2) 가족 대위 제한</strong>: 생계를 같이하는 가족에겐 행사 불가 / 단, <em>가족의 고의</em> 사고 시에는 행사 가능</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "28", "title": "영업배상책임보험 시설소유(관리)자 특별약관의 담보위험과 책임법리 <span class=\"gichul\">2023약술기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 시설의 <em>설치·보존상 하자</em> 또는 <em>업무활동</em> 중 배상책임 보장 / 국문 영업배상의 가장 기본이 되는 특약</li></ul>\n<h3 class=\"sec\">2. 담보위험</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 시설의 설치·보존상 하자</strong>: 피보험자가 소유·사용·관리하는 시설(부동산, 동산 포함)의 하자로 인한 사고</li>\n  <li><strong>(2) 업무 수행상의 과실</strong>: 영업 시설 용도에 따른 업무 중 발생한 사고 (예: 음식점 직원의 서빙 중 실수)</li>\n</ul>\n<h3 class=\"sec\">3. 책임법리</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 시설 하자 관련</strong>: <em>민법 제758조(공작물 책임)</em> 근거 / 점유자의 1차 책임 및 소유자의 2차 무과실 책임</li>\n  <li><strong>(2) 업무 과실 관련</strong>: <em>민법 제750조(일반불법행위)</em> 및 <em>제756조(사용자 책임)</em> 근거 / 종업원 과실 시 사업주의 사용자 책임과 종업원 본인의 불법행위 책임 발생</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "29", "title": "영업배상책임보험 시설소유(관리)자 특별약관의 구내치료비 추가특별약관에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 시설 구내 사고 중 <em>피보험자의 법률상 배상책임이 없는 경우</em> 치료비 보장 / 분쟁 방지, 이미지 관리, 신속 처리 목적</li></ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 구내 발생 제3자 신체장해 중 <em>법률상 배상책임 없는 사고</em>의 치료비</li></ul>\n<h3 class=\"sec\">3. 치료비 항목</h3>\n<ul class=\"dot\"><li><strong>내용</strong>: 응급처치, 수술, 검사, 치과보철, 구급차, 입원(기준병실), 간호, 장례비, 한방치료(건강보험 적용대상) 포함</li></ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①사고 후 1년 경과 치료비 <br>②<em>법률상 배상책임 있는 치료비</em> <br>③시설 공사 업무 종사자 <br>④피보험자·임차인 등 상주자 및 근로자 <br>⑤운동경기·시합 참가 중 사고 <br>⑥타 법률(건강보험, 산재 등) 보상 가능 손해</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "29-1", "title": "국문 영업배상책임보험의 구내치료비 추가 특별약관과 영문 영업배상책임보험의 Medical Payments 담보와 비교하여 설명하시오", "body": "<h3 class=\"sec\">1. 담보위험</h3>\n<ul class=\"dot\">\n  <li><strong>국문 구내치료비</strong>: 시설 구내 사고 + <em>배상책임 없는 경우</em> 보상</li>\n  <li><strong>영문 Medical Payments</strong>: 담보지역 사고 + 제3자 치료비 보상</li>\n</ul>\n<h3 class=\"sec\">2. 담보의 비교</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 배상책임여부</strong>: 국문(배상책임 없을 때만 보상) vs 영문(<em>책임 유무 불문</em> 보상)</li>\n  <li><strong>(2) 사고장소</strong>: 국문(<em>구내</em> 한정) vs 영문(사업활동 관련 시 <em>구외</em>도 가능)</li>\n  <li><strong>(3) 진단서 제출</strong>: 국문(특별 제한 없음) vs 영문(<em>보험사 지정 의사</em> 진단서 요건)</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "30", "title": "영업배상책임보험 시설소유(관리)자 특별약관의 '비행 추가 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 면책사항인 전문직 업무행위 중 <em>이용사·미용사의 업무상 과실</em> 배상책임을 예외적으로 보장</li></ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 구내 업무 중 타인에게 신체장해를 입힌 우연한 배상책임 사고</li></ul>\n<h3 class=\"sec\">3. 보상하지 않는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①법령 금지 행위·도구 사용 <br>②<em>불법 고용 근로자</em>의 행위 <br>③<em>성형·점 제거</em> 등 의료 행위 <br>④머리칼 제거용 X-ray 등 사용 <br>⑤<em>2개월 미만 실습자</em>의 독자적 파마기 사용 <br>⑥가연성 빗·샴푸 사고</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "31", "title": "영업배상책임보험 '도급업자 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 수급인의 <em>작업 수행</em> 또는 작업용 시설로 인한 타인의 신체·재물손해 보장 / 민법상 <em>도급</em>(일의 완성 + 보수 지급) 계약 관계 전제</li></ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 증권상 기재된 <em>작업의 수행</em> 또는 작업 관련 시설로 인한 우연한 사고 / 법률상 손해배상금 및 비용손해 보상</li></ul>\n<h3 class=\"sec\">3. 보상하지 아니하는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①하수급인(수급인의 수급인)의 작업(단, 승인 후 보험료 납입 시 등은 예외) <br>②하수급인 근로자의 신체장해 <br>③<em>공사 종료·인도 후</em> 사고 <br>④<em>지하 매설물</em> 및 그로 인한 파생 손해 <br>⑤전체 공사 중 타 작업 참여 근로자의 신체장해</li>\n</ul>\n<h3 class=\"sec\">4. 추가 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 일부 공사 추가 특약</strong>: 면책사항임에도 불구하고 <em>전체 공사 참여 타 근로자</em>에 대한 배상책임 보장</li>\n  <li><strong>(2) 운송위험 추가 특약</strong>: 자동차 화물 운송 중 <em>상하역 작업</em>으로 인한 배상책임 담보</li>\n  <li><strong>(3) 폭발, 붕괴 및 지하 매설물 손해 추가 특약</strong>: 면책사항인 <em>지하 매설물, 폭발, 토사 붕괴·진동</em> 등으로 인한 재물손해 보장</li>\n</ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "31-1", "title": "영업배상책임보험의 '시설소유자(관리)자 특별약관'과 '도급업자 특별약관'을 비교하여 설명하시오", "body": "<table class=\"t\">\n  <thead><tr><th>구분</th><th>시설소유자 특약</th><th>도급업자 특약</th></tr></thead>\n  <tbody>\n    <tr><td>보상하는 손해</td><td>시설 및 시설 용도에 따른 <em>업무 수행</em> 중 사고</td><td><em>작업의 수행</em> 및 작업 관련 시설로 인한 사고</td></tr>\n    <tr><td>사고장소</td><td><em>완성된 시설</em>(사업장 구내 등)에서 발생한 사고</td><td>신축·철거·수리 등 <em>진행 중인 작업현장</em>에서 발생한 사고</td></tr>\n    <tr><td>보험기간</td><td>통상 <em>1년</em> 연간 계약</td><td>공사 기간에 맞춘 <em>단기 계약</em> 또는 전체 현장을 포괄하는 연간 계약</td></tr>\n    <tr><td>가입대상</td><td>해당 시설의 소유자, 관리자, 점유자</td><td>공사를 수주하여 수행하는 <em>도급업자(수급인)</em></td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "32", "title": "영업배상책임보험 '발주자 미필적 배상책임 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 도급인(발주자)의 도급·지시상 <em>감독 부주의</em>로 인한 배상책임 담보 / 수급인이 도급인을 피보험자로 가입하는 <em>'타인을 위한 보험'</em> 성격</li></ul>\n<h3 class=\"sec\">2. 법적근거</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>민법 제757조</em> (도급인의 책임) / 원칙적 수급인 부담이나, 도급인에게 도급·지시에 관한 <em>중과실</em>이 있을 때 예외적 책임 인정</li></ul>\n<h3 class=\"sec\">3. '노무도급'의 책임관계</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 실질적 관리·감독 하의 업무 수행 시 <em>민법 제756조(사용자 책임)</em> 적용 / 도급이 아닌 사용관계로 보아 도급인에게 책임 부과</li></ul>\n<h3 class=\"sec\">4. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 도급인의 <em>감독 부주의</em>로 생긴 우연한 사고에 대한 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">5. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①도급인·수급인 소속 <em>근로자의 신체장해</em> <br>②작업 종료·인도 후 사고 <br>③폭발로 인한 재물손해 <br>④지하자원 손해</li></ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "34", "title": "영업배상책임보험 '임상시험 배상책임 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 임상시험 참여로 인해 시험 대상자(피험자)에게 발생한 사망·장해·질병 등에 대한 법률상 배상책임 보장</li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 보험가입대상</strong>: 제약회사, 병원, 연구기관</li>\n  <li><strong>3. 담보기준</strong>: <em>배상청구기준증권(Claims-made)</em> / R/D(소급담보일) 이후 사고 + 보험기간 내 최초 배상청구 시 보상</li>\n  <li><strong>4. 보상하는 손해</strong>: 임상시험용 의약품으로 인한 피험자의 신체 사고 배상책임 및 비용손해</li>\n</ul>\n<h3 class=\"sec\">5. 보상의 전제조건</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>약사법 제반 사항 준수</em> / 임상시험계획서 및 계획서 준수 / 위반 시 원칙적 면책 (사고와 무관함 입증 시 보상)</li></ul>\n<h3 class=\"sec\">6. 서류작성 및 동의서 확보 의무</h3>\n<ul class=\"dot\"><li>관련 기록 철저 작성·유지 및 <em>임상시험동의서 확보</em> 필수</li></ul>\n<h3 class=\"sec\">7. 보상하지 아니하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①계획서 외 의약품·식음료 손해(단, 비교 임상 대조약은 보상) <br>②피험자 외의 사람 <br>③<em>동의서를 받지 않은 피험자</em> <br>④동물시험과 동질성 없는 의약품 <br>⑤허가받지 않은 의약품</li></ul>\n<h3 class=\"sec\">8. 보험금 분담조항</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>기초 보험</em>으로서 타 보험에 우선 보상 / 타 보험도 기초 보험인 경우 <em>독립책임액 비례분담</em></li></ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "35", "title": "국문 영업배상책임보험 '오염사고 추가 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 일반 특약에서 면책인 오염사고를 별도 보험료로 보장 / <em>급격한 사고</em>만 담보하며 장기축적사고(서서히 발생)는 제외</li></ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 시설 및 업무와 관련해 <em>급격히 발생</em>한 오염사고로 인한 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">3. 보상한도의 특칙</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 손해배상금과 <em>오염제거비용</em> 합계액을 한도 내 보상 / 배상책임을 수반하지 않는 <em>오염제거비용</em>도 한도 내 보상</li></ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①배출시설의 <em>통상적 배수·배기</em> <br>②서서히, 계속적, 반복적으로 발생한 <em>누적적 오염사고</em> 및 제거비용</li></ul>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "35-1", "title": "국문 영업배상책임보험 '오염사고 추가 특별약관'과 '환경책임보험'을 비교하여 설명하시오", "body": "<table class=\"t\">\n  <thead><tr><th>구분</th><th>오염사고 특약</th><th>환경책임보험</th></tr></thead>\n  <tbody>\n    <tr><td>보험사고 개념</td><td><em>급격한 사고</em>만 담보 (점진적 오염 면책)</td><td>급격한 사고 + <em>점진적·누적적 오염(장기축적사고)</em> 포함</td></tr>\n    <tr><td>담보기준</td><td>손해사고기준(Occurrence)</td><td>배상청구기준(Claims-made)</td></tr>\n    <tr><td>책임법리</td><td>과실책임주의</td><td>환경오염피해구제법에 따른 <em>무과실책임주의</em></td></tr>\n    <tr><td>가입강제여부</td><td>계약자가 선택하는 <em>임의보험</em></td><td>특정시설에 강제되는 <em>의무보험</em></td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 3, "tab_name": "④ 특별약관 I", "num": "36", "title": "국문 영업배상책임보험에 규정되어 있는 특별약관에 대하여 각각 설명하시오", "body": "<h3 class=\"sec\">1. 일부공사 추가 특별약관 (도급업자 특약)</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 전체 공사의 일부 수행 시, 면책사항인 <em>'타 작업 참여 근로자'</em>에 대한 배상책임을 예외적으로 보장 / 단, 피보험자 본인의 근로자는 여전히 보상 제외</li></ul>\n<h3 class=\"sec\">2. 신입생 추가 특별약관 (학교경영자 특약)</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>입학식 이전</em> 학교 행사 중 발생한 신입생 치료비 보장 (배상책임 없는 사고 포함) / 학교 측 인솔 필수 / 이동 중 사고는 제외 / 등록금 납입 완료자 대상</li></ul>\n<h3 class=\"sec\">3. 교차배상책임 특별약관 (Cross liability clause)</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 공동 피보험자가 2인 이상일 때 <em>상호 간의 배상책임</em> 담보 / 각 피보험자에게 <em>보험이 각각 체결된 것으로 간주</em> / 단, 보상한도액은 증권상 금액을 초과할 수 없음</li></ul>"}, {"tab_idx": 4, "tab_name": "⑤ 특별약관 II", "num": "37", "title": "일상생활 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 주택의 소유·사용·관리 및 <em>일상생활 중</em> 타인에게 입힌 법률상 배상책임 담보 / 장기 인보험의 특약 형태로 판매</li></ul>\n<h3 class=\"sec\">2. 일상생활 배상책임보험의 종류</h3>\n<ul class=\"dot\"><li>①일반 일배책 <br>②가족 일배책 <br>③자녀 배상책임</li></ul>\n<h3 class=\"sec\">3. 피보험자</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 일상생활</strong>: 기명피보험자 및 동거 배우자</li>\n  <li><strong>(2) 가족 일상생활</strong>: 기명피보험자, 배우자, <em>생계를 같이하는 동거 친족</em>(8촌 이내 혈족 등), <em>생계를 같이하는 별거 중 미혼 자녀</em></li>\n  <li><strong>(3) 자녀 배상책임</strong>: 기명피보험자 및 법정 감독의무자</li>\n</ul>\n<h3 class=\"sec\">4. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①보험증권에 기재된 <em>주택</em>의 소유·사용·관리로 인한 사고 <br>②피보험자의 <em>일상생활</em>에 기인한 사고 / 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">5. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①<em>직무 수행</em> 중 사고 <br>②<em>세대 같이하는 친족</em>에 대한 배상책임 <br>③심신상실 <br>④폭행·구타 <br>⑤항공기·선박·차량·총기 관련 사고 <br>⑥폭력행위</li></ul>"}, {"tab_idx": 4, "tab_name": "⑤ 특별약관 II", "num": "38", "title": "'생산물 배상책임보험'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>생산물의 결함으로 소비자 등 제3자에게 입힌 배상책임 보상 / 국문·영문 약관(I)은 <em>손해사고기준</em>, (II)는 <em>배상청구기준</em></li></ul>\n<h3 class=\"sec\">2. 생산물의 구분</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제조물(Product)</strong>: 제조·가공된 <em>동산</em> (1차 농수산물 제외, 가공 시 포함)</li>\n  <li><strong>(2) 완성작업(Completed Operation)</strong>: 무형의 <em>작업 또는 서비스</em>(예: 정수기·승강기 설치 및 보수 업무)</li>\n</ul>\n<h3 class=\"sec\">3. 법적 근거 및 책임법리</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 제조물</strong>: <em>제조물책임법</em> 근거 / <em>결함책임주의(무과실책임)</em> 적용</li>\n  <li><strong>(2) 완성작업위험</strong>: <em>민법</em> 근거 / <em>과실책임주의</em> 적용 (업무상 과실 인정 필요)</li>\n</ul>\n<h3 class=\"sec\">4. 결함의 유형</h3>\n<ul class=\"dot\"><li>①<em>제조상</em>(의도와 다른 제조) <br>②<em>설계상</em>(대체설계 미채용) <br>③<em>표시상</em>(설명·경고 미비) 결함</li></ul>\n<h3 class=\"sec\">5. 피보험자</h3>\n<ul class=\"dot\"><li>제조업자, 수입업자, 표시상의 제조업자, 공급업자(제조업자 불명 시 등), 시설물 설치·보수업자</li></ul>\n<h3 class=\"sec\">6. 보상하는 손해</h3>\n<ul class=\"dot\"><li>생산물이 <em>타인에게 양도된 후</em> 발생한 사고에 대한 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">7. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①고의·중과실 법령 위반 제조물 <br>②환경오염 <br>③고유의 흠·마모 <br>④<em>생산물 자체의 손해</em> <br>⑤결함 생산물 <em>회수(리콜)·검사·수리비용</em></li></ul>"}, {"tab_idx": 4, "tab_name": "⑤ 특별약관 II", "num": "38-1", "title": "생산물 배상책임보험의 '판매인 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 생산물 판매업자(도·소매업자)를 <em>피보험자로 추가(Additional Insured)</em>하여 담보 / 판매인에게 예외적으로 발생할 수 있는 배상책임 대비</li></ul>\n<h3 class=\"sec\">2. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①승인되지 않은 보증서 관련 손해 <br>②판매인이 <em>물리적·화학적 형태 변경</em> 시 <br>③<em>재포장</em>으로 인한 손해 (단, 제조업자 지시에 따른 검사·전시 목적의 단순 재포장은 보상) <br>④전시·설치·수리 작업 중 사고 <br>⑤판매인이 임의로 <em>상표 부착·교체</em> 시</li></ul>"}, {"tab_idx": 4, "tab_name": "⑤ 특별약관 II", "num": "39", "title": "전문인 배상책임보험(Professional Liability)에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 전문 업무 수행 중 <em>부주의, 태만, 실수</em>로 인한 법률상 배상책임 보장 / 가해자의 직업보다 <em>업무 영역의 전문성</em>이 판단 기준</li></ul>\n<h3 class=\"sec\">2. 담보하는 위험</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 비행 배상책임(Malpractice)</strong>: <em>사람의 신체</em> 관련 전문직 (의사, 약사, 미용사 등)</li>\n  <li><strong>(2) 전문직업 하자(Error &amp; Omission)</strong>: <em>신체 이외</em>의 전문직 (변호사, 회계사, 설계사 등)</li>\n</ul>\n<h3 class=\"sec\">3. 담보기준</h3>\n<ul class=\"dot\"><li><em>배상청구기준증권(Claims-made)</em> / R/D 이후 사고 + 기간 내 최초 청구 시 보상</li></ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\"><li>일반적으로 <em>1사고당 한도</em>와 <em>총 보상한도액</em>을 병행 설정</li></ul>"}, {"tab_idx": 4, "tab_name": "⑤ 특별약관 II", "num": "40", "title": "의사 및 병원 배상책임보험에 대하여 설명하시오 <span class=\"gichul\">2018·2023기출</span>", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 의료과실로 인한 환자의 신체손해 배상책임 보장 / 시설·생산물 위험 등도 선택 가입 가능</li>\n  <li><strong>2. 의료과실</strong>: 의료행위 중 <em>업무상 주의의무 위반</em> / 판단기준은 통상적 의료지식·기술을 갖춘 <em>'선량한 관리자의 주의의무'</em></li>\n</ul>\n<h3 class=\"sec\">3. 책임 법리</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 과실책임주의</strong>: 채무불이행 또는 불법행위 책임 근거 / 판례는 주로 <em>불법행위책임</em> 적용 / 환자 측 입증이 원칙</li>\n  <li><strong>(2) 입증책임의 완화</strong>: 일반인의 입증 곤란을 고려하여 <em>과실의 추정</em> 및 <em>인과관계의 추정</em> 법리 적용</li>\n</ul>\n<ul class=\"dot\">\n  <li><strong>4. 약관 체계</strong>: <br>①의료과실 담보(필수) <br>②일반 배상책임 담보(선택) <br>③특별약관으로 구성</li>\n  <li><strong>5. 담보기준</strong>: <em>배상청구기준증권(Claims-made)</em> 적용</li>\n</ul>\n<h3 class=\"sec\">6. 보장하는 위험 유형</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의료과실(필수)</strong>: 의료행위로 인한 신체장해 배상책임 / 무면허 행위, 결과 보증, 친족 사고, 공인되지 않은 특수 의료행위 등은 <em>면책</em></li>\n  <li><strong>(2) 일반배상책임(선택)</strong>: 시설(주차장 포함) 및 생산물(음식물 등) 관련 사고 담보</li>\n</ul>\n<h3 class=\"sec\">7. 주요 특별약관</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①<em>형사 방어비용</em>(변호사비) <br>②<em>벌금</em> <br>③<em>관습상 비용 및 형사합의금</em>(조의금 등) <br>④<em>경호비용</em>(난동 대응) <br>⑤<em>피보험자 지정</em>(간호사 등 보조자) <br>⑥<em>폭행 및 악의적 파괴행위</em> <br>⑦<em>초빙의 및 마취의 담보</em></li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "41", "title": "화재보험법에 따른 '특약부 화재보험'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 특수건물 소유자의 의무보험 / 화재로 인한 타인의 인명·재물 손해 대비 / <em>보상책임주의</em> 특징</li></ul>\n<ul class=\"dot\"><li><strong>2. 법적 근거</strong>: 화재로 인한 재해보상과 보험가입에 관한 법률(화보법) 제5조</li></ul>\n<h3 class=\"sec\">3. 의무 가입대상</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 특수건물</strong>: 16층 이상 아파트, 11층 이상 건물, 일정 면적 이상의 대규모점포, 공장, 병원, 학교, 음식점 등</li>\n  <li><strong>(2) 제재</strong>: 소유권 취득 후 30일 이내 가입 의무 / 미가입 시 <em>500만원 이하 벌금</em></li>\n</ul>\n<ul class=\"dot\"><li><strong>4. 책임법리</strong>: <em>무과실책임주의</em> / 소유자 과실이 없어도 법정 보상범위 내 배상 책임 / 별도 산정기준에 따른 <em>보상책임주의</em></li></ul>\n<ul class=\"dot\"><li><strong>5. 보상하는 손해</strong>: 특수건물 화재로 인한 타인의 신체(사망·부상) 및 재물 손해 배상책임</li></ul>\n<h3 class=\"sec\">6. '타인'의 개념</h3>\n<ul class=\"dot\"><li>소유자 및 동거 직계가족 제외 / <em>종업원</em>은 원칙적 포함(산재 가입 시 특약으로 제외 가능) / <em>아파트 세대주 간 타인성 인정</em>(판례)</li></ul>\n<h3 class=\"sec\">7. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 50만), 장해(1급 1.5억~14급 1천) / <em>보험금 병급</em>(사망+부상 등) 가능</li>\n  <li><strong>재물</strong>: 1사고당 <em>10억원</em> 한도</li>\n</ul>\n<h3 class=\"sec\">8. 실손해액 산정기준</h3>\n<ul class=\"dot\"><li><strong>신체</strong>: 사망·장해 시 수입상실액 산정 / 부상은 치료비 전액(휴업손해·위자료 제외) / 장해는 위자료 등 제외</li></ul>\n<h3 class=\"sec\">9. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>피해자 고의·중과실, 전쟁·폭동, 핵연료 물질 사고 등</li></ul>\n<ul class=\"dot\"><li><strong>10. 종업원 배상책임 부담보 특약</strong>: 산재보험 가입 시 종업원을 보상 대상에서 제외 가능</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "42", "title": "다중이용업소 화재배상책임보험에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 다중이용업소의 화재·폭발로 인한 타인의 신체·재물 손해배상책임을 보장하는 의무보험</li>\n  <li><strong>2. 법적근거</strong>: 다중이용업소의 안전관리에 관한 특별법</li>\n  <li><strong>3. 책임법리</strong>: <em>무과실책임주의</em> (2021년 법 개정) / 업주의 과실이 없어도 손해배상책임 부담</li>\n</ul>\n<h3 class=\"sec\">4. 가입대상 및 가입면제 대상</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의무가입</strong>: 휴게·일반음식점, 단란·유흥주점, 영화관, 학원, 노래연습장, 고시원 등</li>\n  <li><strong>(2) 면제</strong>: 화보법상 <em>'특수건물'</em>에 입점된 다중이용업소는 제외</li>\n</ul>\n<ul class=\"dot\"><li><strong>5. 보상하는 손해</strong>: 다중이용업소 화재·폭발로 인한 타인의 신체/재물 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">6. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 80만), 후유장해(1급 1.5억~14급 1천) / <em>보험금 병급</em> 가능</li>\n  <li><strong>재물</strong>: 1사고당 <em>10억원</em></li>\n</ul>\n<h3 class=\"sec\">7. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 공해물질 오염 및 제거비용, 벌과금 및 징벌적 배상, 선박·항공기·자동차(화재·폭발 미수반) 사고 등</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "43", "title": "재난안전 기본법에 근거한 '재난배상책임보험'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 재난취약시설의 <em>화재, 폭발, 붕괴</em> 사고로 인한 타인의 신체·재물 손해 보상 / <em>의무보험</em></li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 법적 근거</strong>: 재난 및 안전관리 기본법 제76조 제2항</li>\n  <li><strong>3. 책임법리</strong>: <em>무과실책임주의</em> / 피보험자의 과실이 없어도 배상책임 인정 (단, 피해자 과실 시 과실상계 적용)</li>\n  <li><strong>4. 의무 가입대상</strong>: <em>1층 소재 음식점(100㎡ 이상)</em>, 숙박시설, 주유소, 도서관, 박물관, 15층 이하 아파트 등 총 19종</li>\n  <li><strong>5. 가입제외 대상</strong>: 다중이용업소 화재배상, 특약부 화재보험(특수건물), 국·공유 시설 보험 가입 대상인 경우</li>\n  <li><strong>6. 보상하는 손해</strong>: 시설 내 화재, 폭발, 붕괴로 발생한 타인의 인명·재산상 손해 배상 및 비용손해</li>\n</ul>\n<h3 class=\"sec\">7. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 50만), 후유장해(1급 1.5억~14급 1천) / <em>보험금 병급</em> 가능</li>\n  <li><strong>재물</strong>: 1사고당 <em>10억원</em></li>\n</ul>\n<h3 class=\"sec\">8. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>전쟁·혁명, <em>천재지변(지진, 홍수 등)</em>, 석면·소음 손해, 오염사고 및 제거비용</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "44", "title": "다중이용업소 화재배상책임보험의 부상 및 장해등급 조정기준에 대하여 약술하시오 (기타 의무배상책임보험 공통)", "body": "<h3 class=\"sec\">1. 부상</h3>\n<ul class=\"dot\">\n  <li><strong>중복 부상</strong>: 2~11급 중 하위 3등급 이내 부상이 중복된 경우 최고 등급보다 <em>1등급 상향</em></li>\n  <li><strong>병합 배상</strong>: 일반 외상 + 치아 보철 중복 시 합산액 배상 (1급 한도 내)</li>\n  <li><strong>골절 특례</strong>: <em>개방성 골절</em>은 1등급 상향 / 전위 없는 <em>단순 선상골절</em>은 1등급 하향</li>\n</ul>\n<h3 class=\"sec\">2. 장해</h3>\n<ul class=\"dot\"><li>2가지 이상 장해 중복 시 높은 등급보다 <em>1등급 상향</em> 배상</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "44-1", "title": "재난배상책임보험의 부상 및 장해등급 조정기준에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 부상</h3>\n<ul class=\"dot\">\n  <li><strong>중복 상해</strong>: 2~11급 중 하위 3등급 이내 중복 시 최고 등급보다 <em>1등급 상향</em></li>\n  <li><strong>병합 배상</strong>: 일반 외상 + 치아 보철 중복 시 각각의 금액 합산 (1급 한도 내)</li>\n  <li><strong>조정 원칙</strong>: 상·하향 요인 중복 시 <em>폭이 큰 것</em> 적용 / 상·하향 요인 혼재 시 각각의 큰 폭 요인 반영</li>\n  <li><strong>소아 기준</strong>: 사고 시 <em>만 13세 미만</em></li>\n  <li><strong>피판술 등</strong>: 안면부 시술 시 <em>1등급 상향</em> / 수부·족부 국한 시 <em>1등급 하향</em></li>\n</ul>\n<h3 class=\"sec\">2. 장해</h3>\n<ul class=\"dot\"><li>2가지 이상 장해 중복 시 높은 등급보다 <em>1등급 상향</em> 배상</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "45", "title": "가스사고 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 가스사고(폭발, 파열, 화재, 누출)로 인한 타인의 신체·재물 손해 배상책임 보장 / 가스 3법(도시가스, LPG, 고압가스)에 따른 <em>의무보험</em></li></ul>\n<h3 class=\"sec\">2. 가입대상 및 담보위험</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 가스사업자(제조·판매)</strong>: 시설·도급·제조물·완성작업 위험을 포함하는 <em>포괄위험</em> 담보</li>\n  <li><strong>(2) 용기 등 제조업자</strong>: <em>제조물책임</em> 또는 <em>완성작업위험</em> 담보</li>\n  <li><strong>(3) 가스사용자(음식점 등)</strong>: <em>시설소유(관리)자 위험</em> 담보</li>\n</ul>\n<ul class=\"dot\"><li><strong>3. 보상하는 손해</strong>: 가스사고로 인한 타인의 신체/재물 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 50만), 후유장해(1급 1.5억~14급 1천) / <em>보험금 병급</em> 가능</li>\n  <li><strong>재물</strong>: 1사고당 <em>증권에 기재된 금액</em></li>\n</ul>\n<h3 class=\"sec\">5. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①피보험자의 근로자 신체장해(산재 영역) <br>②통상적 배수·배기 손해 <br>③가스사고 미수반 자동차 사고 <br>④재물·작업 목적물 자체의 손해</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "46", "title": "가스사고 배상책임보험 약관에 규정되어 있는 '액화석유가스 소비자보장 특별약관'에 대하여 설명하시오 <span class=\"gichul\">2018·2025기출</span>", "body": "<h3 class=\"sec\">1. 가입대상</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: LPG 판매사업자 및 충전사업자 / <em>소비자보장 특약</em>과 <em>사업자 특약</em>을 동시에 가입해야 함</li></ul>\n<h3 class=\"sec\">2. 책임법리</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>보상책임주의</em> (과실 여부 불문 보상 + <em>과실상계 미적용</em>) / 단, <em>신체손해</em>에만 적용되며 재물손해는 제외</li></ul>\n<h3 class=\"sec\">3. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 보장지역 내 사고로 인한 타인의 신체(과실 불문) 및 재물 법률상 배상책임</li></ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①소비자 등의 <em>고의</em> 사고 (단, 고의자 제외 타인은 보상) <br>②공급자 설비를 임의로 철거·변경 시 <br>③점검 결과 지적된 <em>불비 사항을 미개선</em>하여 발생한 사고</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "47", "title": "유·도선 사업자 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 유·도선 운항 중 <em>여객 및 선원(종사자)</em>의 신체장해 배상책임을 보장하는 의무보험 / 제3자 배상은 별도 특약 필요</li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 법적 근거</strong>: 유선 및 도선 사업법 제33조</li>\n</ul>\n<h3 class=\"sec\">3. 가입대상</h3>\n<ul class=\"dot\"><li><strong>선박</strong>: <br>①5톤 이상 <br>②5톤 미만 중 승객 13인 이상 <br>③영업구역 2해리 이상인 선박</li></ul>\n<ul class=\"dot\"><li><strong>4. 보상하는 손해</strong>: 탑승한 <em>승객 또는 선원</em>의 신체장해에 대한 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">5. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 자배법 시행령 제3조 제1항 금액 이상 (사망 1.5억 / 부상 3천만 / 장해 1.5억 이상)</li>\n  <li><strong>특징</strong>: <em>급수별 보상한도 없음</em></li>\n</ul>\n<h3 class=\"sec\">6. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①승객 외 <em>제3자</em> 신체장해 및 <em>재물손해</em> <br>②나포·억류 손해 <br>③뚜렷한 <em>정원초과</em> <br>④지정된 선박 외 운송수단 사고 <br>⑤<em>유지의무(검사 등)</em> 위반 사고</li></ul>\n<h3 class=\"sec\">7. 주요 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 관습상의 비용</strong>: 배상책임 없는 사고 시 조의금·위로금 등 보상 (1인당 30만 한도)</li>\n  <li><strong>(2) 구조비</strong>: 여객 구조·수색 소요 비용 보상</li>\n  <li><strong>(3) 승객 외 제3자</strong>: 면책사항인 제3자 신체장해 배상책임 보장</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "48", "title": "체육시설업자 배상책임보험에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 일정 규모 이상 체육시설의 사고 피해보상을 위한 의무보험</li>\n  <li><strong>2. 법적근거</strong>: 체육시설의 설치 및 이용에 관한 법률 제26조 (미가입 시 과태료 또는 영업정지)</li>\n  <li><strong>3. 책임법리</strong>: 업무상 과실(<em>제750조</em>), 시설 하자(<em>제758조</em>), 직원 과실(<em>제756조</em>) 등 민법상 배상책임 원리 적용</li>\n</ul>\n<h3 class=\"sec\">4. 가입대상</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 의무가입</strong>: 골프장, 스키장, 자동차 경주장(등록), 요트·빙상·수영장·승마장·무도장 등(신고)</li>\n  <li><strong>(2) 임의가입</strong>: 체육도장, 골프연습장, 당구장 등 소규모 시설</li>\n</ul>\n<ul class=\"dot\"><li><strong>5. 보상하는 손해</strong>: 체육시설 및 업무 수행 중 발생한 타인의 <em>신체 및 재물</em> 법률상 배상책임</li></ul>\n<h3 class=\"sec\">6. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 자배법 시행령 기준 이상 (사망 1.5억 / 부상 3천만 / 장해 1.5억 이상)</li>\n  <li><strong>특징</strong>: <em>급수별 보상한도 없음</em></li>\n</ul>\n<h3 class=\"sec\">7. 주요 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①공식 등록된 <em>운동선수·지도자</em>가 연습·경기 중 입은 손해 <br>②<em>피용자(강사, 안전요원 등)</em>의 신체장해 <br>③피보험자(의사 등)의 직접 치료로 인한 손해</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "49", "title": "수련시설업자 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 청소년수련시설 및 업무 수행 중 사고로 인한 법률상 배상책임 보장 / <em>의무보험</em></li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 법적근거</strong>: 청소년 활동 진흥법 제25조</li>\n</ul>\n<h3 class=\"sec\">3. 가입대상</h3>\n<ul class=\"dot\">\n  <li><strong>수련시설</strong>: 청소년수련관, 수련원, 문화의 집(1,000㎡ 초과), 특화시설, 야영장, 유스호스텔</li>\n  <li><strong>이용시설</strong>: 청소년 활동 및 건전한 이용에 제공되는 시설</li>\n</ul>\n<ul class=\"dot\"><li><strong>4. 보상하는 손해</strong>: 수련시설 및 업무 중 사고로 타인의 <em>신체 및 재물</em>에 입힌 법률상 배상책임 및 비용손해</li></ul>\n<h3 class=\"sec\">5. 보상한도</h3>\n<ul class=\"dot\"><li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 50만), 후유장해(1급 1.5억~14급 1천)</li></ul>\n<h3 class=\"sec\">6. 청소년 활동 배상책임보험과 비교</h3>\n<ul class=\"dot\">\n  <li><strong>수련시설배상</strong>: 시설을 관리·운영하는 자가 가입 / 시설 자체 위험 담보 / 통상 <em>연간계약</em></li>\n  <li><strong>활동배상</strong>: 활동을 기획·운영하는 자가 가입 / 특정 행사 위험 담보 / 행사별 <em>구간보험</em> 성격</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "50", "title": "청소년활동 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <em>이동·숙박형 청소년 활동</em> 운영자가 참가자에게 발생한 생명·신체 손해를 배상하기 위해 가입하는 <em>의무보험</em></li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 법적근거</strong>: 청소년 활동 진흥법 제25조</li>\n  <li><strong>3. 보상하는 손해</strong>: 주최하는 활동 중 지역 내에서 발생한 우연한 사고로 인한 <em>참가자</em>에 대한 법률상 배상책임 및 비용손해</li>\n</ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\"><li><strong>신체</strong>: 사망(1.5억, 최저 2천), 부상(1급 3천~14급 50만), 후유장해(1급 1.5억~14급 1천)</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "51", "title": "어린이 놀이시설 배상책임보험에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 어린이 놀이시설 관리주체 및 안전검사기관의 의무보험 / 어린이의 신체·재산상 손해에 대한 법률상 배상책임 보장</li></ul>\n<ul class=\"dot\"><li><strong>2. 법적근거</strong>: 어린이 놀이시설 안전관리법 제21조</li></ul>\n<h3 class=\"sec\">3. 가입대상</h3>\n<ul class=\"dot\">\n  <li><strong>관리주체</strong>: 아파트, 키즈카페, 학교, 식품접객업소, 공원 등 놀이시설을 설치하여 관리하는 자</li>\n  <li><strong>안전검사기관</strong>: 설치·정기검사 등 안전검사 업무 담당 기관</li>\n</ul>\n<ul class=\"dot\"><li><strong>4. 보상하는 손해</strong>: 시설 및 업무 수행 중 사고로 인한 타인의 신체장해나 재물손해 배상 및 비용손해</li></ul>\n<h3 class=\"sec\">5. 보상한도 (2025.6.18 개정 시행)</h3>\n<ul class=\"dot\">\n  <li><strong>사망</strong>: 1인당 <em>1억 원</em> (최저 2,000만 원)</li>\n  <li><strong>부상</strong>: 1급 2,000만 원 ~ 14급 80만 원</li>\n  <li><strong>후유장해</strong>: 1급 1억 원 ~ 15급 630만 원</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "52", "title": "야영장 사고 배상책임보험에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 야영장 시설 내 사고로 이용자 등 제3자에게 부담하는 배상책임을 보장하는 보험</li>\n  <li><strong>2. 법적 근거</strong>: 관광진흥법 제9조 (야영장업 등록자의 의무가입)</li>\n  <li><strong>3. 보상하는 손해</strong>: 야영장 시설 및 업무 중 사고로 인한 타인의 신체 또는 재물손해 배상 및 비용손해</li>\n</ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(<em>1억 원</em>, 최저 2천), 부상(1급 2천~14급 80만), 후유장해(1급 1억~14급 630만) / <em>보험금 병급</em> 가능</li>\n  <li><strong>재물</strong>: 1사고당 <em>1억 원</em></li>\n</ul>\n<ul class=\"dot\"><li><strong>5. 보상하지 않는 손해</strong>: 시설소유자 특약과 유사함 / 특징적으로 <em>업무 종사 근로자 신체장해도 보상</em>함 (특약으로 제외 가능)</li></ul>\n<h3 class=\"sec\">6. 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 구내치료비 특약</strong>: 배상책임 없는 사고 시 타인 치료비 보상</li>\n  <li><strong>(2) 종업원 배상책임 보장제외 특약</strong>: 산재보험 가입 시 종업원 사고를 보상에서 제외</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "53", "title": "승강기 사고 배상책임보험에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 승강기 관리주체가 승강기 사고로 타인에게 입힌 법률상 손해를 보장하는 <em>의무보험</em></li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 가입대상</strong>: 승강기 소유자, 법령상 관리자, 계약에 의해 관리 책임과 권한을 부여받은 자</li>\n  <li><strong>3. 법적 근거</strong>: 승강기 안전관리법 제30조</li>\n</ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1인당 <em>8,000만 원</em>, 최저 2천), 부상(1급 1,500만 ~ 14급 20만), 후유장해(1급 8,000만 ~ 14급 500만) / <em>보험금 병급</em> 가능</li>\n  <li><strong>재산</strong>: 1사고당 <em>1,000만 원</em> 한도</li>\n</ul>\n<h3 class=\"sec\">5. 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 구내치료비 특약</strong>: 배상책임 없는 사고 시 타인 신체장해 치료비 보상</li>\n  <li><strong>(2) 종업원 신체장해 보장 특약</strong>: 면책인 근로자 사고를 보장 / 단, <em>재해보상 의무보험(산재 등)을 초과하는 손해</em>에 한함</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "54", "title": "'환경책임보험'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 환경오염 유발시설 운영 사업자의 <em>의무보험</em> / 장기축적사고 보장을 위해 <em>배상청구기준증권</em>으로 운영</li></ul>\n<ul class=\"dot\">\n  <li><strong>2. 법적근거</strong>: 환경오염피해 배상책임 및 구제에 관한 법률</li>\n  <li><strong>3. 책임법리</strong>: <em>무과실책임</em> / <em>개연성 이론</em> 채택(인과관계 입증책임 완화)을 통해 피해자 구제 도모</li>\n  <li><strong>4. 의무 가입대상</strong>: 특정 대기·수질 유해물질 배출시설, 지정 폐기물 처리시설, 토양오염 관리대상시설, 유해 화학물질 취급시설 등</li>\n</ul>\n<h3 class=\"sec\">5. 보상한도</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 시설 규모 및 피해 규모에 따라 <em>가군(300억), 나군(100~150억), 다군(50~70억)</em>으로 구분</li></ul>\n<h3 class=\"sec\">6. 보상하는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: 시설 운영 중 발생한 환경오염피해로 인한 법률상 배상책임 및 비용손해</li>\n  <li><strong>주의사항</strong>: <em>손해방지비용은 보상한도액 내</em>에서만 보상 / <em>사업장 부지 내 오염정화비용은 부보상</em></li>\n</ul>\n<h3 class=\"sec\">7. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: <br>①소급담보일(R/D) 이전 사고 또는 청구 <br>②근로자 신체장해 <br>③부동산 가격 하락 <br>④소음·진동(단, 명기된 배출시설 사고는 보상) <br>⑤벌과금 및 징벌적 손해</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "55", "title": "맹견 배상책임보험에 대하여 약술하시오", "body": "<h3 class=\"sec\">1. 보상하는 손해</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 맹견의 행위로 인한 <em>타인의 신체장해</em> 및 <em>타인 소유 동물</em>의 손해 배상책임 및 비용손해</li></ul>\n<ul class=\"dot\"><li><strong>2. 법적근거</strong>: 동물보호법 제23조 (소유자의 의무가입)</li></ul>\n<h3 class=\"sec\">3. 맹견의 범위</h3>\n<ul class=\"dot\"><li><strong>내용</strong>: 도사견, 로트와일러, 아메리칸 핏불 테리어, 아메리칸 스테퍼드셔 테리어, 스테퍼드셔 불테리어 및 그 <em>잡종</em></li></ul>\n<h3 class=\"sec\">4. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(<em>8,000만 원</em>, 최저 2천), 부상(1급 1,500만~14급 20만), 장해(1급 8,000만~14급 500만)</li>\n  <li><strong>대동물</strong>: 다른 동물에 대한 손해 1인당 <em>200만 원</em></li>\n</ul>\n<h3 class=\"sec\">5. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>고의 사고, 세대 같이하는 친족 사고, 소음·냄새·털날림 손해</li></ul>\n<h3 class=\"sec\">6. 일상생활배상책임보험(일배책)과의 관계</h3>\n<ul class=\"dot\">\n  <li><strong>원칙</strong>: 의무보험인 <em>맹견보험에서 먼저 보상</em> 후 초과액을 일배책에서 보상</li>\n  <li><strong>주의</strong>: 맹견보험 미가입 시에도 가입했을 경우의 보상액을 초과하는 손해만 일배책에서 보상함</li>\n</ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "56", "title": "옥외광고물 배상책임보험에 대하여 설명하시오", "body": "<ul class=\"dot\"><li><strong>1. 의의</strong>: 옥외광고사업자가 광고물의 제작·설치상 결함으로 인한 타인의 인명·재산 손해를 보상하는 의무보험</li></ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 내용</strong>: 신체장해 및 재물손해에 대한 법률상 배상책임 및 비용손해</li>\n  <li><strong>(2) 보험사고 유형</strong>\n    <ol class=\"num\">\n      <li><span class=\"n\">1</span><strong>제조물위험</strong>: 광고물 양도 후 그 광고물로 생긴 사고 (단, 점유 중 사고 제외)</li>\n      <li><span class=\"n\">2</span><strong>작업위험</strong>: 양도 후 시공(설치, 해체, 수리 등) 작업 중 사고 또는 작업용 시설로 인한 사고</li>\n    </ol>\n  </li>\n</ul>\n<h3 class=\"sec\">3. 보상한도</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 사망(1.5억, 최저 2천), 부상(1급 3,000만~14급 50만), 후유장해(1급 1.5억~14급 1,000만)</li></ul>"}, {"tab_idx": 5, "tab_name": "⑥ 의무보험", "num": "57", "title": "기계식 주차장 배상책임보험에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 의의</strong>: 주차장법 개정에 따라 2025년 1월 1일부로 신설된 의무보험 상품</li>\n  <li><strong>2. 법적근거</strong>: 주차장법 제19조의 16 및 동법 시행령 제12조의 7</li>\n</ul>\n<h3 class=\"sec\">3. 가입대상</h3>\n<ul class=\"dot\">\n  <li><strong>관리자</strong>: <em>20대 이상</em>의 기계식 주차장 관리자 (신규 의무 대상)</li>\n  <li><strong>보수업자</strong>: 기계식 주차장 보수업자 (기존 의무 대상)</li>\n</ul>\n<h3 class=\"sec\">4. 보상하는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 관리자 위험(시설소유관리자 Risk)</strong>: 주차장 시설 및 주차 업무 수행 중 사고로 인한 배상책임</li>\n  <li><strong>(2) 보수업자 위험(도급업자/완성작업 Risk)</strong>: 보수 작업 수행 중 사고 또는 작업 결과(완성작업)로 인한 배상책임</li>\n</ul>\n<h3 class=\"sec\">5. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>신체</strong>: 사망(1.5억 이상, 최저 2천), 부상(3,000만 이상), 후유장해(1.5억 이상)</li>\n  <li><strong>재물</strong>: 1사고당 <em>1억 원 이상</em></li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "61", "title": "근로자재해보장책임보험의 약관 체계에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 개요</h3>\n<ul class=\"dot\"><li>국문 영업배상책임보험과 같이 <em>'보통약관+특별약관'</em> 형태 / 보통약관에 담보위험을 명시하지 않고 특별약관에 위임하는 방식</li></ul>\n<h3 class=\"sec\">2. 약관의 체계</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 보통약관</strong>: 일반적 보상 손해, 면책사항, 공통사항 등 규정</li>\n  <li><strong>(2) 특별약관</strong>\n    <ul class=\"dot\">\n      <li><strong>재해보상책임(WC)</strong>: 근로기준법·선원법상 <em>법정 보상</em>을 수행 (보상책임주의)</li>\n      <li><strong>사용자 배상책임(EL)</strong>: 산재나 WC 보상을 <em>초과</em>하는 사용자의 법률상 손해배상책임 보장 (과실책임주의)</li>\n    </ul>\n  </li>\n</ul>\n<h3 class=\"sec\">3. 추가 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 비업무상재해 확장</strong>: 업무 외 재해(선원, 해외근로자)도 업무상 재해와 동일하게 보상</li>\n  <li><strong>(2) 재해보상 확장</strong>: 해외근로자의 보장 수준을 <em>산재법 기준</em>으로 확장 (해외근재 필수 특약)</li>\n  <li><strong>(3) 간병보상 추가</strong>: 재해보상 특약에서 제외된 <em>간병급여</em>를 산재법 수준으로 보상 (해외근재 필수 특약)</li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "61-1", "title": "근로자재해보장책임보험의 책임법리 및 사용자의 '안전배려의무'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>사업주의 책임은 무과실의 <em>'재해보상책임'</em>과 과실이 필요한 <em>'사용자 배상책임'</em>으로 구분됨</li></ul>\n<h3 class=\"sec\">2. 재해보상책임(WC)</h3>\n<ul class=\"dot\"><li>근기법·산재법 등에 근거 / 고의·과실 불문 업무상 재해 시 보상 (<em>보상책임주의</em>)</li></ul>\n<h3 class=\"sec\">3. 손해배상책임(EL)</h3>\n<ul class=\"dot\"><li>사용자의 과실이 있을 때 인정 (<em>과실책임주의</em>) / 안전배려의무 위반 시 <em>채무불이행책임</em>(민법 제390조) 및 <em>불법행위책임</em>(민법 제750조 등) 발생 / 청구권 경합</li></ul>\n<h3 class=\"sec\">4. 사용자의 안전배려의무 ★기출★</h3>\n<ul class=\"dot\">\n  <li><strong>개념</strong>: 근로계약상 <em>부수적 주의의무</em> / 근로자가 노무 제공 중 생명·신체·건강 피해를 입지 않도록 인적·물적 환경을 정비할 의무</li>\n  <li><strong>법적근거</strong>: 명문 규정은 없으나 <em>판례</em>가 인정하는 채무불이행 책임 / <em>산업안전보건법</em>이 구체적 위반 판단 기준이 됨</li>\n  <li><strong>효과</strong>: 위반 시 사용자는 민법 제390조에 따른 손해배상책임 부담</li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "62", "title": "근로자의 개념과 요건, 노무제공자에 대하여 설명하시오", "body": "<ul class=\"dot\">\n  <li><strong>1. 개념</strong>: 직업 종류와 관계없이 <em>임금을 목적</em>으로 사업장에 <em>근로를 제공</em>하는 자 (근기법 제2조)</li>\n  <li><strong>2. 요건</strong>: <br>①직업 종류 불문 <br>②임금 목적 <br>③<em>사용종속관계</em></li>\n</ul>\n<h3 class=\"sec\">3. 노무제공자 ★기출★</h3>\n<ul class=\"dot\">\n  <li><strong>의의</strong>: 전형적 근로자는 아니나 유사 지위에 있어 보호가 필요한 특정 직군 / 구 '특수형태 근로종사자'에서 명칭 변경 (2023.7)</li>\n  <li><strong>범위</strong>: 보험설계사, 골프장 캐디, 택배·퀵서비스 기사, 대리운전기사, 학습지 강사 등 (산재법 시행령 규정)</li>\n  <li><strong>적용특례</strong>: 근로기준법상 근로자는 아니나 <em>업무상 재해 인정 시에는 근로자로 간주</em>하여 일반 근로자와 동일한 재해보상 기준 적용</li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "63", "title": "근재보험에서 '업무상 재해'에 대하여 설명하시오 <span class=\"gichul\">2019기출</span>", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\">\n  <li>업무상 사유에 따른 근로자의 <em>부상·질병·장해 또는 사망</em></li>\n  <li>구분: <br>①업무상 사고 <br>②업무상 질병 <br>③출퇴근 재해</li>\n</ul>\n<h3 class=\"sec\">2. 업무상 재해의 요건</h3>\n<ul class=\"dot\">\n  <li><strong>업무수행성</strong>: 사용자의 지배·관리 하에 업무를 수행 중 발생한 사고</li>\n  <li><strong>업무기인성</strong>: 업무와 재해 사이에 상당인과관계가 존재할 것</li>\n</ul>\n<h3 class=\"sec\">3. 업무상 재해의 발생 사유</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 업무상 사고</strong>: 업무 수행 중 사고, 시설물 결함·관리소홀, 사업주 주관 행사 중 사고, 휴게시간 중 지배관리 하의 사고</li>\n  <li><strong>(2) 업무상 질병</strong>: 유해 요인(화학물질, 분진 등) 노출, 업무상 부상이 원인이 된 질병, <em>직장 내 괴롭힘 및 고객 폭언</em> 등으로 인한 정신적 스트레스(2018년 시행)</li>\n  <li><strong>(3) 출퇴근 재해</strong>: 사업주 제공 교통수단 이용 중 사고 또는 <em>통상적인 경로와 방법</em>에 의한 출퇴근 중 사고</li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "64", "title": "산재보험법상 업무상 재해의 유형 중 '출퇴근 재해'의 개념과 '출퇴근 경로 일탈 또는 중단 중 사고'의 처리기준과 예외사유 <span class=\"gichul\">2025기출</span>", "body": "<h3 class=\"sec\">1. '출퇴근 재해'의 개념</h3>\n<ul class=\"dot\">\n  <li>사업주 지배·관리 하의 출퇴근 사고(제공 교통수단 등 이용)</li>\n  <li>그 밖의 <em>통상적인 경로와 방법</em>으로 출퇴근하는 중 발생한 사고</li>\n</ul>\n<h3 class=\"sec\">2. 처리기준 (제외 사유)</h3>\n<ul class=\"dot\"><li>경로의 <em>일탈 또는 중단</em>이 있는 경우, 해당 구간 및 그 후의 이동 중 사고는 원칙적으로 <em>재해에서 제외</em></li></ul>\n<h3 class=\"sec\">3. '출퇴근 경로 일탈·중단'의 예외사유</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1</span>일상생활에 필요한 용품 구입</li>\n  <li><span class=\"n\">2</span>선거권이나 국민투표권 행사</li>\n  <li><span class=\"n\">3</span>의료기관에서 질병 치료·예방을 위한 진료</li>\n  <li><span class=\"n\">4</span>요양 중인 가족 돌봄(의료기관 등)</li>\n  <li><span class=\"n\">5</span>학교·훈련기관에서의 교육·훈련(직업능력 향상)</li>\n  <li><span class=\"n\">6</span>아동·장애인을 보육·교육기관에 데려다주거나 데려오는 행위</li>\n  <li><span class=\"n\">7</span>기타 고용노동부장관이 인정하는 일상생활 필수 행위</li>\n</ol>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "65", "title": "근재보험에서 인정되는 임금의 개념과 요건, 범위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\"><li>사용자가 <em>근로의 대가</em>로 근로자에게 지급하는 일체의 금품 (평균임금, 통상임금 등)</li></ul>\n<h3 class=\"sec\">2. 요건</h3>\n<ul class=\"dot\">\n  <li><strong>근로의 대가성</strong>이 있어야 함</li>\n  <li><strong>임금이 아닌 것</strong>: <br>①은혜적·일시적 금품 <br>②복리후생적 금품 <br>③실비변상적 금품</li>\n</ul>\n<h3 class=\"sec\">3. 임금의 범위 판단</h3>\n<ul class=\"dot\">\n  <li><strong>출장비·교통비</strong>: 실비변상적이므로 제외</li>\n  <li><strong>상여금</strong>: 지급 조건이 명시되어 있거나 관례적인 경우 포함</li>\n  <li><strong>가족수당</strong>: 일률적 지급 시 포함 / 부양가족 수에 따른 차등 지급 시 복리후생적으로 보아 제외</li>\n  <li><strong>경조사비·재해보상금</strong>: 근로의 대가성이 없으므로 제외</li>\n</ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "66", "title": "평균임금의 개념 및 적용범위, 산정 제외기간에 대하여 설명하시오 <span class=\"gichul\">2023기출</span>", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\"><li>사유 발생일 이전 <em>3개월간</em> 지급된 임금 총액을 그 기간의 <em>총 일수</em>로 나눈 금액</li></ul>\n<h3 class=\"sec\">2. 적용범위</h3>\n<ul class=\"dot\"><li>퇴직금, 휴업수당, 재해보상금 산정의 기초 / 단, 통상임금보다 적으면 <em>통상임금</em>을 평균임금으로 함</li></ul>\n<h3 class=\"sec\">3. 평균임금 산정 제외기간 ★핵심★</h3>\n<ul class=\"dot\"><li>수습 기간, 사용자의 귀책사유 휴업, 산전후 휴가, <em>업무상 재해 요양 기간</em>, 육아휴직, 쟁의행위, 의무 이행 휴직(병역 등), 사용 승인 하의 업무 외 부상 휴업</li></ul>\n<h3 class=\"sec\">4. 산출방법</h3>\n<ul class=\"dot\"><li>월력상 3개월의 총 일수(89일~92일)로 나누며, 실제 근로 여부와 관계없이 기간 전체를 계산함</li></ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "66-1", "title": "산재법상 일용근로자의 평균임금 산정 시 적용하는 통상근로계수의 개념과 적용 제외 3가지 경우 <span class=\"gichul\">2020기출</span>", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\"><li>일용근로자의 일당을 그대로 평균임금으로 볼 경우 보상이 과다해지는 것을 막기 위해 도입된 <em>조정 계수</em></li></ul>\n<h3 class=\"sec\">2. 적용대상</h3>\n<ul class=\"dot\"><li>1일 단위 고용자(일용직), 둘 이상의 사업장에서 일하는 단시간 근로자</li></ul>\n<h3 class=\"sec\">3. 적용 제외대상 (상용직화 된 경우)</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1</span>근로관계가 <em>3개월 이상</em> 계속되는 경우</li>\n  <li><span class=\"n\">2</span>고용 실태상 <em>상용근로자와 비슷</em>하다고 인정되는 경우</li>\n  <li><span class=\"n\">3</span>(기타 산재보험법 시행령에서 정하는 경우)</li>\n</ol>\n<h3 class=\"sec\">4. 산정방법</h3>\n<div class=\"formula\">평균임금 = 일당 × 통상근로계수(0.73)</div>\n<ul class=\"dot\"><li>예: 일당 20만 원인 경우, 200,000 × 0.73 = <em>146,000원</em>이 평균임금이 됨</li></ul>"}, {"tab_idx": 6, "tab_name": "⑦ 근재보험 I", "num": "67", "title": "통상임금의 개념 및 요건, 적용범위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 개념</h3>\n<ul class=\"dot\">\n  <li>근로자에게 <em>정기적·일률적</em>으로 소정근로 또는 총 근로에 대해 지급하기로 정한 금액</li>\n  <li>실제 수령액과 관계없이 사전에 정해진 금액이며, 결근으로 임금이 삭감되어도 통상임금은 변동되지 않음</li>\n</ul>\n<h3 class=\"sec\">2. 통상임금의 요건 (2024년 판례 변경 반영)</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 정기성</strong>: 미리 정해진 일정한 기간마다 정기적으로 지급될 것</li>\n  <li><strong>(2) 일률성</strong>: 모든 근로자 또는 일정 조건·기준을 충족하는 근로자에게 지급될 것</li>\n  <li><strong>(3) 요건 변화</strong>: 과거 '고정성'을 필수 요건으로 보았으나, <em>2024년 대법원 판결로 고정성 요건 폐기</em> (조건부 상여금 등도 포함 가능해짐)</li>\n</ul>\n<h3 class=\"sec\">3. 적용범위</h3>\n<ul class=\"dot\">\n  <li><strong>근로기준법</strong>: 해고예고수당, 시간외·야간·휴일근로수당, 연차수당 등</li>\n  <li><strong>근재보험</strong>: 선원근재보험의 <em>상병보상</em> 및 <em>행방불명보상</em> 산출 기준</li>\n</ul>\n<h3 class=\"sec\">4. 평균임금과의 관계</h3>\n<ul class=\"dot\"><li>평균임금이 통상임금보다 적으면 <em>통상임금을 평균임금으로 간주</em>하여 적용</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "68", "title": "근로기준법에 의한 '재해보상'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>사업주의 <em>무과실 보상책임</em> / 산재보험 가입 시 보험자(근로복지공단)가 대신 이행 / <em>5인 미만 사업장</em>도 적용 가능</li></ul>\n<h3 class=\"sec\">2. 재해보상의 종류</h3>\n<table class=\"t\">\n  <thead><tr><th>종류</th><th>내용</th></tr></thead>\n  <tbody>\n    <tr><td><strong>요양보상</strong></td><td>업무상 부상·질병 시 사업주가 <em>필요한 요양 시행 또는 비용 지급</em></td></tr>\n    <tr><td><strong>휴업보상</strong></td><td>요양 중 취업 불가 시 <em>1일 평균임금의 60%</em> 지급</td></tr>\n    <tr><td><strong>장해보상</strong></td><td>치유 후 신체 장해 시 장해등급에 따라 <em>평균임금의 일수 분</em> 지급 (1급 1,340일~14급 50일)</td></tr>\n    <tr><td><strong>유족보상</strong></td><td>업무상 사망 시 평균임금의 <em>1,000일분</em> 지급</td></tr>\n    <tr><td><strong>장의비</strong></td><td>평균임금의 <em>120일분</em></td></tr>\n    <tr><td><strong>일시보상</strong></td><td>2년간 요양 후 치유 불능 시 평균임금의 <em>1,340일분</em> 일시 지급으로 책임 면제</td></tr>\n    <tr><td><strong>분할보상</strong></td><td>수급권자 동의 시 장해·유족 보상 1년분을 <em>4분기로 분할</em> 지급</td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "68-1", "title": "산업재해보상보험법에 의한 '재해보상'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>산재보험법에 따른 <em>보험급여</em> / 근기법상 재해보상을 대신함 / 급여수준은 근기법보다 <em>높음</em></li></ul>\n<h3 class=\"sec\">2. 급여의 종류</h3>\n<table class=\"t\">\n  <thead><tr><th>종류</th><th>내용</th></tr></thead>\n  <tbody>\n    <tr><td><strong>요양급여</strong></td><td>현물 제공 (단, 부득이한 경우 비용 지급) / 산재지정 의료기관 이용 원칙</td></tr>\n    <tr><td><strong>휴업급여</strong></td><td>취업 불가 시 <em>1일 평균임금의 70%</em> (70% 기준, 저소득자 특례 있음)</td></tr>\n    <tr><td><strong>장해급여</strong></td><td>치유 후 장해 시 등급에 따라 <em>연금 또는 일시금</em> / 1~3급은 연금 필수 / 4~7급은 연금 또는 일시금 선택</td></tr>\n    <tr><td><strong>유족급여</strong></td><td>업무상 사망 시 <em>연금 또는 일시금</em> / 연금은 연 평균임금의 47~67% (수급권자 수에 따라 차등)</td></tr>\n    <tr><td><strong>상병보상연금</strong></td><td>2년 요양 후 치유 불능 + 폐질등급 1~3급 시 <em>연금</em>으로 지급 (일시보상 대신)</td></tr>\n    <tr><td><strong>간병급여</strong></td><td>치유 후에도 간병 필요 시 지급 (요양 중 간호는 요양급여에 포함)</td></tr>\n    <tr><td><strong>장의비</strong></td><td>평균임금의 <em>120일분</em></td></tr>\n    <tr><td><strong>직업재활급여</strong></td><td>직업 훈련비 및 훈련 기간 중 생활 지원금</td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "68-2", "title": "선원법에 의한 '재해보상'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>선박 소유자의 <em>무과실 보상책임</em> / 근로기준법이 아닌 <em>선원법</em>이 적용됨 / 선원보험(임의가입) 또는 근재보험으로 대비</li></ul>\n<h3 class=\"sec\">2. 재해보상의 종류</h3>\n<table class=\"t\">\n  <thead><tr><th>종류</th><th>내용</th></tr></thead>\n  <tbody>\n    <tr><td><strong>요양보상</strong></td><td>직무상 부상·질병 시 <em>완치까지 필요한 요양</em> / 4개월 이내는 선내 요양 또는 하선 치료비 지급, 4개월 초과 시 별도 비용 지급</td></tr>\n    <tr><td><strong>상병보상</strong></td><td>요양 중 직무 불능 시 4개월까지 <em>통상임금</em> 지급 / 4개월 초과 시 <em>통상임금의 70%</em> 지급</td></tr>\n    <tr><td><strong>장해보상</strong></td><td>치유 후 신체 장해 시 <em>1~11급 × 승선 평균임금 일수</em> (1급 1,474일 ~ 11급 220일)</td></tr>\n    <tr><td><strong>일시보상</strong></td><td>요양보상 3년 후 치유 불능 시 <em>평균임금 1,474일분</em> 일시 지급으로 이후 보상 의무 면제</td></tr>\n    <tr><td><strong>행방불명보상</strong></td><td>선박 사고로 행방불명 시 <em>1개월 이내 통상임금</em>, 이후 3개월간 <em>승선 평균임금의 70%</em></td></tr>\n    <tr><td><strong>소지품 유실보상</strong></td><td>선박 사고로 소지품 유실 시 <em>통상임금 2개월분</em> (선원 귀책 시 제외)</td></tr>\n    <tr><td><strong>유족보상</strong></td><td>직무 외 사망 시 <em>1,000일분</em> / 직무상 사망 시 <em>1,300일분</em></td></tr>\n    <tr><td><strong>장의비</strong></td><td>직무 외 사망 시 <em>120일분</em> / 직무상 사망 시 <em>150일분</em></td></tr>\n  </tbody>\n</table>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "69", "title": "근재보험 재해보상책임 특별약관의 요양보상 특례에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>근재보험 WC 특약은 원칙적으로 근기법상 재해보상을 담보 / 단, <em>요양보상에 한하여 산재보험 기준</em>을 준용하는 특례 규정 있음</li></ul>\n<h3 class=\"sec\">2. 요양보상의 특례 내용</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 요양기간 특례</strong>: 원칙적으로 근기법상 요양보상(치유까지) 적용 / 단, <em>2년 이상 장기 요양 시 산재보험법의 진료 항목 및 기준 준용</em></li>\n  <li><strong>(2) 요양범위 특례</strong>: 산재보험 요양급여 기준을 초과한 치료 시 / <em>산재보험 기준 초과분</em>은 보상 제외 → 즉, 실제 치료비가 많더라도 산재 기준 이내만 보상</li>\n  <li><strong>(3) 요양기관 특례</strong>: 국민건강보험법 적용이 제한되거나 산재보험지정 의료기관이 아닌 곳 치료 시 / 해당 비용이 상당하다고 인정되는 경우에만 보상</li>\n</ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "70", "title": "사용자 배상책임(EL) 특별약관에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li>근로자 재해 시 사용자의 <em>안전배려의무 위반</em>으로 인한 법률상 손해배상책임 보장</li>\n  <li>WC(재해보상책임)와 달리 <em>과실책임주의</em> 적용 / 피용자 안전 보호를 위한 핵심 담보</li>\n</ul>\n<h3 class=\"sec\">2. 보상하는 손해</h3>\n<ul class=\"dot\"><li>근로자 업무상 재해로 인한 법률상 손해배상책임 및 비용손해 / WC 보상금 초과분</li></ul>\n<h3 class=\"sec\">3. 보상하지 않는 손해</h3>\n<ul class=\"dot\">\n  <li><strong>키워드</strong>: <br>①피보험자의 <em>고의</em> <br>②근기법·산재법 위반 <em>의무 불이행</em> <br>③<em>법정 재해보상(WC) 금액 이내</em>의 손해 <br>④<em>근로자의 배상청구 거부 시 추가 지급분</em> <br>⑤질병·장해 악화에 따른 <em>의료비</em> <br>⑥<em>근로자 상호 가해</em> 사고 (단, 감독·연대 책임 제외)</li>\n</ul>\n<h3 class=\"sec\">4. EL 특약의 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>1인당 한도</strong>: 1인당 지급액 제한</li>\n  <li><strong>1사고당 한도</strong>: 단일 사고 전체 지급액 제한</li>\n  <li><strong>총 보상한도</strong>: 보험기간 전체 지급액 제한</li>\n</ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "71", "title": "근로기준법상 재해보상에 있어서 유족의 범위와 순위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 유족의 범위 (근기법)</h3>\n<ul class=\"dot\"><li>피재근로자의 사망 당시 피재자의 <em>수입으로 생활하던 자</em> 중 근기법이 정한 친족</li></ul>\n<h3 class=\"sec\">2. 유족 순위 (근기법 제82조)</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1순위</span>배우자 (사실혼 포함)</li>\n  <li><span class=\"n\">2순위</span>자녀</li>\n  <li><span class=\"n\">3순위</span>부모</li>\n  <li><span class=\"n\">4순위</span>손자녀</li>\n  <li><span class=\"n\">5순위</span>조부모</li>\n  <li><span class=\"n\">6순위</span>형제자매</li>\n</ol>\n<div class=\"box gold\"><strong>[참고]</strong> 유족 중 수급권자가 없는 경우 상위 순위에 해당하는 자가 수급 (생계유지 요건 충족자 우선)"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "71-1", "title": "산업재해보상보험법상 유족급여에 있어서 유족의 범위와 순위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 유족의 범위 (산재법)</h3>\n<ul class=\"dot\">\n  <li><strong>부양 유족</strong>: 사망 당시 <em>피재자에 의해 생계 유지</em>되던 배우자·자녀·부모·손자녀·조부모·형제자매 (사실혼 배우자, 법원 인정 배우자 포함)</li>\n  <li><strong>비부양 유족</strong>: 부양요건 불충족이나 유족범위 내에 포함되는 친족 (수급권은 없음)</li>\n</ul>\n<h3 class=\"sec\">2. 유족 수급자격의 제한</h3>\n<ul class=\"dot\">\n  <li><strong>배우자</strong>: 재혼 시 수급권 소멸</li>\n  <li><strong>자녀</strong>: 25세 이상 또는 독립 생계 유지 시 소멸 / 장애인은 지속</li>\n  <li><strong>형제자매</strong>: 19세 도달 또는 독립 시 소멸</li>\n</ul>\n<h3 class=\"sec\">3. 유족의 순위 (산재법)</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1순위</span>배우자 (사실혼 포함), 자녀, 부모, 손자녀, 조부모 (동순위)</li>\n  <li><span class=\"n\">2순위</span>형제자매</li>\n</ol>\n<div class=\"box blue\">산재법에서는 배우자·자녀·부모·손자녀·조부모가 <em>동순위</em>이며, 수급권자 중 최우선 지급 대상은 배우자임 (연금의 경우 배우자 단독 수급)"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "71-2", "title": "선원법상 재해보상에 있어서 유족의 범위와 순위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 유족의 범위 (선원법)</h3>\n<ul class=\"dot\"><li>사망 당시 <em>피재 선원에 의해 부양</em>되던 배우자·자녀·부모·조부모·형제자매 / 사실혼 배우자 포함</li></ul>\n<h3 class=\"sec\">2. 유족의 순위 (선원법)</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1순위</span>배우자 및 자녀 (동순위)</li>\n  <li><span class=\"n\">2순위</span>부모</li>\n  <li><span class=\"n\">3순위</span>조부모</li>\n  <li><span class=\"n\">4순위</span>형제자매</li>\n</ol>\n<div class=\"box gold\"><strong>[참고] 근기법·산재법·선원법 비교</strong>: 근기법 배우자 1순위(단독) / 산재법 배우자·자녀·부모 등 동순위 / 선원법 배우자+자녀 공동 1순위"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "72", "title": "민법상 상속순위에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 상속인 순위</h3>\n<ol class=\"num\">\n  <li><span class=\"n\">1순위</span>직계비속 (자녀, 손자녀 등)</li>\n  <li><span class=\"n\">2순위</span>직계존속 (부모, 조부모 등)</li>\n  <li><span class=\"n\">3순위</span>형제자매</li>\n  <li><span class=\"n\">4순위</span>4촌 이내 방계혈족 (삼촌, 고모, 이모 등)</li>\n</ol>\n<h3 class=\"sec\">2. 배우자의 지위</h3>\n<ul class=\"dot\"><li>1·2순위 상속인이 있으면 <em>공동상속인</em> / 없으면 <em>단독상속인</em></li></ul>\n<h3 class=\"sec\">3. 상속분</h3>\n<ul class=\"dot\">\n  <li>같은 순위는 <em>균분상속</em></li>\n  <li>배우자는 다른 공동상속인 상속분의 <em>5할(50%)을 가산</em></li>\n</ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "73", "title": "산재법상 급여 수급권자와 민법상 상속인이 불일치하는 경우의 손해배상금 산정에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 문제의 발생</h3>\n<ul class=\"dot\"><li>산재 유족급여 수급권자와 민법상 상속인이 <em>다를 수 있음</em> / 예: 피재자에게 자녀는 없고 손자녀만 있을 경우, 산재법상 수급권자는 손자녀이나 민법 상속인은 부모임</li></ul>\n<h3 class=\"sec\">2. 손해배상금 산정 원칙 (판례)</h3>\n<ul class=\"dot\">\n  <li><strong>원칙</strong>: 유족급여 수급권자와 상속인이 불일치하더라도 손해배상금 산정 시 <em>유족급여 공제는 실제로 지급받는 수급권자 기준으로 산정</em></li>\n  <li><strong>적용</strong>: 공제 후 남은 손해배상채권은 <em>민법 상속인</em>에게 귀속</li>\n</ul>\n<h3 class=\"sec\">3. 구체적 계산 방식</h3>\n<ul class=\"dot\">\n  <li>전체 손해배상금을 산정한 후 / 산재급여 수급권자가 수령하는 급여액만 손익상계로 공제 / 잔액을 민법상 상속분에 따라 분배</li>\n</ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "74", "title": "근로자재해보장책임보험의 '비업무상 재해 확장 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>WC 특약은 <em>업무상 재해만</em> 담보 / 업무 외 재해(질병, 사고 등)도 업무상 재해와 동일하게 보상하기 위해 추가하는 특약</li></ul>\n<h3 class=\"sec\">2. 주요 적용 대상</h3>\n<ul class=\"dot\">\n  <li><strong>선원근재보험</strong>: 직무 외 상병(非직무상 재해) 보상을 위해 사용</li>\n  <li><strong>해외 근재보험</strong>: 현지에서 발생하는 업무 외 재해도 보상 필요</li>\n</ul>\n<h3 class=\"sec\">3. 보상 범위</h3>\n<ul class=\"dot\">\n  <li><strong>선원법 적용 시</strong>: 직무 외 부상·질병에 대해 선원법에 준하는 보상 제공</li>\n  <li><strong>해외 근재 적용 시</strong>: 현지 노동법 또는 한국 기준 중 선택 적용</li>\n</ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>피재자 또는 선박 소유자의 <em>고의</em> 또는 <em>주요 법령 위반</em>으로 인한 사고 / 직무상 재해는 WC 특약으로 보상하므로 중복 적용 제외</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "75", "title": "근로자재해보장책임보험의 '간병보상 추가 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\">\n  <li>산재법상 <em>간병급여</em>는 치료 완료 후 상시 간병 필요 시 지급</li>\n  <li>WC 특약의 요양보상(근기법 기준)에는 간병급여가 포함되지 않음 → <em>별도 특약 가입 필요</em></li>\n  <li>해외 근재보험의 필수 특약</li>\n</ul>\n<h3 class=\"sec\">2. 보상의 범위</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 치료 완료 후 의학적으로 상시 또는 수시 간병이 필요하다고 인정되는 경우 / 산재보험 기준의 간병 급여액 지급</li></ul>\n<h3 class=\"sec\">3. 주요 보상 제외</h3>\n<ul class=\"dot\"><li>요양 중 간호 비용은 요양보상(요양급여)에 포함되므로 이 특약의 대상 아님</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "76", "title": "근재보험의 '일시보상'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 근기법상 일시보상</h3>\n<ul class=\"dot\">\n  <li><strong>요건</strong>: 요양을 시작한 날로부터 <em>2년</em>이 경과하여도 치유되지 않는 경우</li>\n  <li><strong>금액</strong>: 평균임금의 <em>1,340일분</em> 일시 지급</li>\n  <li><strong>효과</strong>: 일시보상 이후 사용자는 재해보상 책임이 <em>면제</em></li>\n</ul>\n<h3 class=\"sec\">2. 산재법상 상병보상연금과의 차이</h3>\n<ul class=\"dot\">\n  <li><strong>산재법</strong>: 2년 요양 후 치유 불능 + <em>폐질등급 1~3급</em> 해당 시 → 요양급여 계속 지급 + <em>상병보상연금</em> 지급 / 일시보상 없음</li>\n  <li><strong>근기법</strong>: 2년 후 치유 불능 시 → 일시보상금 지급 후 <em>사용자 면책</em></li>\n</ul>\n<h3 class=\"sec\">3. 선원법상 일시보상</h3>\n<ul class=\"dot\">\n  <li><strong>요건</strong>: 요양보상을 시작한 날로부터 <em>3년</em>이 경과하여도 치유되지 않는 경우</li>\n  <li><strong>금액</strong>: 승선 평균임금의 <em>1,474일분</em> 일시 지급 후 이후 보상 면제</li>\n</ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "77", "title": "근재보험 약관상 '장해등급 조정 및 가중'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 장해등급 조정</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 신체 계통 가중</strong>: 기존 장해가 악화된 경우 해당 계통의 <em>기존 장해등급과 합산 후 조정</em></li>\n  <li><strong>(2) 계열 간 결합</strong>: 서로 다른 신체 계통의 장해가 2개 이상 중복될 경우 <em>조합표</em>에 따라 상향 조정</li>\n</ul>\n<h3 class=\"sec\">2. 기존 장해에 대한 공제</h3>\n<ul class=\"dot\">\n  <li>재해 전에 이미 동일 부위에 장해가 있는 경우 → 재해 후 전체 등급에서 <em>기존 장해 등급에 해당하는 보상일수를 공제</em></li>\n</ul>\n<h3 class=\"sec\">3. 가중 장해의 계산 예시</h3>\n<div class=\"formula\">신규 장해 보상일수 = 가중 후 등급 보상일수 - 기존 장해 보상일수</div>\n<ul class=\"dot\"><li>예: 기존 10급 장해 + 사고 후 전체 7급 해당 → 7급(131일) - 10급(50일) = <em>81일분</em> 보상</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "78", "title": "'해외취업선원 재해보상 추가 특별약관'에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>외국 선박에 취업한 국내 선원(해외취업선원)에 대한 재해보상을 <em>산재법 기준</em>으로 보장하는 특약</li></ul>\n<h3 class=\"sec\">2. 법적 근거</h3>\n<ul class=\"dot\"><li>선원법이 국내 선박에만 적용됨 → 해외취업선원은 선원법 적용 제외 / 이 특약으로 산재법 수준의 보상 제공</li></ul>\n<h3 class=\"sec\">3. 보상 범위</h3>\n<ul class=\"dot\">\n  <li><strong>직무상 재해</strong>: 산재보험법 기준에 따른 요양급여·휴업급여·장해급여·유족급여·장의비 보상</li>\n  <li><strong>비직무상 재해</strong>: 비업무상 재해 확장 특약이 부가된 경우에 한해 보상</li>\n</ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>선박 소유자의 고의·중과실로 인한 사고 / 정당한 취업 관계가 증명되지 않는 경우</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "79", "title": "'중대재해 처벌 등에 관한 법률(중처법)'의 제정 목적 및 적용범위, 의무 위반 시 처벌, 손해배상 책임에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 제정 목적</h3>\n<ul class=\"dot\"><li>사업주 또는 경영책임자 등의 안전보건확보의무 위반으로 인한 중대산업재해 방지 / 근로자의 생명·신체 보호</li></ul>\n<h3 class=\"sec\">2. 적용 범위</h3>\n<ul class=\"dot\">\n  <li><strong>중대산업재해</strong>: 산재법상 업무상 재해 중 사망, 6개월 이상 요양 부상 등 특히 중한 재해</li>\n  <li><strong>중대시민재해</strong>: 특정 원료·제조물 결함, 시설물 미비 등으로 사망자 또는 다수의 부상·질병 피해 발생</li>\n</ul>\n<h3 class=\"sec\">3. 적용 범위 확대 (2024.1.27 시행)</h3>\n<ul class=\"dot\"><li>상시 근로자 <em>50인 미만</em> 사업장 및 건설업(공사금액 50억 미만)으로 확대 / <em>5인 미만 사업장은 적용 제외</em></li></ul>\n<h3 class=\"sec\">4. 의무 위반 시 처벌</h3>\n<ul class=\"dot\">\n  <li><strong>사업주·경영책임자</strong>: 사망 시 <em>1년 이상 징역 또는 10억 이하 벌금</em> / 부상·질병 시 7년 이하 징역 또는 1억 이하 벌금</li>\n  <li><strong>법인·기관</strong>: 사망 시 <em>50억 이하 벌금</em> / 부상·질병 시 10억 이하 벌금</li>\n</ul>\n<h3 class=\"sec\">5. 손해배상 책임 (징벌적 배상)</h3>\n<ul class=\"dot\"><li>고의·중과실 시 손해액의 <em>5배 이하</em> 배상 / 국문 영업배상에서 면책 / 기업중대사고배상책임보험에서 담보</li></ul>"}, {"tab_idx": 7, "tab_name": "⑧ 근재보험 II", "num": "80", "title": "'기업중대사고 배상책임보험'의 담보 위험과 특별약관에 대하여 설명하시오 <span class=\"gichul\">2024기출</span>", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>중처법·제조물책임법 등에 따른 <em>대규모 사고의 민사적 손해배상</em> 담보 / 일반 배상책임보험에서 면책인 위험 보장</li></ul>\n<h3 class=\"sec\">2. 주요 담보 위험</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 산업재해 사용자 배상책임</strong>: EL 초과 손해 담보 (WC·EL에서 담보하는 범위를 초과하는 손해)</li>\n  <li><strong>(2) 중처법상 징벌적 손해배상 담보</strong>: 고의·중과실 위반 시 발생하는 최대 <em>5배 배상</em> 담보 (EL에서 면책)</li>\n  <li><strong>(3) 대규모 생산물 배상책임</strong>: 일반 생산물보험의 한도를 초과하는 대형 PL 사고 담보</li>\n</ul>\n<h3 class=\"sec\">3. 주요 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) 중대재해 법적비용 담보 특약</strong>: 중처법 위반으로 발생하는 <em>형사 변호사비용·소송비용</em> 담보 (단, 벌금·과태료 제외)</li>\n  <li><strong>(2) 사업주 안전·보건 개선계획 이행비용 특약</strong>: 안전보건 조치 이행에 따른 <em>시설 개선 비용</em> 담보</li>\n  <li><strong>(3) 비용손해 추가 담보 특약</strong>: 사고 발생 후 <em>손해방지비용, 대위권 보전비용, 위기관리비용</em> 등 추가 담보</li>\n</ul>\n<h3 class=\"sec\">4. 보상하지 않는 손해</h3>\n<ul class=\"dot\"><li>공해·핵 사고, WC·EL 보상 범위 이내 손해, 의도적 법령 위반 과태료·벌금, 비보험사 담보 사항 등</li></ul>"}, {"tab_idx": 8, "tab_name": "⑨ 영문·CGL", "num": "58", "title": "영문 영업배상책임보험(C.G.L Policy)의 담보 구성에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: 기업의 영업 활동에서 발생하는 <em>포괄적(Comprehensive) 배상책임</em>을 담보하는 영문 약관 / ISO 표준 양식 사용</li></ul>\n<h3 class=\"sec\">2. Coverage A — Bodily Injury &amp; Property Damage Liability (BI &amp; PD)</h3>\n<ul class=\"dot\">\n  <li><strong>담보 내용</strong>: <em>신체장해(BI)</em> 및 <em>재물손해(PD)</em>에 대한 법률상 배상책임</li>\n  <li><strong>부보 기준</strong>: <em>손해사고기준(Occurrence)</em> / 담보 기간 내 발생 사고 보상</li>\n  <li><strong>주요 면책</strong>: <br>①고의적 신체장해 <br>②자신 소유·점유 재물 <br>③<em>완성작업위험(Products Completed Operations)</em>은 별도 담보 <br>④<em>근로자 신체장해</em> <br>⑤자동차·항공기·선박 <br>⑥환경오염 (별도 담보 가능)</li>\n</ul>\n<h3 class=\"sec\">3. Coverage B — Personal and Advertising Injury Liability</h3>\n<ul class=\"dot\">\n  <li><strong>담보 내용</strong>: <em>인격침해</em>(Privacy 침해, 명예훼손, 불법 구금 등) 및 <em>광고침해</em>(저작권·슬로건 침해, 허위 광고 등) 배상책임</li>\n  <li><strong>부보 기준</strong>: <em>배상청구기준(Claims-made)</em></li>\n</ul>\n<h3 class=\"sec\">4. Coverage C — Medical Payments</h3>\n<ul class=\"dot\">\n  <li><strong>담보 내용</strong>: 사고 발생 <em>3년 이내</em> 청구된 타인의 신체장해 치료비 / 법률상 배상책임 <em>유무 불문</em> 보상</li>\n</ul>\n<h3 class=\"sec\">5. 보상한도</h3>\n<ul class=\"dot\">\n  <li><strong>General Aggregate</strong>: 보험기간 총 보상 한도</li>\n  <li><strong>Each Occurrence</strong>: 1사고당 보상 한도</li>\n  <li><strong>Products Completed Operations Aggregate</strong>: 생산물·완성작업 사고 총 한도</li>\n  <li><strong>Personal &amp; Advertising Injury</strong>: 인격침해·광고침해 1사고당 한도</li>\n  <li><strong>Medical Payments</strong>: 1인당 한도</li>\n</ul>"}, {"tab_idx": 8, "tab_name": "⑨ 영문·CGL", "num": "59", "title": "C.G.L Policy의 특별약관에 대하여 설명하시오 <span class=\"gichul\">2024기출</span>", "body": "<h3 class=\"sec\">1. 개요</h3>\n<ul class=\"dot\"><li><strong>키워드</strong>: CGL 보통약관의 담보를 확장 또는 제한하기 위해 첨부 / ISO 표준 Endorsement 형태</li></ul>\n<h3 class=\"sec\">2. 주요 특별약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) Additional Insured Endorsement (피보험자 추가 특약)</strong>: 도급인(Owner) 또는 특정 제3자를 <em>추가 피보험자</em>로 지정 / 보험증권상 명기 필수</li>\n  <li><strong>(2) Pollution Exclusion Endorsement (오염 면책 특약)</strong>: 오염으로 인한 BI·PD 전면 면책 / 별도 <em>Pollution Liability Policy</em> 필요</li>\n  <li><strong>(3) Employment Practices Liability (고용관행 배상 특약)</strong>: 차별, 성희롱, 부당해고 등 <em>고용 관련 배상책임</em> 담보 / 일반 CGL에선 Coverage B에서 일부 담보하나, 별도 담보 권장</li>\n  <li><strong>(4) Contractor's Protective Liability (도급인 책임 특약)</strong>: 수급인의 사고로 발생한 <em>도급인의 미필적 배상책임</em> 담보 / 국문 발주자 미필적 배상책임 특약과 유사</li>\n  <li><strong>(5) Completed Operations Endorsement (완성작업 특약)</strong>: 작업 완료·인도 후 발생하는 완성작업위험 별도 담보 (Coverage A의 면책 포함)</li>\n  <li><strong>(6) Worldwide Liability Endorsement (세계 배상책임 특약)</strong>: 담보 지역을 전 세계로 확장 / 다국적 기업·글로벌 프로젝트용</li>\n  <li><strong>(7) Liquor Liability Endorsement (주류 배상책임 특약)</strong>: 술을 제공하는 업소의 손님 음주 관련 사고(주류법 위반 등) 담보</li>\n</ul>"}, {"tab_idx": 8, "tab_name": "⑨ 영문·CGL", "num": "60", "title": "재보험에서의 특별약관(Clause)에 대하여 설명하시오", "body": "<h3 class=\"sec\">1. 의의</h3>\n<ul class=\"dot\"><li>원보험의 내용 중 재보험자에게 불리한 조항을 제한하거나, 재보험자의 책임 범위를 명확히 하기 위해 재보험 계약에 추가하는 약관</li></ul>\n<h3 class=\"sec\">2. 주요 약관</h3>\n<ul class=\"dot\">\n  <li><strong>(1) Nuclear Incident Exclusion Clause (핵 사고 면책 특약)</strong>: 핵연료·방사선 물질에 의한 사고를 재보험 담보에서 제외</li>\n  <li><strong>(2) Service of Suit Clause (소송 서비스 조항)</strong>: 재보험 분쟁 시 원보험자가 재보험자를 <em>원보험자 소재국 법원에 소 제기</em>할 수 있도록 허용하는 조항</li>\n  <li><strong>(3) Follow the Fortunes Clause (운명 따르기 조항)</strong>: 재보험자는 원보험자의 <em>선의에 기한 보험금 지급에 따라야 함</em>을 규정 / 단, 재보험 계약의 담보 범위 내에서만</li>\n  <li><strong>(4) Cut-Through Clause (직접 청구 조항)</strong>: 원보험자 파산 시 피보험자(원보험 피보험자)가 <em>재보험자에게 직접 청구</em>할 수 있는 조항</li>\n  <li><strong>(5) Terrorism Exclusion Clause (테러 면책 조항)</strong>: 테러로 인한 손해를 재보험 담보에서 제외 / 9·11 이후 일반화</li>\n</ul>"}];
+let currentIdx = 0;
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('collapsed');
+}
+
+function toggleGroup(tidx) {
+  const group = document.getElementById('sbgroup-' + tidx);
+  group.classList.toggle('open');
+}
+
+function goToArticle(idx) {
+  currentIdx = idx;
+  renderArticle(idx);
+  // Close search mode
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchInfo').textContent = '';
+  document.getElementById('search-results').style.display = 'none';
+  document.getElementById('article-view').style.display = 'block';
+  // Update sidebar active
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'));
+  const sbItem = document.getElementById('sb-' + idx);
+  if (sbItem) {
+    sbItem.classList.add('active');
+    sbItem.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+  // Update group active
+  const a = ARTICLES[idx];
+  document.querySelectorAll('.sb-group-header').forEach(h => h.classList.remove('active-group'));
+  const groupHeader = document.querySelector('#sbgroup-' + a.tab_idx + ' .sb-group-header');
+  if (groupHeader) groupHeader.classList.add('active-group');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderArticle(idx) {
+  const a = ARTICLES[idx];
+  document.getElementById('card-num').textContent = a.num;
+  document.getElementById('card-title').innerHTML = a.title;
+  document.getElementById('card-body').innerHTML = a.body;
+  document.getElementById('article-counter').textContent = (idx+1) + ' / ' + ARTICLES.length;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === ARTICLES.length - 1;
+}
+
+function navigate(dir) {
+  const newIdx = currentIdx + dir;
+  if (newIdx >= 0 && newIdx < ARTICLES.length) {
+    goToArticle(newIdx);
+  }
+}
+
+function handleSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const info = document.getElementById('searchInfo');
+  const searchDiv = document.getElementById('search-results');
+  const articleView = document.getElementById('article-view');
+  if (!q) {
+    searchDiv.style.display = 'none';
+    articleView.style.display = 'block';
+    info.textContent = '';
+    return;
+  }
+  articleView.style.display = 'none';
+  searchDiv.style.display = 'block';
+  const results = ARTICLES.map((a, i) => ({a, i})).filter(
+    ({a}) => (a.num + a.title + a.body).toLowerCase().includes(q)
+  );
+  info.textContent = results.length > 0 ? results.length + '개' : '없음';
+  if (results.length === 0) {
+    searchDiv.innerHTML = '<p style="color:var(--text3);padding:24px;text-align:center">검색 결과가 없습니다.</p>';
+    return;
+  }
+  searchDiv.innerHTML = results.map(({a, i}) => {
+    const cleanTitle = a.title.replace(/<[^>]+>/g, '');
+    return `<div class="search-result-item" onclick="goToArticle(${i})">
+      <span class="search-result-num">${a.num}</span>
+      <div class="search-result-info">
+        <div class="search-result-title">${cleanTitle}</div>
+        <div class="search-result-tab">${a.tab_name}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Init: open first group, show first article
+document.addEventListener('DOMContentLoaded', () => {
+  // Open first group
+  document.getElementById('sbgroup-0').classList.add('open');
+  goToArticle(0);
+});
+</script>
+</body>
+</html>

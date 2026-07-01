@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제3보험 - 장해분류표 핵심정리 (Part III)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root{
+    --accent:#2f6f4f;
+    --accent-light:#e8f3ee;
+    --accent2:#1f6feb;
+    --gray-text:#8a8a8a;
+    --gray-bg:#f4f4f4;
+    --border:#e3e3e3;
+    --tip-bg:#fff7e0;
+    --tip-border:#f0c419;
+    --exam-bg:#eef3fb;
+    --exam-border:#aac4ec;
+    --diagram-bg:#fcfdfb;
+    --diagram-border:#cfe3d8;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    margin:0;
+    background:#fbfbfa;
+    color:#2b2b2b;
+    line-height:1.7;
+    font-size:16px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:fixed;
+    top:0; left:0;
+    width:290px;
+    height:100vh;
+    overflow-y:auto;
+    background:#ffffff;
+    border-right:1px solid var(--border);
+    padding:18px 0 60px 0;
+    transition:transform 0.25s ease;
+    z-index:50;
+  }
+  .sidebar.hidden{
+    transform:translateX(-300px);
+  }
+  .sidebar-title{
+    font-size:1.05rem;
+    font-weight:900;
+    color:var(--accent);
+    padding:6px 20px 14px 20px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:8px;
+  }
+  .sidebar-title small{
+    display:block;
+    font-weight:400;
+    color:#999;
+    font-size:0.75rem;
+    margin-top:4px;
+  }
+  .sidebar nav ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .sidebar .part-label{
+    font-size:0.78rem;
+    font-weight:700;
+    color:#fff;
+    background:var(--accent);
+    margin:14px 14px 6px 14px;
+    padding:5px 10px;
+    border-radius:5px;
+  }
+  .sidebar nav ul li a{
+    display:block;
+    cursor:pointer;
+    padding:7px 20px 7px 26px;
+    font-size:0.88rem;
+    color:#444;
+    text-decoration:none;
+    border-left:3px solid transparent;
+    transition:background 0.15s, color 0.15s;
+  }
+  .sidebar nav ul li a:hover{
+    background:var(--accent-light);
+    color:var(--accent);
+  }
+  .sidebar nav ul li a.active{
+    background:var(--accent-light);
+    color:var(--accent);
+    border-left:3px solid var(--accent);
+    font-weight:700;
+  }
+
+  /* ---------- Toggle Button ---------- */
+  #toggleSidebar{
+    position:fixed;
+    top:14px;
+    left:300px;
+    z-index:60;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    width:38px;
+    height:38px;
+    border-radius:8px;
+    font-size:1.1rem;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+    transition:left 0.25s ease;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #toggleSidebar.collapsed{
+    left:12px;
+  }
+
+  /* ---------- Main ---------- */
+  .main{
+    margin-left:290px;
+    padding:70px 40px 100px 40px;
+    max-width:880px;
+    transition:margin-left 0.25s ease;
+  }
+  .main.expanded{
+    margin-left:0;
+    padding-left:60px;
+  }
+
+  .doc-header{
+    margin-bottom:30px;
+    padding-bottom:18px;
+    border-bottom:3px solid var(--accent);
+  }
+  .doc-header h1{
+    font-size:1.7rem;
+    color:var(--accent);
+    margin:0 0 6px 0;
+    font-weight:900;
+  }
+  .doc-header p{
+    margin:0;
+    color:#888;
+    font-size:0.92rem;
+  }
+
+  section.hscore{
+    margin-bottom:46px;
+    padding-bottom:30px;
+    border-bottom:1px dashed var(--border);
+    scroll-margin-top:20px;
+  }
+  section.hscore:last-of-type{
+    border-bottom:none;
+  }
+
+  h2.hscore-title{
+    font-size:1.3rem;
+    color:#fff;
+    background:var(--accent);
+    padding:10px 18px;
+    border-radius:8px;
+    margin:0 0 18px 0;
+    font-weight:900;
+  }
+  h2.hscore-title .tag{
+    display:inline-block;
+    background:rgba(255,255,255,0.25);
+    border-radius:5px;
+    padding:2px 10px;
+    margin-right:10px;
+    font-size:0.95rem;
+  }
+
+  h3{
+    font-size:1.08rem;
+    color:var(--accent);
+    border-left:4px solid var(--accent);
+    padding-left:10px;
+    margin:24px 0 10px 0;
+    font-weight:700;
+  }
+  h4{
+    font-size:1rem;
+    color:#444;
+    margin:16px 0 8px 0;
+    font-weight:700;
+  }
+  p{ margin:8px 0; }
+  ul, ol{ margin:8px 0; padding-left:26px; }
+  li{ margin:4px 0; }
+
+  /* ---------- Note (beginner explanation, gray) ---------- */
+  .note{
+    color:var(--gray-text);
+    background:var(--gray-bg);
+    border-left:3px solid #ccc;
+    border-radius:0 6px 6px 0;
+    padding:9px 14px;
+    margin:8px 0 14px 0;
+    font-size:0.91rem;
+    line-height:1.65;
+  }
+  .note b, .note strong{ color:#777; }
+  .note::before{
+    content:"💬 ";
+  }
+
+  /* ---------- Tip box (시험 출제 포인트) ---------- */
+  .tip-box{
+    background:var(--tip-bg);
+    border:1px solid var(--tip-border);
+    border-radius:8px;
+    padding:12px 16px;
+    margin:14px 0;
+  }
+  .tip-box .tip-label{
+    font-weight:900;
+    color:#a07800;
+    margin-bottom:6px;
+    display:block;
+  }
+
+  /* ---------- Exam question box ---------- */
+  .exam-box{
+    background:var(--exam-bg);
+    border:1px solid var(--exam-border);
+    border-radius:8px;
+    padding:12px 16px;
+    margin:14px 0;
+    font-size:0.93rem;
+  }
+  .exam-box .exam-label{
+    font-weight:900;
+    color:var(--accent2);
+    margin-bottom:6px;
+    display:block;
+  }
+
+  /* ---------- Table ---------- */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:12px 0;
+    font-size:0.92rem;
+  }
+  table th, table td{
+    border:1px solid var(--border);
+    padding:8px 10px;
+    text-align:center;
+  }
+  table th{
+    background:var(--accent-light);
+    color:var(--accent);
+    font-weight:700;
+  }
+  table td.left{ text-align:left; }
+
+  /* ---------- Misc ---------- */
+  .formula{
+    background:#f6f6f6;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:12px 16px;
+    margin:10px 0;
+    text-align:center;
+    font-weight:700;
+    color:#333;
+  }
+  .keyword{
+    background:#fff3cd;
+    padding:1px 5px;
+    border-radius:3px;
+    font-weight:700;
+  }
+
+  /* ---------- Diagram box (SVG illustrations) ---------- */
+  .diagram-box{
+    background:var(--diagram-bg);
+    border:1px solid var(--diagram-border);
+    border-radius:10px;
+    padding:14px;
+    margin:14px 0;
+    text-align:center;
+  }
+  .diagram-box svg{
+    max-width:100%;
+    height:auto;
+  }
+  .diagram-caption{
+    font-size:0.85rem;
+    color:#789;
+    margin-top:6px;
+  }
+
+  /* ---------- Rate badge ---------- */
+  .rate{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    border-radius:5px;
+    padding:1px 8px;
+    font-weight:700;
+    font-size:0.88rem;
+  }
+
+  @media (max-width:768px){
+    .sidebar{ width:78%; max-width:300px; }
+    .sidebar.hidden{ transform:translateX(-100%); }
+    #toggleSidebar{ left:14px; }
+    .main{ margin-left:0; padding:64px 18px 80px 18px; }
+    .main.expanded{ padding-left:18px; }
+    h2.hscore-title{ font-size:1.08rem; }
+  }
+</style>
+</head>
+<body>
+
+<button id="toggleSidebar" title="목차 보이기/숨기기">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-title">
+    제3보험 장해분류표 핵심정리
+    <small>Part III · 장해분류표</small>
+  </div>
+  <nav>
+    <ul id="tocList">
+      <li class="part-label">총칙</li>
+      <li><a data-target="jh-def">장해의 정의 / 한시장해 / 신체부위</a></li>
+      <li><a data-target="jh-detail">장해판정 세부사항</a></li>
+
+      <li class="part-label">신체부위별 장해분류 (13개 부위)</li>
+      <li><a data-target="jh01">1. 눈의 장해</a></li>
+      <li><a data-target="jh02">2. 귀의 장해</a></li>
+      <li><a data-target="jh03">3. 코의 장해</a></li>
+      <li><a data-target="jh04">4. 씹어먹거나 말하는 장해</a></li>
+      <li><a data-target="jh05">5. 외모의 추상장해</a></li>
+      <li><a data-target="jh06">6. 척추(등뼈)의 장해</a></li>
+      <li><a data-target="jh07">7. 체간골의 장해</a></li>
+      <li><a data-target="jh08">8. 팔의 장해</a></li>
+      <li><a data-target="jh09">9. 다리의 장해</a></li>
+      <li><a data-target="jh10">10. 손가락의 장해</a></li>
+      <li><a data-target="jh11">11. 발가락의 장해</a></li>
+      <li><a data-target="jh12">12. 흉ㆍ복부장기 및 비뇨생식기의 장해</a></li>
+      <li><a data-target="jh13">13. 신경계ㆍ정신행동 장해</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<div class="main" id="main">
+  <div class="doc-header">
+    <h1>제3보험 - 장해분류표 핵심정리</h1>
+    <p>Part III · 장해분류표 (13개 신체부위) · 한자어 용어 풀이 + 그림설명 포함 · 초심자용 부연설명 포함</p>
+  </div>
+
+<section class="hscore" id="jh-def">
+  <h2 class="hscore-title"><span class="tag">총칙①</span> 장해의 정의 / 한시장해 / 신체부위</h2>
+
+  <h3>I. 장해</h3>
+  <h4>1. 장해의 뜻</h4>
+  <p>'장해'라 함은 상해 또는 질병에 대하여 치유된 후 신체에 남아 있는 영구적인 정신 또는 육체의 훼손상태 및 기능상실 상태를 말한다.</p>
+  <h4>2. 포함되지 않는 것</h4>
+  <p>다만 질병과 부상의 주증상과 합병증상 및 이에 대한 치료를 받는 과정에서 일시적으로 나타나는 증상은 장해에 포함되지 않는다.</p>
+  <h4>3. 영구적</h4>
+  <p>'영구적'이라 함은 원칙적으로 치유하는 때 장래 회복할 가망이 없는 상태로서 정신적 또는 육체적 훼손상태임이 의학적으로 인정되는 경우를 말한다.</p>
+  <h4>4. 치유된 후</h4>
+  <p>'치유된 후'라 함은 상해 또는 질병에 대한 치료의 효과를 기대할 수 없게 되고 또한 그 증상이 고정된 상태를 말한다.</p>
+  <div class="note">"장해"라는 단어 자체가 시험에서 정말 중요한 개념이야. 핵심은 4가지: ① <b>영구적</b>(더 나아질 가망이 없음) ② <b>치유된 후</b>(치료를 더 해도 효과가 없고 증상이 고정됨) ③ 신체에 "남아있는" 훼손·기능상실 상태 ④ 일시적인 증상(질병·부상의 주증상, 합병증, 치료과정 중 증상)은 장해가 아님. 즉 "감기로 일주일 앓아누운 것"은 장해가 아니지만, "교통사고로 한쪽 눈을 완전히 실명해서 평생 회복 안 되는 것"은 장해야.</div>
+
+  <h3>II. 한시장해</h3>
+  <h4>1. 의의</h4>
+  <p>본래 장해는 영구히 고정된 증상을 의미하지만, 치료 종결 후 한시적으로 나타나는 장해에 대해서도 그 기간이 5년 이상이라면 해당 장해지급률의 일정 부분을 지급률로 인정한다.</p>
+  <h4>2. 기간</h4>
+  <p>치료 종결 후 한시적으로 나타나는 장해에 대하여 그 기간이 5년 이상인 경우에 인정한다.</p>
+  <h4>3. 인정 지급률</h4>
+  <p>해당 장해지급률의 20%를 장해지급률로 한다. 예를 들어 영구장해 지급률이 10%라면, 한시장해 5년 이상의 장해지급률은 2%이다.</p>
+  <div class="formula">한시장해(5년 이상) 지급률 = 영구장해 지급률 × 20%</div>
+  <div class="note">"한시장해"는 "평생 가는 장해는 아니지만, 적어도 5년은 갈 것 같은 장해"를 말해. 원래 장해는 "영구적"이어야 인정되는데, 5년 이상 지속될 걸로 예상되는 장해라면 "그 장해지급률의 20%"만큼은 인정해주겠다는 거지. 예시처럼 영구장해율 10%인 장해가 "한시적으로(5년 이상) 나타난다"면 → 10% × 20% = 2%를 지급률로 인정. 숫자 "5년"과 "20%"를 꼭 같이 묶어서 기억하자!</div>
+
+  <h3>III. 신체부위</h3>
+  <h4>1. 신체부위의 분류</h4>
+  <p>눈, 귀, 코, 씹어먹거나 말하는 기능, 외모, 척추(등뼈), 체간골, 팔, 다리, 손가락, 발가락, 흉복부 장기 및 비뇨생식기, 신경 정신행동의 13개 부위이며 이를 각각 동일한 신체부위라 한다.</p>
+  <h4>2. 좌우 신체부위</h4>
+  <p>좌우의 눈, 귀, 팔, 다리, 손가락, 발가락은 각각 다른 신체부위로 본다.</p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 500 560" xmlns="http://www.w3.org/2000/svg">
+      <!-- 몸통 윤곽 -->
+      <ellipse cx="250" cy="60" rx="42" ry="46" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="236" y="100" width="28" height="24" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="185" y="120" width="130" height="180" rx="26" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="138" y="128" width="42" height="188" rx="16" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="320" y="128" width="42" height="188" rx="16" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <ellipse cx="159" cy="330" rx="24" ry="28" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <ellipse cx="341" cy="330" rx="24" ry="28" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="195" y="296" width="48" height="226" rx="16" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <rect x="257" y="296" width="48" height="226" rx="16" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <ellipse cx="215" cy="538" rx="30" ry="15" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <ellipse cx="285" cy="538" rx="30" ry="15" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+
+      <!-- 번호 배지 (13개 신체부위) -->
+      <g font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">
+        <circle cx="232" cy="46" r="11" fill="#2f6f4f"/><text x="232" y="50">1</text>
+        <circle cx="268" cy="46" r="11" fill="#2f6f4f"/><text x="268" y="50">13</text>
+        <circle cx="208" cy="60" r="11" fill="#2f6f4f"/><text x="208" y="64">2</text>
+        <circle cx="250" cy="68" r="11" fill="#2f6f4f"/><text x="250" y="72">3</text>
+        <circle cx="250" cy="92" r="11" fill="#2f6f4f"/><text x="250" y="96">4</text>
+        <circle cx="292" cy="60" r="11" fill="#2f6f4f"/><text x="292" y="64">5</text>
+        <circle cx="250" cy="145" r="11" fill="#2f6f4f"/><text x="250" y="149">6</text>
+        <circle cx="250" cy="215" r="11" fill="#2f6f4f"/><text x="250" y="219">12</text>
+        <circle cx="250" cy="275" r="11" fill="#2f6f4f"/><text x="250" y="279">7</text>
+        <circle cx="341" cy="200" r="11" fill="#2f6f4f"/><text x="341" y="204">8</text>
+        <circle cx="341" cy="330" r="11" fill="#2f6f4f"/><text x="341" y="334">10</text>
+        <circle cx="281" cy="400" r="11" fill="#2f6f4f"/><text x="281" y="404">9</text>
+        <circle cx="285" cy="538" r="11" fill="#2f6f4f"/><text x="285" y="542">11</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">13개 신체부위 위치 개요도 (전신 정면 기준 - 실제 해부학적 위치와는 차이가 있을 수 있는 학습용 모식도)</div>
+  </div>
+
+  <table>
+    <tr><th>번호</th><th>신체부위</th><th>좌우 구분</th></tr>
+    <tr><td>1</td><td>눈</td><td>O (좌/우 다른 부위)</td></tr>
+    <tr><td>2</td><td>귀</td><td>O</td></tr>
+    <tr><td>3</td><td>코</td><td>X</td></tr>
+    <tr><td>4</td><td>씹어먹거나 말하는 기능</td><td>X</td></tr>
+    <tr><td>5</td><td>외모(추상)</td><td>X</td></tr>
+    <tr><td>6</td><td>척추(등뼈)</td><td>X</td></tr>
+    <tr><td>7</td><td>체간골</td><td>X</td></tr>
+    <tr><td>8</td><td>팔</td><td>O</td></tr>
+    <tr><td>9</td><td>다리</td><td>O</td></tr>
+    <tr><td>10</td><td>손가락</td><td>O</td></tr>
+    <tr><td>11</td><td>발가락</td><td>O</td></tr>
+    <tr><td>12</td><td>흉ㆍ복부장기 및 비뇨생식기</td><td>X</td></tr>
+    <tr><td>13</td><td>신경계ㆍ정신행동</td><td>X</td></tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">📌 좌우를 다른 부위로 보는 6가지 - "눈귀팔다손발"</span>
+    <b>눈</b>, <b>귀</b>, <b>팔</b>, <b>다리</b>, <b>손</b>가락, <b>발</b>가락 → 이 6가지는 왼쪽/오른쪽을 "서로 다른 신체부위"로 취급해! 나머지(코, 씹어먹는기능, 외모, 척추, 체간골, 흉복부장기, 신경정신행동)는 좌우 구분 없이 "하나의 부위"야.
+  </div>
+  <div class="note">왜 좌우를 구분할까? → 핵심08(두가지 이상의 후유장해)에서 "동일한 신체부위는 합산하지 않고 높은 지급률만 적용"한다고 배웠지? 만약 "왼쪽 눈"과 "오른쪽 눈"을 같은 부위로 본다면, 양쪽 눈을 다 다쳐도 한쪽 지급률만 인정받게 돼서 너무 불리해. 그래서 "좌/우는 별개의 신체부위"로 봐서, 왼쪽 눈 장해와 오른쪽 눈 장해를 각각 평가하고 합산할 수 있게 해주는 거야. (단, "두 눈이 멀었을 때"처럼 표에 별도로 양쪽을 묶은 분류가 있는 경우는 그 분류를 그대로 적용)</div>
+</section>
+
+<section class="hscore" id="jh-detail">
+  <h2 class="hscore-title"><span class="tag">총칙②</span> 장해판정 세부사항</h2>
+
+  <h3>I. 2가지 이상의 장해</h3>
+  <h4>1. 동일한 신체부위의 경우</h4>
+  <p>동일한 신체부위에 2가지 이상의 장해가 발생한 경우에는 합산하지 않고 그 중 높은 지급률을 적용한다. 다만 각 신체부위별 판정기준에서 별도로 정한 경우에는 그 기준에 따른다.</p>
+  <h4>2. 파생장해의 경우</h4>
+  <p>하나의 장해가 다른 장해와 통상 파생하는 관계에 있는 경우에는 그 중 높은 지급률만을 적용한다. 하나의 장해로 둘 이상의 파생장해가 발생하는 경우 각 파생장해의 지급률을 합산한 지급률과 최초 장해의 지급률을 비교하여 그 중 높은 지급률을 적용한다.</p>
+  <div class="formula">둘 이상의 파생장해 → 지급률 = MAX[최초 장해의 지급률, 파생장해 지급률의 합산]</div>
+  <div class="note">"파생장해"란 "하나의 사고로 인해 자연스럽게 줄줄이 따라오는 장해들"을 말해. 예를 들어 팔이 부러져서 ① 팔의 기능장해가 생기고, 그로 인해 ② 팔의 변형장해까지 같이 생겼다면, 이 둘은 "파생관계"야. 이때는 둘을 따로따로 더하는 게 아니라, "①번만 봤을 때의 지급률"과 "①+②를 합산한 지급률" 중 더 높은 걸 적용해. 결국 핵심08의 "동일부위 합산 X, 높은 지급률 적용"이라는 원칙이 여기서도 비슷하게 작동하는 거지.</div>
+
+  <h3>II. 뇌사 및 식물인간 상태</h3>
+  <h4>1. 뇌사상태</h4>
+  <p>(1) 뇌사상태는 장해의 판정대상에 포함하지 않는다.</p>
+  <p>(2) 뇌사상태란 의학적으로 뇌사판정을 받고 호흡기능과 심장박동 기능을 상실하여 인공심박동기 등 장치에 의존하여 생명을 연장하고 있는 것을 말한다.</p>
+  <h4>2. 식물인간상태</h4>
+  <p>(1) 식물인간상태는 각 신체부위별 판정기준에 따라 평가한다.</p>
+  <p>(2) 식물인간상태란 의식이 전혀 없고 사지의 자발적인 움직임이 불가능하여 일상생활에서 항시 간호가 필요한 상태를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 뇌사 vs 식물인간 - 절대 헷갈리지 말기!</span>
+    <b>뇌사상태</b> → 장해 판정 <b>대상이 아님</b> (= 사망에 준하는 상태로 별도 처리)<br>
+    <b>식물인간상태</b> → 장해 판정 <b>대상임</b> (신체부위별 판정기준에 따라 평가, 주로 핵심13 신경계·정신행동 장해에서 높은 지급률로 평가됨)
+  </div>
+  <div class="note">"뇌사"는 인공호흡기·인공심박동기 없이는 호흡도, 심장박동도 스스로 할 수 없는 상태 - 의학적으로는 사망에 매우 가까운 상태라서 "장해"라는 개념 자체를 적용하지 않아. 반면 "식물인간"은 의식이 없고 자발적 움직임이 불가능하지만, 호흡·심장박동 등 생명 유지는 스스로(또는 최소한의 도움으로) 가능한 상태라서, 신경계·정신행동 장해(핵심13)의 판정기준에 따라 평가받을 수 있어.</div>
+
+  <h3>III. 장해진단서 기재사항</h3>
+  <h4>1. 필수 기재사항</h4>
+  <ol>
+    <li>장해진단명 및 발생시기</li>
+    <li>장해의 내용과 그 정도</li>
+    <li>사고와의 인과관계 및 사고의 관여도</li>
+    <li>향후 치료의 문제 및 호전도</li>
+  </ol>
+  <h4>2. 신경계, 정신행동 장해의 경우 추가 기재사항</h4>
+  <ol>
+    <li>개호(장해로 혼자서 활동이 어려운 사람을 곁에서 돌보는 것)</li>
+    <li>객관적 이유 및 개호의 내용</li>
+  </ol>
+  <div class="note">"개호"는 한자어인데 "곁에서 돌봐줌(간병)"이라는 뜻이야. 신경계·정신행동 장해(핵심13)는 다른 부위와 달리 "이 사람이 혼자 일상생활이 가능한지, 누군가 계속 돌봐줘야 하는지"가 장해 정도를 판단하는 중요한 기준이라서 진단서에 "개호 필요여부와 그 이유·내용"을 추가로 적어야 해.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 총칙 중요 키워드 한눈에 정리</span>
+    1. <b>5년 이상</b> 한시장해는 영구장해 지급률의 <b>20%</b> 적용<br>
+    2. 동일부위 장해는 <b>높은 지급률</b>을 적용 (합산 X)<br>
+    3. 둘 이상의 파생장해: <b>MAX[최초장해, 파생장해 합산]</b><br>
+    4. 뇌사: 장해 <b>X</b> / 식물인간상태: 장해 <b>O</b>
+  </div>
+</section>
+
+<section class="hscore" id="jh01">
+  <h2 class="hscore-title"><span class="tag">1</span> 눈의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 눈 모양 (눈꺼풀) -->
+      <path d="M40,110 C100,40 320,40 380,110 C320,180 100,180 40,110 Z" fill="#fff" stroke="#7a9a8c" stroke-width="3"/>
+      <!-- 안구(눈동자) -->
+      <circle cx="210" cy="110" r="46" fill="#dfeee6" stroke="#7a9a8c" stroke-width="2"/>
+      <!-- 각막 영역 표시 (점선 원) -->
+      <circle cx="210" cy="110" r="46" fill="none" stroke="#2f6f4f" stroke-width="2" stroke-dasharray="4 4"/>
+      <!-- 동공 -->
+      <circle cx="210" cy="110" r="20" fill="#2b2b2b"/>
+      <!-- 상안검 라인 -->
+      <path d="M40,110 C100,40 320,40 380,110" fill="none" stroke="#2f6f4f" stroke-width="3"/>
+      <!-- 하안검 라인 -->
+      <path d="M40,110 C100,180 320,180 380,110" fill="none" stroke="#789" stroke-width="3"/>
+
+      <!-- 라벨 -->
+      <text x="210" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">상안검 (위 눈꺼풀)</text>
+      <line x1="210" y1="30" x2="210" y2="55" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <text x="210" y="208" text-anchor="middle" font-size="14" font-weight="900" fill="#789">하안검 (아래 눈꺼풀)</text>
+      <line x1="210" y1="200" x2="210" y2="170" stroke="#789" stroke-width="1.5"/>
+
+      <text x="320" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#444">각막</text>
+      <line x1="320" y1="86" x2="248" y2="100" stroke="#444" stroke-width="1.2"/>
+
+      <text x="320" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#444">동공(눈동자) = 안구</text>
+      <line x1="300" y1="145" x2="222" y2="122" stroke="#444" stroke-width="1.2"/>
+    </svg>
+    <div class="diagram-caption">눈의 구조 - 상안검·하안검(눈꺼풀), 각막, 동공(눈동자/안구) 위치 개요</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 두 눈이 멀었을 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">2) 한 눈이 멀었을 때</td><td><span class="rate">50</span></td></tr>
+    <tr><td class="left">3) 한 눈의 교정시력이 0.02 이하로 된 때</td><td><span class="rate">35</span></td></tr>
+    <tr><td class="left">4) 한 눈의 교정시력이 0.06 이하로 된 때</td><td><span class="rate">25</span></td></tr>
+    <tr><td class="left">5) 한 눈의 교정시력이 0.1 이하로 된 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">6) 한 눈의 교정시력이 0.2 이하로 된 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">7) 한 눈의 안구(눈동자)에 뚜렷한 운동장해나 뚜렷한 조절기능장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">8) 한 눈에 뚜렷한 시야장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">9) 한 눈의 눈꺼풀에 뚜렷한 결손을 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">10) 한 눈의 눈꺼풀에 뚜렷한 운동장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+  <div class="note">표를 보면 "교정시력이 나쁠수록(0.2→0.06→0.02) 지급률이 높아진다(5→25→35)"는 패턴이 보이지? 그리고 "한 눈이 멀었을 때(50)"가 "두 눈이 멀었을 때(100)"의 정확히 절반이라는 점도 체크. 이런 숫자 패턴을 알아두면 표를 통째로 외우기 쉬워져.</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 시력장해의 측정</h4>
+  <p>시력장해의 경우 공인된 시력검사표에 따라 최소 3회 이상 측정한다.</p>
+
+  <h4>2) 교정시력의 정의</h4>
+  <p>'교정시력'이라 함은 안경(콘택트렌즈를 포함한 모든 종류의 시력 교정수단)으로 교정한 원거리 최대교정시력을 말한다. 다만, 각막이식술을 받은 환자인 경우 각막이식술 이전의 시력상태를 기준으로 평가한다.</p>
+  <div class="note">시력은 "맨눈 시력(나안시력)"이 아니라 "안경·렌즈로 교정한 시력(교정시력)"을 기준으로 본다는 점이 핵심! 그리고 각막이식을 받았다면 "이식 후"가 아니라 "이식 전" 시력으로 평가한다는 예외도 같이 기억하자 - 수술로 시력이 좋아진 걸 그대로 인정해주면 보상이 줄어드니, 사고 당시(이식 전) 상태를 기준으로 본다는 취지야.</div>
+
+  <h4>3) '한눈이 멀었을 때'의 정의</h4>
+  <p>'한눈이 멀었을 때'라 함은 안구의 적출은 물론 명암을 가리지 못하거나('광각무') 겨우 가릴 수 있는 경우('광각유')를 말한다.</p>
+
+  <h4>4) '0.02 이하'의 포함범위</h4>
+  <p>'한눈의 교정시력이 0.02이하로 된 때'라 함은 안전수동(Hand Movement), 안전수지(Finger Counting) 상태를 포함한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명</span>
+    <b>안전수동(Hand Movement)</b>: 물체를 감별할 정도의 시력상태가 아니며 눈앞에서 손의 움직임을 식별할 수 있을 정도의 시력상태<br>
+    <b>안전수지(Finger Counting)</b>: 시표의 가장 큰 글씨를 읽을 수 있는 정도의 시력은 아니나 눈 앞 30cm 이내에서 손가락의 개수를 식별할 수 있을 정도의 시력상태
+  </div>
+  <div class="note">시력이 거의 없는 상태를 표현하는 전문용어들이야. "광각무/광각유"는 "빛조차 구분 못함/겨우 구분함" 수준으로 → "한눈이 멀었을 때(지급률 50)"에 해당하고, "안전수동/안전수지"는 그보다는 조금 나은 "손의 움직임/손가락 개수는 식별 가능한" 수준으로 → "0.02 이하(지급률 35)"에 포함돼. 둘을 헷갈리지 않게 "광각=멀었음(50)", "안전수동·수지=0.02이하(35)"로 짝지어 기억하자.</div>
+
+  <h4>5) 안구 운동장해의 판정 시기</h4>
+  <p>안구(눈동자) 운동장해의 판정은 질병의 진단 또는 외상 후 1년 이상이 지난 뒤 그 장해 정도를 평가한다.</p>
+
+  <h4>6) '뚜렷한 운동장해'의 정의</h4>
+  <p>'안구(눈동자)의 뚜렷한 운동장해'라 함은 아래의 두 경우 중 하나에 해당하는 경우를 말한다.</p>
+  <ol>
+    <li>한 눈의 안구(눈동자)의 주시야(머리를 움직이지 않고 눈만을 움직여서 볼 수 있는 범위)의 운동범위가 정상의 1/2 이하로 감소된 경우</li>
+    <li>중심 20도 이내에서 복시(물체가 둘로 보이거나 겹쳐 보임)를 남긴 경우</li>
+  </ol>
+
+  <h4>7) '뚜렷한 조절기능장해'의 정의</h4>
+  <p>'안구(눈동자)의 뚜렷한 조절기능장해'라 함은 조절력이 정상의 1/2 이하로 감소된 경우를 말한다. 다만, 조절력의 감소를 무시할 수 있는 50세 이상(장해진단시 연령 기준)의 경우에는 제외한다.</p>
+  <div class="note">"조절기능"이란 눈이 멀리/가까이 초점을 맞추는 능력(수정체 조절력)이야. 그런데 사람은 나이가 들면(노안) 자연스럽게 이 조절력이 떨어지잖아? 그래서 "50세 이상"인 사람은 사고와 무관하게 원래 조절력이 떨어져 있을 가능성이 높으니, 이 항목(7번)에서는 제외해주는 거야. 기준은 "장해진단시 연령"이라는 점도 같이 기억!</div>
+
+  <h4>8) '뚜렷한 시야장해'의 정의</h4>
+  <p>'뚜렷한 시야 장해'라 함은 한 눈의 시야 범위가 정상시야 범위의 60% 이하로 제한된 경우를 말한다. 이 경우 시야검사는 공인된 시야검사방법으로 측정하며, 시야장해 평가 시 자동시야검사계(골드만 시야검사)를 이용하여 8방향 시야범위 합계를 정상범위와 비교하여 평가한다.</p>
+
+  <h4>9) '눈꺼풀에 뚜렷한 결손을 남긴 때'의 정의</h4>
+  <p>'눈꺼풀에 뚜렷한 결손을 남긴 때'라 함은 눈꺼풀의 결손으로 눈을 감았을 때 각막(검은 자위)이 완전히 덮이지 않는 경우를 말한다.</p>
+
+  <h4>10) '눈꺼풀에 뚜렷한 운동장해를 남긴 때'의 정의</h4>
+  <p>'눈꺼풀에 뚜렷한 운동장해를 남긴 때'라 함은 눈을 떴을 때 동공을 1/2 이상 덮거나 또는 눈을 감았을 때 각막을 완전히 덮을 수 없는 경우를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 9)번 vs 10)번 - 결손 vs 운동장해</span>
+    <b>9) 결손(지급률 10)</b>: 눈꺼풀 자체가 "없어져서" → 눈을 <b>감아도</b> 각막이 다 안 덮임<br>
+    <b>10) 운동장해(지급률 5)</b>: 눈꺼풀은 있지만 "움직임이 둔해서" → 눈을 <b>뜨면</b> 동공의 절반 이상을 덮거나, <b>감아도</b> 각막을 다 못 덮음<br>
+    → 둘 다 "감았을 때 각막 노출"이 겹치지만, 9)는 "조직 자체의 손실", 10)은 "기능(움직임)의 문제"라는 차이!
+  </div>
+
+  <h4>11) 안구 적출에 따른 추상장해 가산</h4>
+  <p>외상이나 화상 등으로 안구의 적출이 불가피한 경우에는 외모의 추상(추한 모습)이 가산된다. 이 경우 안구가 적출되어 눈자위의 조직요몰(凹沒) 등으로 의안마저 끼워 넣을 수 없는 상태이면 '뚜렷한 추상(추한 모습)'으로, 의안을 끼워 넣을 수 있는 상태이면 '약간의 추상(추한 모습)'으로 지급률을 가산한다.</p>
+
+  <h4>12) 눈꺼풀 결손과 추상장해의 관계</h4>
+  <p>'눈꺼풀에 뚜렷한 결손을 남긴 때'에 해당하는 경우에는 추상(추한 모습)장해를 포함하여 장해를 평가한 것으로 보고 추상(추한 모습)장해를 가산하지 않는다. 다만, 안면부의 추상(추한 모습)은 두 가지 장해평가 방법 중 피보험자에게 유리한 것을 적용한다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 눈의 장해 중요 키워드 8가지</span>
+    1. <b>광각무, 광각유</b> : 한눈이 멀었을 때 (지급률 50)<br>
+    2. <b>안전수동, 안전수지</b> : 교정시력 0.02이하 (지급률 35)<br>
+    3. 안구의 <b>운동장해는 진단 또는 외상 1년 후</b> 평가<br>
+    4. 안구 <b>조절기능 장해는 50세 제외</b>, 장해진단시 연령 기준<br>
+    5. 시야장해는 정상시야 범위 <b>60% 이하</b><br>
+    6. 안구적출(50) + 의안삽입 불가(15, 뚜렷한 추상) = <b>65</b><br>
+    7. 안구적출(50) + 의안삽입 가능(5, 약간의 추상) = <b>55</b><br>
+    8. 눈꺼풀 결손은 추상장해 가산 X, <b>높은 것으로 적용</b>
+  </div>
+  <div class="note">6번·7번 키워드는 핵심06(장해분류표에 해당하지 않는 후유장해)이나 핵심08(두가지 이상의 후유장해)에서 본 "외모의 추상장해" 지급률(뚜렷한 추상=15, 약간의 추상=5)과 "안구적출(한눈이 멀었을 때, 50)"을 더한 값이야. 안구를 적출한 사람은 "시력을 잃은 것"과 "외모가 변형된 것" 둘 다에 해당하니까, 시력장해(50) + 외모추상장해(15 또는 5)를 더해서 65 또는 55가 되는 거지. 단, 12)번에 따라 "눈꺼풀 결손" 항목 자체에 이미 추상이 포함되어 있다면 추가로 가산하지 않고, 둘 중 유리한 방법을 적용한다는 점도 기억!</div>
+</section>
+
+<section class="hscore" id="jh02">
+  <h2 class="hscore-title"><span class="tag">2</span> 귀의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 귓바퀴 외곽 -->
+      <path d="M210,30 C140,30 100,80 105,130 C108,165 145,190 195,185 C175,170 165,140 175,115 C185,90 215,80 230,95 C245,110 235,140 215,150
+               C260,150 290,110 285,75 C280,45 250,30 210,30 Z" fill="#fdfdfb" stroke="#7a9a8c" stroke-width="3"/>
+      <!-- 외이도 입구 -->
+      <ellipse cx="225" cy="105" rx="12" ry="16" fill="#dfeee6" stroke="#2f6f4f" stroke-width="2"/>
+
+      <!-- 라벨: 귓바퀴 -->
+      <text x="110" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">귓바퀴</text>
+      <line x1="120" y1="60" x2="150" y2="75" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <!-- 라벨: 외이도/고막 방향 -->
+      <text x="330" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#444">외이도 →</text>
+      <line x1="295" y1="100" x2="240" y2="103" stroke="#444" stroke-width="1.2"/>
+
+      <!-- 라벨: 평형기관(전정기관) - 내부 표시 -->
+      <text x="330" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#789">평형(전정)기관</text>
+      <text x="330" y="168" text-anchor="middle" font-size="11" fill="#999">→ 귀 안쪽(내이)에 위치</text>
+      <line x1="290" y1="140" x2="245" y2="118" stroke="#789" stroke-width="1.2" stroke-dasharray="3 3"/>
+    </svg>
+    <div class="diagram-caption">귀의 구조 - 귓바퀴(외이), 외이도, 평형(전정)기관(내이) 위치 개요</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 두 귀의 청력을 완전히 잃었을 때</td><td><span class="rate">80</span></td></tr>
+    <tr><td class="left">2) 한 귀의 청력을 완전히 잃고, 다른 귀의 청력에 심한 장해를 남긴 때</td><td><span class="rate">45</span></td></tr>
+    <tr><td class="left">3) 한 귀의 청력을 완전히 잃었을 때</td><td><span class="rate">25</span></td></tr>
+    <tr><td class="left">4) 한 귀의 청력에 심한 장해를 남긴 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">5) 한 귀의 청력에 약간의 장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">6) 한 귀의 귓바퀴의 대부분이 결손된 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">7) 평형기능에 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+  </table>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 청력장해의 측정</h4>
+  <p>청력장해는 순음청력검사 결과에 따라 데시벨(dB: decibel)로서 표시하고 3회 이상 청력검사를 실시한 후 적용한다. 다만, 각 측정치의 결과값 차이가 ±10dB 이상인 경우 청성뇌간반응검사(ABR)를 통해 객관적인 장해 상태를 재평가하여야 한다.</p>
+
+  <h4>2) '한 귀의 청력을 완전히 잃었을 때'의 정의</h4>
+  <p>순음청력검사 결과 평균순음역치가 90dB 이상인 경우를 말한다.</p>
+
+  <h4>3) '심한 장해를 남긴 때'의 정의</h4>
+  <p>순음청력검사 결과 평균순음역치가 80dB 이상인 경우에 해당되어, 귀에다 대고 말하지 않고는 큰 소리를 알아듣지 못하는 경우를 말한다.</p>
+
+  <h4>4) '약간의 장해를 남긴 때'의 정의</h4>
+  <p>순음청력검사 결과 평균순음역치가 70dB 이상인 경우에 해당되어, 50cm 이상의 거리에서는 보통의 말소리를 알아듣지 못하는 경우를 말한다.</p>
+
+  <h4>5) 순음청력검사 곤란시 추가검사</h4>
+  <p>순음청력검사를 실시하기 곤란하거나(청력의 감소가 의심되지만 의사소통이 되지 않는 경우, 만 3세 미만의 소아 포함) 검사결과에 대한 검증이 필요한 경우에는 '언어청력검사, 임피던스 청력검사, 청성뇌간반응검사(ABR), 이음향방사검사' 등을 추가실시 후 장해를 평가한다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 청력장해 dB 기준 - 90·80·70</span>
+    <b>90dB 이상</b> → 완전히 잃었을 때 (한 귀 25 / 두 귀 80)<br>
+    <b>80dB 이상</b> → 심한 장해 (15) - 귀에 대고 말해야 들림<br>
+    <b>70dB 이상</b> → 약간의 장해 (5) - 50cm 이내에서만 들림
+  </div>
+  <div class="note">숫자가 클수록 "더 큰 소리여야 들린다"는 뜻이니까 청력이 더 나쁜 거야. 90 > 80 > 70 순서로 dB이 낮아질수록 장해 정도(지급률)도 25→15→5로 낮아진다는 흐름을 기억하면 헷갈리지 않아. 그리고 ±10dB 이상 차이나면 "ABR(청성뇌간반응검사)"로 재검증한다는 것도 체크.</div>
+
+  <h3>다. 귓바퀴의 결손</h3>
+  <h4>1) '귓바퀴의 대부분이 결손된 때'의 정의</h4>
+  <p>귓바퀴의 연골부가 1/2 이상 결손된 경우를 말한다.</p>
+  <h4>2) 연골부 결손이 1/2 미만인 경우</h4>
+  <p>귓바퀴의 연골부가 1/2 미만 결손이고 청력에 이상이 없으면 외모의 추상(추한 모습)장해로만 평가한다.</p>
+  <div class="note">"귓바퀴가 1/2 이상 없어졌다" → 귀의 장해(지급률 10)로 평가. 하지만 "1/2 미만만 없어졌고 청력은 정상"이라면, 이건 "귀의 기능 자체"의 문제가 아니라 "외모(생긴 모습)"의 문제로만 봐서 핵심05(외모의 추상장해)로 평가해. "기능이상이 없으면 외모 문제로만"이라는 흐름은 다른 부위에서도 종종 등장하는 패턴이야.</div>
+
+  <h3>라. 평형기능의 장해</h3>
+  <h4>1) '평형기능에 장해를 남긴 때'의 정의</h4>
+  <p>전정기관 이상으로 보행 등 일상생활이 어려운 상태로 아래의 평형장해 평가항목별 합산점수가 30점 이상인 경우를 말한다.</p>
+  <table>
+    <tr><th>항목</th><th>내용</th><th>점수</th></tr>
+    <tr><td rowspan="3">검사소견</td><td class="left">양측 전정기능 소실</td><td>14</td></tr>
+    <tr><td class="left">양측 전정기능 감소</td><td>10</td></tr>
+    <tr><td class="left">일측 전정기능 소실</td><td>4</td></tr>
+    <tr><td rowspan="4">치료병력</td><td class="left">장기 통원치료(1년간 12회 이상)</td><td>6</td></tr>
+    <tr><td class="left">장기 통원치료(1년간 6회 이상)</td><td>4</td></tr>
+    <tr><td class="left">단기 통원치료(6개월간 6회 이상)</td><td>2</td></tr>
+    <tr><td class="left">단기 통원치료(6개월간 6회 미만)</td><td>0</td></tr>
+    <tr><td rowspan="3">기능장해소견</td><td class="left">두 눈을 감고 일어서기 곤란하거나 두 눈을 뜨고 10m 거리를 직선으로 걷다가 쓰러지는 경우</td><td>20</td></tr>
+    <tr><td class="left">두 눈을 뜨고 10m 거리를 직선으로 걷다가 중간에 균형을 잡으려 멈추어야 하는 경우</td><td>12</td></tr>
+    <tr><td class="left">두 눈을 뜨고 10m 거리를 직선으로 걸을 때 중앙에서 60cm 이상 벗어나는 경우</td><td>8</td></tr>
+  </table>
+  <h4>2) 평형기능장해의 판정 시기 및 기초검사</h4>
+  <p>평형기능의 장해는 장해판정 직전 1년 이상 지속적인 치료 후 장해가 고착되었을 때 판정하며, 뇌병변 여부, 전정기능 이상 및 장해상태를 평가하기 위해 아래의 검사들을 기초로 한다.</p>
+  <ol>
+    <li>뇌영상검사(CT, MRI)</li>
+    <li>온도안진검사, 전기안진검사(또는 비디오안진검사) 등</li>
+  </ol>
+  <div class="tip-box">
+    <span class="tip-label">📌 평형기능장해 30점 합산 구조 - 3가지 카테고리</span>
+    <b>검사소견</b>(양측소실14/양측감소10/일측소실4) + <b>치료병력</b>(통원횟수에 따라 0~6점) + <b>기능장해소견</b>(보행검사 8~20점) → 이 3가지를 <b>합산해서 30점 이상</b>이면 평형기능 장해(지급률 10) 인정!
+  </div>
+  <div class="note">평형기능장해는 "단순히 검사 수치 하나"로 판단하는 게 아니라, ① 전정기관 검사결과 ② 실제로 병원에 얼마나 다녔는지(치료병력) ③ 실제로 걷거나 균형잡는 능력 테스트, 이 3가지를 점수로 합산해서 종합적으로 판단해. 마치 "여러 항목을 합쳐 30점 넘으면 인정"하는 종합평가표라고 생각하면 돼. 그리고 판정은 "1년 이상 치료 후 고착되었을 때"라는 점, 다른 부위의 "1년 후 평가" 패턴(예: 핵심01의 안구운동장해)과 비슷한 흐름이야.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 귀의 장해 중요 키워드 5가지</span>
+    1. <b>90dB</b> : 완전히 잃었을 때<br>
+    2. <b>80dB</b> : 심한 장해<br>
+    3. <b>70dB</b> : 약간의 장해<br>
+    4. 귓바퀴 <b>1/2 미만 결손</b>이고 청력 이상 없으면 → <b>추상으로만 평가</b><br>
+    5. 평형기능장해는 <b>30점 이상</b>, <b>1년 이상 치료 후</b> 평가
+  </div>
+</section>
+
+<section class="hscore" id="jh03">
+  <h2 class="hscore-title"><span class="tag">3</span> 코의 장해</h2>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 코의 호흡기능을 완전히 잃었을 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">2) 코의 후각기능을 완전히 잃었을 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+  <div class="note">코의 두 가지 기능 - "숨쉬기(호흡)"와 "냄새맡기(후각)" 중 호흡기능이 더 중요하니까 지급률도 더 높아(15 vs 5). "숨을 못 쉬는 것"이 "냄새를 못 맡는 것"보다 일상생활에 훨씬 큰 영향을 주기 때문이지.</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) '코의 호흡기능을 완전히 잃었을 때'의 정의</h4>
+  <p>일상생활에서 구강호흡의 보조를 받지 않는 상태에서 코로 숨쉬는 것만으로 정상적인 호흡을 할 수 없다는 것이 비강통기도검사 등 의학적으로 인정된 검사로 확인되는 경우를 말한다.</p>
+
+  <h4>2) '코의 후각기능을 완전히 잃었을 때'의 정의</h4>
+  <p>후각신경의 손상으로 양쪽 코의 후각기능을 완전히 잃은 경우를 말하며, 후각감퇴는 장해의 대상으로 하지 않는다.</p>
+
+  <h4>3) 후각기능 완전손실의 확인</h4>
+  <p>양쪽 코의 후각기능은 후각인지검사, 후각역치검사 등을 통해 6개월 이상 고정된 후각의 완전손실이 확인되어야 한다.</p>
+  <div class="note">"후각감퇴(냄새를 좀 못 맡게 됨)"는 장해로 인정 안 돼! "양쪽 코 모두 완전히" 냄새를 못 맡아야 하고, 그것도 "6개월 이상" 그 상태가 유지되어야(고정) 인정돼. "일부만 둔해진 것"과 "완전히 잃은 것"을 구분하는 패턴, 핵심06(장해분류표에 해당하지 않는 후유장해)에서 본 "감소"와 "소실"의 구분과도 비슷한 흐름이야.</div>
+
+  <h4>4) 코의 추상장해 합산</h4>
+  <p>코의 추상(추한 모습)장해를 수반한 때에는 기능장해의 지급률과 추상장해의 지급률을 합산한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 코의 장해 vs 눈의 장해 - 추상장해 합산 여부</span>
+    <b>코</b>: 기능장해 + 추상장해 → <b>합산</b><br>
+    <b>눈</b>(핵심1-12): 눈꺼풀 결손에 추상이 포함된 경우 → <b>가산하지 않음</b>(중복 평가 방지)<br>
+    → 부위마다 "기능장해와 외모장해를 합산하는지 여부"가 다르니, 코는 "합산한다"는 점을 따로 기억해두자!
+  </div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 코의 장해 중요 키워드 3가지</span>
+    1. 호흡 <b>15%</b>, 후각 <b>5%</b><br>
+    2. 후각은 <b>6개월 이상</b> 고정된 후각 손실(완전손실만 인정)<br>
+    3. 코의 장해와 추상장해는 <b>합산</b>
+  </div>
+</section>
+
+<section class="hscore" id="jh04">
+  <h2 class="hscore-title"><span class="tag">4</span> 씹어먹거나 말하는 장해</h2>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 씹어먹는 기능과 말하는 기능 모두에 심한 장해를 남긴 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">2) 씹어먹는 기능에 심한 장해를 남긴 때</td><td><span class="rate">80</span></td></tr>
+    <tr><td class="left">3) 말하는 기능에 심한 장해를 남긴 때</td><td><span class="rate">60</span></td></tr>
+    <tr><td class="left">4) 씹어먹는 기능과 말하는 기능 모두에 뚜렷한 장해를 남긴 때</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">5) 씹어먹는 기능 또는 말하는 기능에 뚜렷한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">6) 씹어먹는 기능과 말하는 기능 모두에 약간의 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">7) 씹어먹는 기능 또는 말하는 기능에 약간의 장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">8) 치아에 14개 이상의 결손이 생긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">9) 치아에 7개 이상의 결손이 생긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">10) 치아에 5개 이상의 결손이 생긴 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+  <div class="note">1)~7)의 패턴을 보면 "씹어먹는 기능"이 "말하는 기능"보다 항상 더 높은 지급률이야(심한장해: 80 vs 60, 뚜렷한장해는 둘다 묶여서 5)20). 그리고 "둘 다(심한 100, 뚜렷한 40, 약간 10)"는 "각각의 지급률을 단순히 더한 것"이 아니라 별도로 정해진 숫자라는 점도 체크 - 예를 들어 "심한장해 둘다=100"인데 80+60=140이 아니지? "둘 다 심한 장해면 거의 정상적인 식사·대화가 불가능한 상태"로 보고 최고 지급률(100)을 부여하는 거야.</div>
+
+  <h3>나. 장해의 평가기준</h3>
+  <h4>1) 씹어먹는 기능 장해의 종합적 판단</h4>
+  <p>씹어먹는 기능의 장해는 윗니(상악치아)와 아랫니(하악치아)의 맞물림(교합), 배열상태 및 아래턱의 개구운동, 삼킴(연하)운동 등에 따라 종합적으로 판단하여 결정한다.</p>
+
+  <h4>2) '씹어먹는 기능에 심한 장해를 남긴 때'의 정의</h4>
+  <p>심한 개구운동 제한이나 저작운동 제한으로 물이나 이에 준하는 음료 이외는 섭취하지 못하는 경우를 말한다.</p>
+
+  <h4>3) '씹어먹는 기능에 뚜렷한 장해를 남긴 때'의 정의</h4>
+  <p>아래의 경우 중 하나 이상에 해당되는 때를 말한다.</p>
+  <ol>
+    <li>뚜렷한 개구운동 제한 또는 뚜렷한 저작운동 제한으로 미음 또는 이에 준하는 정도의 음식물(죽 등) 이외는 섭취하지 못하는 경우</li>
+    <li>위·아래턱(상·하악)의 가운데 앞니(중절치)간 최대 개구운동이 1cm 이하로 제한되는 경우</li>
+    <li>위·아래턱(상·하악)의 부정교합(전방, 측방)이 1.5cm 이상인 경우</li>
+    <li>1개 이하의 치아만 교합되는 상태</li>
+    <li>연하기능검사(비디오 투시검사)상 연하장애가 있고, 유동식 섭취 시 흡인이 발생하고 연식 외에는 섭취가 불가능한 상태</li>
+  </ol>
+
+  <h4>4) '씹어먹는 기능에 약간의 장해를 남긴 때'의 정의</h4>
+  <p>아래의 경우 중 하나 이상에 해당되는 때를 말한다.</p>
+  <ol>
+    <li>약간의 개구운동 제한 또는 약간의 저작운동 제한으로 부드러운 고형식(밥, 빵 등)만 섭취 가능한 경우</li>
+    <li>위·아래턱(상·하악)의 가운데 앞니(중절치)간 최대 개구운동이 2cm 이하로 제한되는 경우</li>
+    <li>위·아래턱(상·하악)의 부정교합(전방, 측방)이 1cm 이상인 경우</li>
+    <li>양측 각 1개 또는 편측 2개 이하의 치아만 교합되는 상태</li>
+    <li>연하기능검사(비디오 투시검사)상 연하장애가 있고, 유동식 섭취시 간헐적으로 흡인이 발생하고 부드러운 고형식 외에는 섭취가 불가능한 상태</li>
+  </ol>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 씹어먹는 기능 - 섭취 가능한 음식 단계로 외우기</span>
+    <b>심한 장해</b> → 물·음료만 가능<br>
+    <b>뚜렷한 장해</b> → 미음·죽까지 가능 (+ 개구운동 1cm 이하 / 부정교합 1.5cm 이상 / 교합치아 1개 이하)<br>
+    <b>약간의 장해</b> → 부드러운 고형식(밥·빵)까지 가능 (+ 개구운동 2cm 이하 / 부정교합 1cm 이상 / 교합치아 양측1개·편측2개 이하)
+  </div>
+  <div class="note">"물 → 미음·죽 → 밥·빵" 순서로 섭취 가능한 음식의 단계가 올라갈수록 장해 정도는 "심한 → 뚜렷한 → 약간"으로 가벼워지는 구조야. 숫자들(개구운동 1cm/2cm, 부정교합 1.5cm/1cm)도 "심한쪽일수록 더 작은 1cm·더 큰 부정교합 1.5cm"처럼 직관적으로 연결해서 외우면 좋아.</div>
+
+  <h4>5) 개구장해의 측정 기준</h4>
+  <p>개구장해는 턱관절의 이상으로 개구운동 제한이 있는 상태를 말하며, 최대 개구상태에서 위·아래턱(상·하악)의 가운데 앞니(중절치)간 거리를 기준으로 한다. 단, 가운데 앞니(중절치)가 없는 경우에는 측정가능한 인접 치아간 거리의 최대치를 기준으로 한다.</p>
+
+  <h4>6) 부정교합의 정의</h4>
+  <p>부정교합은 위턱(상악)과 아래턱(하악)의 부조화로 윗니(상악치아)와 아랫니(하악치아)가 전방 및 측방으로 맞물림에 제한이 있는 상태를 말한다.</p>
+
+  <h4>7) '말하는 기능에 심한 장해를 남긴 때'의 정의</h4>
+  <p>아래의 경우 중 하나 이상에 해당되는 때를 말한다.</p>
+  <ol>
+    <li>언어평가상 자음정확도가 30% 미만인 경우</li>
+    <li>전실어증, 운동성실어증(브로카실어증)으로 의사소통이 불가한 경우</li>
+  </ol>
+
+  <h4>8) '말하는 기능에 뚜렷한 장해를 남긴 때'의 정의</h4>
+  <p>아래의 경우 중 하나 이상에 해당되는 때를 말한다.</p>
+  <ol>
+    <li>언어평가상 자음정확도가 50% 미만인 경우</li>
+    <li>언어평가상 표현언어지수 25 미만인 경우</li>
+  </ol>
+
+  <h4>9) '말하는 기능에 약간의 장해를 남긴 때'의 정의</h4>
+  <p>아래의 경우 중 하나 이상에 해당되는 때를 말한다.</p>
+  <ol>
+    <li>언어평가상 자음정확도가 75% 미만인 경우</li>
+    <li>언어평가상 표현언어지수 65 미만인 경우</li>
+  </ol>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 말하는 기능 - 자음정확도 / 표현언어지수 숫자 정리</span>
+    <table style="margin:6px 0;">
+      <tr><th>장해 정도</th><th>자음정확도</th><th>표현언어지수</th><th>기타</th></tr>
+      <tr><td>심한 장해</td><td>30% 미만</td><td>-</td><td>전실어증·브로카실어증</td></tr>
+      <tr><td>뚜렷한 장해</td><td>50% 미만</td><td>25 미만</td><td>-</td></tr>
+      <tr><td>약간의 장해</td><td>75% 미만</td><td>65 미만</td><td>-</td></tr>
+    </table>
+    "30-50-75"(자음정확도)과 "25-65"(표현언어지수) 숫자가 작을수록(심한 장해) 더 심각하다는 방향성을 기억하자.
+  </div>
+
+  <h4>10) 말하는 기능 장해의 평가 시기</h4>
+  <p>말하는 기능의 장해는 1년 이상 지속적인 언어치료를 시행한 후 증상이 고착되었을 때 평가하며, 객관적인 검사를 기초로 평가한다.</p>
+
+  <h4>11) 뇌·중추신경계 손상에 의한 경우 - 중복평가 방지</h4>
+  <p>뇌·중추신경계 손상(정신·인지기능 저하, 편마비 등)으로 인한 말하는 기능의 장해(실어증, 구음장애) 또는 씹어먹는 기능의 장해는 신경계·정신행동 장해 평가와 비교하여 그 중 높은 지급률 하나만 인정한다.</p>
+  <div class="note">예를 들어 뇌손상으로 "실어증"이 생겼다면, 이건 ① "말하는 기능의 장해"로도 볼 수 있고, ② "신경계·정신행동 장해"(핵심13)로도 볼 수 있어. 이런 경우 둘을 따로따로 더하지 않고 "둘 중 더 높은 지급률 하나만" 인정해. 핵심08(두가지 이상의 후유장해)의 "동일 신체부위는 합산하지 않고 높은 지급률 적용"과 같은 원리가 "서로 다른 부위 간 평가"에도 적용되는 예외적인 케이스라고 보면 돼.</div>
+
+  <h4>12) 치아 결손의 정의 및 1/2 결손 인정</h4>
+  <p>'치아의 결손'이란 치아의 상실 또는 발치된 경우를 말하며, 치아의 일부 손상으로 금관치료(크라운 보철수복)를 시행한 경우에는 치아의 일부 결손을 인정하여 1/2개 결손으로 적용한다.</p>
+
+  <h4>13) 치아의 상실로 인정하지 않는 경우</h4>
+  <p>보철치료를 위해 발치한 정상치아, 노화로 인해 자연 발치된 치아, 보철(복합레진, 인레이, 온레이 등)한 치아, 기존 의치(틀니, 임플란트 등)의 결손은 치아의 상실로 인정하지 않는다.</p>
+
+  <h4>14) 사고와 관계없는 추가 결손치아</h4>
+  <p>상실된 치아의 크기가 크든지 또는 치간의 간격이나 치아 배열구조 등의 문제로 사고와 관계없이 새로운 치아가 결손된 경우에는 사고로 결손된 치아 수에 따라 지급률을 결정한다.</p>
+
+  <h4>15) 유치(어린이 치아)의 처리</h4>
+  <p>어린이의 유치는 향후에 영구치로 대체되므로 후유장해의 대상이 되지 않으나, 선천적으로 영구치 결손이 있는 경우에는 유치의 결손을 후유장해로 평가한다.</p>
+
+  <h4>16) 가철성 보철물의 파손</h4>
+  <p>가철성 보철물(신체의 일부에 붙였다 떼었다 할 수 있는 틀니 등)의 파손은 후유장해의 대상이 되지 않는다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 치아 결손 인정/불인정 정리</span>
+    <b>인정(O)</b>: 사고로 상실·발치된 치아, 일부손상으로 금관치료(크라운)한 치아 → <b>1/2개 결손</b>, 선천적 영구치 결손시 유치 결손<br>
+    <b>불인정(X)</b>: 보철치료 위한 발치, 노화로 자연발치, 기존 보철(레진·인레이·온레이)/의치(틀니·임플란트), 일반적인 유치, 가철성 보철물(틀니 등) 파손
+  </div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 씹어먹거나 말하는 장해 중요 키워드 8가지</span>
+    1. 물·음료 : <b>심한 장해</b><br>
+    2. 미음·죽 : <b>뚜렷한 장해</b><br>
+    3. 밥·빵 : <b>약간의 장해</b><br>
+    4. 자음정확도 <b>30%</b>, 실어증 : 심한 장해<br>
+    5. 자음정확도 <b>50%</b>, 언어지수 <b>25</b> : 뚜렷한 장해<br>
+    6. 자음정확도 <b>75%</b>, 언어지수 <b>65</b> : 약간의 장해<br>
+    7. 말하는 장해는 <b>1년 이상 치료 후</b> 평가<br>
+    8. 치아 일부손상으로 <b>금관치료(크라운)</b> 했으면 <b>1/2 결손</b>으로 적용
+  </div>
+</section>
+
+<section class="hscore" id="jh05">
+  <h2 class="hscore-title"><span class="tag">5</span> 외모의 추상(추한 모습)장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 머리(두피) -->
+      <path d="M200,20 C130,20 110,80 120,120 L280,120 C290,80 270,20 200,20 Z" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <!-- 얼굴 -->
+      <ellipse cx="200" cy="125" rx="65" ry="60" fill="#fdfdfb" stroke="#2f6f4f" stroke-width="2.5"/>
+      <!-- 목 -->
+      <rect x="175" y="178" width="50" height="55" fill="#f4f4f4" stroke="#789" stroke-width="2"/>
+
+      <!-- 라벨 -->
+      <text x="80" y="50" text-anchor="middle" font-size="15" font-weight="900" fill="#7a9a8c">머리</text>
+      <line x1="95" y1="55" x2="135" y2="65" stroke="#7a9a8c" stroke-width="1.5"/>
+
+      <text x="320" y="130" text-anchor="middle" font-size="15" font-weight="900" fill="#2f6f4f">얼굴</text>
+      <line x1="305" y1="130" x2="265" y2="125" stroke="#2f6f4f" stroke-width="1.5"/>
+      <text x="320" y="150" text-anchor="middle" font-size="11" fill="#999">(눈·코·귀·입 포함)</text>
+
+      <text x="320" y="210" text-anchor="middle" font-size="15" font-weight="900" fill="#789">목</text>
+      <line x1="305" y1="208" x2="226" y2="205" stroke="#789" stroke-width="1.5"/>
+    </svg>
+    <div class="diagram-caption">'외모'의 3개 판정부위 - 얼굴(눈·코·귀·입 포함) / 머리 / 목. 부위가 겹치면 머리·목 부분의 1/2을 얼굴 추상에 합산한다.</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 외모에 뚜렷한 추상(추한 모습)을 남긴 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">2) 외모에 약간의 추상(추한 모습)을 남긴 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) '외모'의 범위</h4>
+  <p>'외모'란 얼굴(눈, 코, 귀, 입 포함), 머리, 목을 말한다.</p>
+
+  <h4>2) '추상(추한 모습)장해'의 정의</h4>
+  <p>'추상(추한 모습)장해'라 함은 성형수술(반흔성형술, 레이저치료 등 포함)을 시행한 후에도 영구히 남게 되는 상태의 추상(추한 모습)을 말한다.</p>
+
+  <h4>3) '추상(추한 모습)을 남긴 때'의 정의</h4>
+  <p>상처의 흔적, 화상 등으로 피부의 변색, 모발의 결손, 조직(뼈, 피부 등)의 결손 및 함몰 등으로 성형수술을 하여도 더 이상 추상(추한 모습)이 없어지지 않는 경우를 말한다.</p>
+  <div class="note">"성형수술을 해도 안 없어지는 흉터·변색·함몰"이 추상장해의 핵심이야. 즉 "수술하면 완전히 없어질 수 있는 가벼운 상처"는 장해로 인정 안 돼. 핵심01(장해의 정의)에서 본 "영구적"이라는 키워드가 여기서도 그대로 적용되는 거지.</div>
+
+  <h4>4) 다발성 반흔의 평가</h4>
+  <p>다발성 반흔 발생시 각 판정부위(얼굴, 머리, 목) 내의 다발성 반흔의 길이 또는 면적은 합산하여 평가한다. 단, 길이가 5mm 미만의 반흔은 합산대상에서 제외한다.</p>
+
+  <h4>5) 부위가 걸쳐 있는 경우의 처리</h4>
+  <p>추상(추한 모습)이 얼굴과 머리 또는 목 부위에 걸쳐 있는 경우에는 머리 또는 목에 있는 흉터의 길이 또는 면적의 1/2을 얼굴의 추상(추한 모습)으로 보아 산정한다.</p>
+  <div class="note">예를 들어 흉터가 "얼굴 일부 + 목 일부"에 걸쳐 있다면, 목에 있는 흉터 길이/면적의 "절반"만 얼굴 쪽 흉터에 더해서 "얼굴 기준"으로 종합 판정해. 위 그림에서 "얼굴"이 가장 중심이 되는 판정부위이기 때문에, 다른 부위(머리·목)와 겹치는 부분은 "얼굴 쪽으로 끌어와서" 평가한다고 이해하면 돼.</div>
+
+  <h3>다·라. 뚜렷한 추상 / 약간의 추상 비교</h3>
+  <table>
+    <tr><th>부위</th><th>뚜렷한 추상(15%)</th><th>약간의 추상(5%)</th></tr>
+    <tr>
+      <td>얼굴</td>
+      <td class="left">
+        가) 손바닥 크기 <b>1/2 이상</b><br>
+        나) 길이 <b>10cm 이상</b> 추상 반흔(흉터)<br>
+        다) 지름 <b>5cm 이상</b> 조직함몰<br>
+        라) 코의 <b>1/2 이상</b> 결손
+      </td>
+      <td class="left">
+        가) 손바닥 크기 <b>1/4 이상</b><br>
+        나) 길이 <b>5cm 이상</b> 추상반흔(흉터)<br>
+        다) 지름 <b>2cm 이상</b> 조직함몰<br>
+        라) 코의 <b>1/4 이상</b> 결손
+      </td>
+    </tr>
+    <tr>
+      <td>머리</td>
+      <td class="left">
+        가) 손바닥 크기 <b>이상</b>의 반흔(흉터) 및 모발결손<br>
+        나) 머리뼈의 손바닥 크기 <b>이상</b>의 손상 및 결손
+      </td>
+      <td class="left">
+        가) 손바닥 크기 <b>1/2 이상</b>의 반흔(흉터) 및 모발결손<br>
+        나) 머리뼈의 손바닥 크기 <b>1/2 이상</b>의 손상 및 결손
+      </td>
+    </tr>
+    <tr>
+      <td>목</td>
+      <td>손바닥 크기 <b>이상</b>의 추상(추한 모습)</td>
+      <td>손바닥 크기 <b>1/2 이상</b>의 추상(추한 모습)</td>
+    </tr>
+  </table>
+  <div class="note">표를 가로로 보면 패턴이 보여: "뚜렷한 추상(15%)"의 기준이 "약간의 추상(5%)"의 기준보다 항상 "면적은 2배, 길이는 2배"야. 예를 들어 얼굴에서 손바닥 1/2(뚜렷) vs 1/4(약간), 길이 10cm(뚜렷) vs 5cm(약간), 지름 5cm(뚜렷) vs 2.5cm가 아니라 2cm(약간)이지만 대체로 "뚜렷=약간의 2배"라는 큰 틀로 외우면 편해. 머리·목은 "손바닥 크기 그대로(뚜렷)" vs "그 절반(약간)"으로 더 단순해.</div>
+
+  <h3>마. 손바닥 크기의 정의</h3>
+  <p>'손바닥 크기'라 함은 해당 환자의 손가락을 제외한 손바닥의 크기를 말하며, 연령대별로 다음과 같이 간주한다.</p>
+  <table>
+    <tr><th>연령</th><th>손바닥 크기</th><th>1/2 크기</th><th>1/4 크기</th></tr>
+    <tr><td>12세 이상(성인)</td><td>8 × 10 cm</td><td>40 cm²</td><td>20 cm²</td></tr>
+    <tr><td>6 ~ 11세</td><td>6 × 8 cm</td><td>24 cm²</td><td>12 cm²</td></tr>
+    <tr><td>6세 미만</td><td>4 × 6 cm</td><td>12 cm²</td><td>6 cm²</td></tr>
+  </table>
+  <div class="note">"손바닥 크기"는 환자 본인의 손바닥(손가락 제외)을 기준으로 하지만, 표준안에서는 연령대별로 고정된 cm 수치를 정해놨어. 8×10=80cm²가 "성인 손바닥 크기"의 기준이고, 그 1/2(40cm²)·1/4(20cm²)을 뚜렷한/약간의 추상 판정에 사용한다는 흐름이야. 어린이는 손바닥이 작으니 기준 면적도 작아진다는 점만 이해하면 굳이 cm² 숫자를 다 외울 필요는 없어.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 추상 장해 중요 키워드</span>
+    1. 외모란 <b>얼굴(눈·코·귀·입 포함), 머리, 목</b><br>
+    2. 다발성 반흔은 <b>합산</b>, 다만 <b>5mm 미만은 제외</b><br>
+    3. 얼굴과 머리·목에 걸쳐 있는 경우, 머리 또는 목의 <b>1/2을 얼굴에 합산</b><br>
+    4-1. 얼굴 뚜렷한 추상(15%) : 손바닥 1/2, 길이 10cm, 지름 5cm, 코 1/2<br>
+    4-2. 얼굴 약간의 추상(5%) : 손바닥 1/4, 길이 5cm, 지름 2cm, 코 1/4<br>
+    5-1. 머리·목 뚜렷한 추상(15%) : 손바닥 크기<br>
+    5-2. 머리·목 약간의 추상(5%) : 손바닥 1/2
+  </div>
+</section>
+
+<section class="hscore" id="jh06">
+  <h2 class="hscore-title"><span class="tag">6</span> 척추(등뼈)의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 척추 분절 컬럼 -->
+      <rect x="140" y="20"  width="80" height="55"  rx="8" fill="#dfeee6" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="140" y="80"  width="80" height="100" rx="8" fill="#eef6f1" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="140" y="185" width="80" height="75"  rx="8" fill="#dfeee6" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="140" y="265" width="80" height="35"  rx="8" fill="#f4f4f4" stroke="#aaa" stroke-width="2"/>
+      <rect x="140" y="265" width="80" height="11"  fill="#f7eccb" stroke="#aaa" stroke-width="1"/>
+
+      <!-- 분절명 -->
+      <text x="180" y="51"  text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">경추 (C1~C7)</text>
+      <text x="180" y="134" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">흉추 (T1~T12)</text>
+      <text x="180" y="226" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">요추 (L1~L5)</text>
+      <text x="180" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#a07800">제1천추</text>
+      <text x="180" y="292" text-anchor="middle" font-size="11" fill="#999">제2천추~미골</text>
+
+      <!-- 오른쪽 괄호 표시: 척추(등뼈)의 범위 -->
+      <path d="M235,22 L250,22 L250,272 L235,272" fill="none" stroke="#2f6f4f" stroke-width="2.5"/>
+      <text x="320" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">척추(등뼈)</text>
+      <text x="320" y="168" text-anchor="middle" font-size="11" fill="#999">경추~흉추~요추</text>
+      <text x="320" y="184" text-anchor="middle" font-size="11" fill="#999">+ 제1천추</text>
+
+      <!-- 체간골 범위 표시 -->
+      <path d="M135,276 L120,276 L120,300 L135,300" fill="none" stroke="#aaa" stroke-width="2"/>
+      <text x="60" y="293" text-anchor="middle" font-size="13" font-weight="900" fill="#888">체간골</text>
+    </svg>
+    <div class="diagram-caption">'척추(등뼈)' 부위의 범위 - 경추·흉추·요추·<b>제1천추</b>까지. 제2천추부터(및 미골)는 '체간골'의 장해로 평가한다.</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 척추(등뼈)에 심한 운동장해를 남긴 때</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">2) 척추(등뼈)에 뚜렷한 운동장해를 남긴 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">3) 척추(등뼈)에 약간의 운동장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">4) 척추(등뼈)에 심한 기형을 남긴 때</td><td><span class="rate">50</span></td></tr>
+    <tr><td class="left">5) 척추(등뼈)에 뚜렷한 기형을 남긴 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">6) 척추(등뼈)에 약간의 기형을 남긴 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">7) 추간판탈출증으로 인한 심한 신경 장해</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">8) 추간판탈출증으로 인한 뚜렷한 신경 장해</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">9) 추간판탈출증으로 인한 약간의 신경 장해</td><td><span class="rate">10</span></td></tr>
+  </table>
+  <div class="note">9개 분류가 한꺼번에 나오면 복잡해 보이지만, 사실 "운동장해(40/30/10) - 기형(50/30/15) - 추간판탈출증(20/15/10)" 3개 그룹으로 나누면 훨씬 쉬워. 각 그룹마다 "심한 > 뚜렷한 > 약간"의 3단계가 있고, 그룹별로 가장 높은 지급률이 다르다는(기형이 가장 높음=50) 점만 기억하면 돼.</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 척추(등뼈)의 범위</h4>
+  <p>척추(등뼈)는 경추에서 흉추, 요추, 제1천추까지를 동일한 부위로 한다. 제2천추 이하의 천골 및 미골은 체간골의 장해로 평가한다.</p>
+
+  <h4>2) 기형장해의 평가 방법</h4>
+  <p>척추(등뼈)의 기형장해는 척추체(척추뼈 몸통을 말하며, 횡돌기 및 극돌기는 제외한다. 이하 이 신체부위에서 같다)의 압박률 또는 척추체(척추뼈 몸통)의 만곡 정도에 따라 평가한다.</p>
+  <ol>
+    <li>척추체(척추뼈 몸통)의 만곡변화는 객관적인 측정방법(Cobb's Angle)에 따라 골절이 발생한 척추체(척추뼈 몸통)의 상·하 인접 정상 척추체(척추뼈 몸통)를 포함하여 측정하며, 생리적 정상만곡을 고려하여 평가한다.</li>
+    <li>척추(등뼈)의 기형장해는 척추체(척추뼈 몸통)의 압박률, 골절의 부위 등을 기준으로 판정한다. 척추체(척추뼈 몸통)의 압박률은 인접 상·하부[인접 상·하부 척추체(척추뼈 몸통)에 진구성 골절이 있거나, 다발성 척추골절이 있는 경우에는 골절된 척추와 가장 인접한 상·하부] 정상 척추체(척추뼈 몸통)의 전방 높이의 평균에 대한 골절된 척추체(척추뼈 몸통) 전방 높이의 감소비를 압박률로 정한다.</li>
+    <li>척추(등뼈)의 기형장해는 「산업재해보상보험법 시행규칙」상 경추부, 흉추부, 요추부로 구분하여 각각을 하나의 운동단위로 보며, 하나의 운동단위 내에서 여러 개의 척추체(척추뼈 몸통)에 압박골절이 발생한 경우에는 각 척추체(척추뼈 몸통)의 압박률을 합산하고, 두 개 이상의 운동단위에서 장해가 발생한 경우에는 그 중 가장 높은 지급률을 적용한다.</li>
+  </ol>
+  <div class="tip-box">
+    <span class="tip-label">📌 압박률 계산식</span>
+    압박률 = (인접 상·하부 정상 척추체의 전방 높이 평균 − 골절된 척추체의 전방 높이) ÷ 인접 상·하부 정상 척추체의 전방 높이 평균
+  </div>
+  <div class="note">이 부분은 "경추부/흉추부/요추부"를 각각 하나의 "운동단위"로 본다는 게 핵심이야. 만약 흉추에서 척추체 2개가 압박골절됐다면 → 두 압박률을 "합산"해서 그 운동단위(흉추부)의 압박률로 봐. 그런데 만약 흉추와 요추 둘 다에서 장해가 발생했다면, 이건 "두 개의 운동단위"에서 장해가 생긴 거니까 합산하지 않고 "더 높은 지급률 하나"만 적용해. 즉 "같은 운동단위 내=합산", "다른 운동단위 간=높은 것 적용"이라는 이중 구조!</div>
+
+  <h4>3) 사고관여도의 산정</h4>
+  <p>척추(등뼈)의 장해는 퇴행성 기왕증 병변과 사고가 그 증상을 악화시킨 부분만큼, 즉 이 사고와의 관여도를 산정하여 평가한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 척추만의 특별한 룰 - 사고 관여도 산정</span>
+    척추(등뼈)는 13개 신체부위 중 <b>유일하게</b> "퇴행성 기왕증(원래 있던 디스크 퇴행 등)"과 "이번 사고로 악화된 부분"을 구분해서, <b>사고 관여도만큼만</b> 장해를 인정해. 다른 신체부위는 이런 "관여도 산정" 규정이 없다는 점에서 척추만의 특별한 평가방식이야.
+  </div>
+
+  <h4>4) 추간판탈출증 신경 장해의 평가 시기</h4>
+  <p>추간판탈출증으로 인한 신경 장해는 수술 또는 시술(비수술적 치료) 후 6개월 이상 지난 후에 평가한다.</p>
+
+  <h4>5) 추간판탈출증의 진단 및 운동·기형장해와의 관계</h4>
+  <p>신경학적 검사상 나타난 저린감이나 방사통 등 신경자극증상의 원인으로 CT, MRI 등 영상검사에서 추간판탈출증이 확인된 경우를 추간판탈출증으로 진단하며, 수술 여부에 관계없이 운동장해 및 기형장해로 평가하지 않는다.</p>
+  <div class="note">"추간판탈출증(디스크)"은 위 가.표의 7)~9)번(추간판탈출증으로 인한 신경장해)으로만 평가되고, 1)~6)번(운동장해·기형장해)으로는 평가하지 않아. 즉 "디스크는 디스크대로, 골절·탈구로 인한 운동·기형은 그것대로" 따로 평가하는 구조라는 점을 기억하자.</div>
+
+  <h4>6)~8) 운동장해의 판정기준</h4>
+  <table>
+    <tr><th>구분</th><th>판정기준</th></tr>
+    <tr>
+      <td><b>6) 심한 운동장해 (40%)</b></td>
+      <td class="left">
+        가) 척추체에 골절 또는 탈구로 <b>4개 이상</b>의 척추체를 유합(아물어 붙음) 또는 고정한 상태<br>
+        나) <b>머리뼈(두개골) + 제1경추 + 제2경추</b>를 모두 유합 또는 고정한 상태
+      </td>
+    </tr>
+    <tr>
+      <td><b>7) 뚜렷한 운동장해 (30%)</b></td>
+      <td class="left">
+        가) 척추체에 골절 또는 탈구로 <b>3개</b>의 척추체를 유합 또는 고정한 상태<br>
+        나) 머리뼈와 <b>제1경추</b> 또는 <b>제1경추와 제2경추</b>를 유합 또는 고정한 상태<br>
+        다) 머리뼈와 상위목뼈(제1·2경추) 사이 CT검사상 <b>BDI(Basion-Dental Interval)</b>에 뚜렷한 이상전위가 있는 상태<br>
+        라) 상위목뼈(제1·2경추) CT검사상 <b>ADI(Atlanto-Dental Interval)</b>에 뚜렷한 이상전위가 있는 상태
+      </td>
+    </tr>
+    <tr>
+      <td><b>8) 약간의 운동장해 (10%)</b></td>
+      <td class="left">머리뼈(두개골)와 상위목뼈(제1·2경추)를 제외한 척추체에 골절 또는 탈구로 <b>2개</b>의 척추체를 유합 또는 고정한 상태</td>
+    </tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명 - BDI / ADI</span>
+    <b>BDI(Basion-Dental Interval)</b>: 두개 대후두공의 기저점(basion)과 축추(제2경추) 치돌기 상단 사이의 거리<br>
+    <b>ADI(Atlanto-Dental Interval)</b>: 환추(제1경추) 전방 궁(arch)의 후방과 치상돌기의 전면과의 거리
+  </div>
+  <div class="tip-box">
+    <span class="tip-label">📌 운동장해 - 유합/고정 개수로 외우기</span>
+    <b>4개 이상</b> 척추체 유합 (또는 두개골+1·2경추 모두) → <b>심한(40%)</b><br>
+    <b>3개</b> 척추체 유합 (또는 두개골+1경추, 1경추+2경추) → <b>뚜렷한(30%)</b><br>
+    <b>2개</b> 척추체 유합 (단, 두개골·상위목뼈 제외) → <b>약간의(10%)</b><br>
+    → "4-3-2개"로 외우면 숫자가 줄어들수록 장해도 가벼워지는 흐름이 보여!
+  </div>
+
+  <h4>9)~11) 기형장해의 판정기준</h4>
+  <table>
+    <tr><th>구분</th><th>판정기준</th></tr>
+    <tr>
+      <td><b>9) 심한 기형 (50%)</b></td>
+      <td class="left">
+        가) 골절·탈구 등으로 <b>35° 이상</b>의 척추전만증/척추후만증 또는 <b>20° 이상</b>의 척추측만증 변형<br>
+        나) 척추체 1개의 압박률이 <b>60% 이상</b> 또는 한 운동단위 내 2개 이상 압박률의 합이 <b>90% 이상</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>10) 뚜렷한 기형 (30%)</b></td>
+      <td class="left">
+        가) 골절·탈구 등으로 <b>15° 이상</b>의 척추전만증/척추후만증 또는 <b>10° 이상</b>의 척추측만증 변형<br>
+        나) 척추체 1개의 압박률이 <b>40% 이상</b> 또는 한 운동단위 내 2개 이상 압박률의 합이 <b>60% 이상</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>11) 약간의 기형 (15%)</b></td>
+      <td class="left">
+        가) 1개 이상의 골절·탈구로 <b>경도(가벼운 정도)</b>의 척추전만증/후만증/측만증 변형이 있을 때<br>
+        나) 척추체 1개의 압박률이 <b>20% 이상</b> 또는 한 운동단위 내 2개 이상 압박률의 합이 <b>40% 이상</b>
+      </td>
+    </tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명 - 척추전만증 / 후만증 / 측만증</span>
+    <b>척추전만증</b>: 척추가 앞으로 휘어지는 증상<br>
+    <b>척추후만증</b>: 척추가 뒤로 휘어지는 증상<br>
+    <b>척추측만증</b>: 척추가 옆으로 휘어지는 증상
+  </div>
+  <div class="tip-box">
+    <span class="tip-label">📌 기형장해 - 각도·압박률 숫자 정리</span>
+    <table style="margin:6px 0;">
+      <tr><th>구분</th><th>전만증·후만증</th><th>측만증</th><th>압박률(1개)</th><th>압박률(2개 이상 합)</th></tr>
+      <tr><td>심한(50%)</td><td>35° 이상</td><td>20° 이상</td><td>60% 이상</td><td>90% 이상</td></tr>
+      <tr><td>뚜렷한(30%)</td><td>15° 이상</td><td>10° 이상</td><td>40% 이상</td><td>60% 이상</td></tr>
+      <tr><td>약간의(15%)</td><td>경도 변형</td><td>경도 변형</td><td>20% 이상</td><td>40% 이상</td></tr>
+    </table>
+    전만·후만은 "35-15", 측만은 "20-10"으로 항상 측만증 기준이 더 낮다는 점, 압박률은 "60-40-20"(1개)과 "90-60-40"(2개 이상 합)으로 20씩 차이난다는 패턴을 기억하면 외우기 쉬워.
+  </div>
+
+  <h4>12)~14) 추간판탈출증으로 인한 신경 장해</h4>
+  <table>
+    <tr><th>구분</th><th>판정기준</th></tr>
+    <tr>
+      <td><b>12) 심한 신경 장해 (20%)</b></td>
+      <td class="left">추간판을 <b>2마디 이상</b>(또는 1마디 추간판에 대해 <b>2회 이상</b>) 수술하고도 마미신경증후군이 발생하여 하지의 현저한 마비 또는 대소변의 장해가 있는 경우</td>
+    </tr>
+    <tr>
+      <td><b>13) 뚜렷한 신경 장해 (15%)</b></td>
+      <td class="left">추간판탈출증으로 추간판 <b>1마디를 수술</b>하고도 신경생리검사에서 명확한 신경근병증의 소견이 지속되고 척추신경근의 불완전 마비가 인정되는 경우</td>
+    </tr>
+    <tr>
+      <td><b>14) 약간의 신경 장해 (10%)</b></td>
+      <td class="left">추간판탈출증이 확인되고 신경생리검사에서 명확한 신경근병증의 소견이 지속되는 경우 (<b>수술 여부 불문</b>)</td>
+    </tr>
+  </table>
+  <div class="note">추간판탈출증 신경장해 3단계는 "수술 횟수/부위"로 구분하면 쉬워: 심한장해(20%)는 "2마디 이상 또는 1마디 2회 이상" 수술 + 마미신경증후군까지, 뚜렷한장해(15%)는 "1마디 수술" + 신경근병증, 약간의장해(10%)는 "수술 여부 상관없이" 추간판탈출증 확인 + 신경근병증. 즉 수술 부담이 클수록(심할수록) 지급률도 높아지는 자연스러운 흐름이야.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 척추의 장해 중요 키워드</span>
+    1. <b>경추, 흉추, 요추, 제1천추</b>가 척추(등뼈) / <b>제2천추부터는 체간골</b><br>
+    2. 기형장해는 경추·흉추·요추로 구분해서 <b>하나의 운동단위 내에서는 합산</b>, <b>다른 운동단위에서는 높은 것 적용</b><br>
+    3. 척추에서는 <b>사고 관여도 산정 가능</b> (다른 부위 장해는 관여도 산정 X)<br>
+    4. 추간판탈출증 장해는 <b>수술 또는 시술 후 6개월</b> 지난 후 평가<br>
+    5-1. 심한 운동장해(40%): 척추체 4개 또는 머리뼈+제1경추+제2경추<br>
+    5-2. 뚜렷한 운동장해(30%): 척추체 3개 또는 머리뼈+제1경추 또는 제1경추+제2경추<br>
+    5-3. 약간의 운동장해(10%): 척추체 2개<br>
+    6-1. 심한 기형(50%): 35° 전후만, 20° 측만, 압박률 60%(1개)/90%(2개 이상)<br>
+    6-2. 뚜렷한 기형(30%): 15° 전후만, 10° 측만, 압박률 40%(1개)/60%(2개 이상)<br>
+    6-3. 약간의 기형(15%): 경도 변형, 압박률 20%(1개)/40%(2개 이상)<br>
+    7-1. 심한 추간판탈출증(20%): 2개 이상 척추체(추간판) 수술<br>
+    7-2. 뚜렷한 추간판탈출증(15%): 1개 척추체(추간판) 수술<br>
+    7-3. 약간의 추간판탈출증(10%): 탈출증 있으면(수술 불문)
+  </div>
+</section>
+
+<section class="hscore" id="jh07">
+  <h2 class="hscore-title"><span class="tag">7</span> 체간골의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 흉곽(상체) 영역 -->
+      <text x="120" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">흉곽(가슴) 부위</text>
+      <!-- 쇄골 -->
+      <line x1="55" y1="45" x2="115" y2="35" stroke="#7a9a8c" stroke-width="6" stroke-linecap="round"/>
+      <line x1="125" y1="35" x2="185" y2="45" stroke="#7a9a8c" stroke-width="6" stroke-linecap="round"/>
+      <!-- 견갑골(좌우 어깨뼈) -->
+      <path d="M45,50 L70,50 L75,90 L45,95 Z" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <path d="M195,50 L170,50 L165,90 L195,95 Z" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <!-- 흉골(가운데) -->
+      <rect x="113" y="40" width="14" height="90" rx="4" fill="#dfeee6" stroke="#2f6f4f" stroke-width="2"/>
+      <!-- 늑골(갈비뼈) -->
+      <path d="M120,55 C95,60 75,75 70,100" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,70 C90,75 65,92 60,118" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,85 C88,92 60,110 55,138" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,100 C90,108 62,128 58,155" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,55 C145,60 165,75 170,100" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,70 C150,75 175,92 180,118" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,85 C152,92 180,110 185,138" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+      <path d="M120,100 C150,108 178,128 182,155" fill="none" stroke="#a9c7b8" stroke-width="3"/>
+
+      <text x="35" y="32" font-size="11" fill="#444">쇄골</text>
+      <text x="20" y="75" font-size="11" fill="#444">견갑골</text>
+      <text x="133" y="95" font-size="11" fill="#444">흉골</text>
+      <text x="45" y="155" font-size="11" fill="#444">늑골</text>
+
+      <!-- 골반 영역 -->
+      <text x="360" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">골반 부위</text>
+      <path d="M300,40 C270,55 265,100 290,140 L320,180 L340,180 L345,140 L375,180 L395,180 L420,140 C445,100 440,55 410,40 C390,30 320,30 300,40 Z"
+            fill="#eef6f1" stroke="#7a9a8c" stroke-width="2.5"/>
+      <!-- 천골/미골 -->
+      <path d="M345,45 C355,70 355,100 355,130 C355,145 358,160 360,170" fill="none" stroke="#2f6f4f" stroke-width="4"/>
+      <circle cx="361" cy="178" r="5" fill="#2f6f4f"/>
+
+      <text x="300" y="60" font-size="11" fill="#444">장골</text>
+      <text x="368" y="80" font-size="11" fill="#444">천골</text>
+      <text x="368" y="190" font-size="11" fill="#444">미골</text>
+      <text x="310" y="175" font-size="11" fill="#444">치골</text>
+      <text x="395" y="175" font-size="11" fill="#444">좌골</text>
+    </svg>
+    <div class="diagram-caption">체간골 = 흉곽(견갑골·쇄골·흉골·늑골) + 골반(장골·천골(제2천추 이하)·미골·좌골·치골) - 모두 '동일한 부위'로 본다</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 어깨뼈(견갑골)나 골반뼈(장골, 제2천추 이하의 천골, 미골, 좌골 포함)에 뚜렷한 기형을 남긴 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">2) 빗장뼈(쇄골), 가슴뼈(흉골), 갈비뼈(늑골)에 뚜렷한 기형을 남긴 때</td><td><span class="rate">10</span></td></tr>
+  </table>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) '체간골'의 범위</h4>
+  <p>'체간골'이라 함은 어깨뼈(견갑골), 골반뼈(장골, 제2천추 이하의 천골, 미골, 좌골 포함), 빗장뼈(쇄골), 가슴뼈(흉골), 갈비뼈(늑골)를 말하며 이를 모두 동일한 부위로 본다.</p>
+  <div class="tip-box">
+    <span class="tip-label">☞ 한자어 뼈 이름 풀이</span>
+    견갑골=어깨뼈 / 쇄골=빗장뼈 / 흉골=가슴뼈(가슴 중앙 세로뼈) / 늑골=갈비뼈 / 장골=골반 위쪽의 큰 뼈 / 천골=골반 뒤쪽 중앙의 삼각형 뼈(제2천추 이하) / 미골=꼬리뼈 / 좌골=골반 아래쪽 앉을 때 닿는 뼈 / 치골=골반 앞쪽 뼈
+  </div>
+  <div class="note">핵심06(척추의 장해)에서 "제2천추 이하 + 미골은 체간골"이라고 했던 것 기억나? 여기서 그 내용이 다시 나와. 즉 "천골" 자체는 위쪽(제1천추)은 척추, 아래쪽(제2천추 이하)은 체간골로 나뉘는 거야. 그리고 견갑골(어깨뼈)·쇄골(빗장뼈)·흉골(가슴뼈)·늑골(갈비뼈)·골반뼈 전체를 "모두 동일한 부위"로 묶어서 본다는 게 핵심 - 즉 어깨뼈에 기형이 생기고 갈비뼈에도 기형이 생겨도, 핵심08(두가지 이상의 후유장해)에 따라 "동일부위 → 높은 지급률 하나만" 적용돼.</div>
+
+  <h4>2) 골반뼈의 뚜렷한 기형 (지급률 15)</h4>
+  <p>'골반뼈의 뚜렷한 기형'이라 함은 아래의 경우 중 하나에 해당하는 때를 말한다.</p>
+  <ol>
+    <li>천장관절 또는 치골문합부가 분리된 상태로 치유되었거나 좌골이 <b>2.5cm 이상</b> 분리된 부정유합 상태</li>
+    <li>육안으로 변형(결손을 포함)을 명백하게 알 수 있을 정도로 방사선 검사로 측정한 각(角) 변형이 <b>20° 이상</b>인 경우</li>
+    <li>미골의 기형은 골절이나 탈구로 방사선 검사로 측정한 각(角) 변형이 <b>70° 이상</b> 남은 상태</li>
+  </ol>
+
+  <h4>3) 빗장뼈·가슴뼈·갈비뼈·어깨뼈의 뚜렷한 기형 (지급률 10 또는 15)</h4>
+  <p>'빗장뼈(쇄골), 가슴뼈(흉골), 갈비뼈(늑골), 어깨뼈(견갑골)에 뚜렷한 기형이 남은 때'라 함은 방사선 검사로 측정한 각(角) 변형이 <b>20° 이상</b>인 경우를 말한다.</p>
+
+  <h4>4) 갈비뼈(늑골) 기형의 일괄 평가</h4>
+  <p>갈비뼈(늑골)의 기형은 그 개수와 정도, 부위 등에 관계없이 전체를 일괄하여 하나의 장해로 취급한다. 다발성늑골 기형의 경우 각각의 각(角) 변형을 합산하지 않고 그 중 가장 높은 각(角) 변형을 기준으로 평가한다.</p>
+  <div class="note">갈비뼈는 좌우 12쌍이나 있다 보니 여러 군데 동시에 기형이 생길 수 있는데, 이걸 일일이 다 더하면 지급률이 너무 커지겠지? 그래서 "갈비뼈 전체 = 하나의 장해"로 묶고, 여러 개 중 "각 변형이 가장 큰 것 하나"만 기준으로 평가해. 척추(핵심06)의 "다른 운동단위 간 높은 것 적용"과 비슷한 "과도한 합산 방지" 원리야.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 체간골의 장해 중요 키워드</span>
+    1. 어깨뼈(견갑골)·골반뼈 뚜렷한 기형 : <b>15%</b><br>
+    2. 빗장뼈(쇄골)·가슴뼈(흉골)·갈비뼈(늑골) 뚜렷한 기형 : <b>10%</b><br>
+    3. <b>미골은 70° 이상</b>, 나머지(골반뼈 각변형·쇄골·흉골·늑골·견갑골)는 <b>20° 이상</b><br>
+    4. 다발성 갈비뼈 기형은 <b>합산 X</b>, <b>가장 높은 것만</b> 적용 (좌골 분리는 <b>2.5cm 이상</b>)
+  </div>
+</section>
+
+<section class="hscore" id="jh08">
+  <h2 class="hscore-title"><span class="tag">8</span> 팔의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 팔 윤곽 (어깨~손목) -->
+      <rect x="40" y="80" width="160" height="34" rx="17" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <rect x="190" y="90" width="160" height="30" rx="15" fill="#fdfdfb" stroke="#7a9a8c" stroke-width="2"/>
+      <ellipse cx="400" cy="105" rx="40" ry="26" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+
+      <!-- 관절 표시 (3대 관절) -->
+      <circle cx="50" cy="97" r="14" fill="#2f6f4f"/>
+      <circle cx="195" cy="105" r="12" fill="#2f6f4f"/>
+      <circle cx="345" cy="105" r="12" fill="#2f6f4f"/>
+
+      <!-- 라벨 -->
+      <text x="50" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">① 어깨관절(견관절)</text>
+      <line x1="50" y1="60" x2="50" y2="83" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <text x="195" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">② 팔꿈치관절(주관절)</text>
+      <line x1="195" y1="60" x2="195" y2="93" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <text x="345" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">③ 손목관절(완관절)</text>
+      <line x1="345" y1="60" x2="345" y2="93" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <!-- 뼈 이름 -->
+      <text x="120" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#789">상완골 (위팔뼈)</text>
+      <line x1="120" y1="145" x2="120" y2="116" stroke="#789" stroke-width="1.2"/>
+
+      <text x="270" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#789">요골 · 척골 (아래팔뼈)</text>
+      <line x1="270" y1="145" x2="270" y2="121" stroke="#789" stroke-width="1.2"/>
+
+      <text x="400" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#444">손</text>
+    </svg>
+    <div class="diagram-caption">'팔' = 어깨관절(견관절)부터 손목관절(완관절)까지. '팔의 3대 관절' = ①어깨관절 ②팔꿈치관절(주관절) ③손목관절(완관절)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 두 팔의 손목 이상을 잃었을 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">2) 한 팔의 손목 이상을 잃었을 때</td><td><span class="rate">60</span></td></tr>
+    <tr><td class="left">3) 한 팔의 3대 관절 중 관절 하나의 기능을 완전히 잃었을 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">4) 한 팔의 3대 관절 중 관절 하나의 기능에 심한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">5) 한 팔의 3대 관절 중 관절 하나의 기능에 뚜렷한 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">6) 한 팔의 3대 관절 중 관절 하나의 기능에 약간의 장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">7) 한 팔에 가관절이 남아 뚜렷한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">8) 한 팔에 가관절이 남아 약간의 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">9) 한 팔의 뼈에 기형을 남긴 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 금속내고정물의 처리</h4>
+  <p>골절부에 금속내고정물 등을 사용하였기 때문에 그것이 기능장해의 원인이 되는 때에는 그 내고정물 등이 제거된 후 장해를 평가한다. 단, 제거가 불가능한 경우에는 고정물 등이 있는 상태에서 장해를 평가한다.</p>
+
+  <h4>2) 일시적 기능장해의 제외</h4>
+  <p>관절을 사용하지 않아 발생한 일시적인 기능장해(예를 들면 캐스트로 환부를 고정시켰기 때문에 치유 후의 관절에 기능장해가 발생한 경우)는 장해로 평가하지 않는다.</p>
+  <div class="note">"깁스(캐스트)를 오래 해서 관절이 좀 굳었다가 나중에 풀리는 경우"는 영구장해가 아니야. 핵심01(장해의 정의)의 "영구적·치유된 후"라는 기준이 여기서도 적용되는 거지 - 시간이 지나면 회복될 일시적 증상은 장해에서 제외!</div>
+
+  <h4>3) '팔'의 범위</h4>
+  <p>'팔'이라 함은 어깨관절(견관절)부터 손목관절(완관절)까지를 말한다.</p>
+
+  <h4>4) '팔의 3대 관절'</h4>
+  <p>'팔의 3대 관절'이라 함은 어깨관절(견관절), 팔꿈치관절(주관절), 손목관절(완관절)을 말한다.</p>
+
+  <h4>5) '한 팔의 손목 이상을 잃었을 때'의 정의</h4>
+  <p>'한 팔의 손목 이상을 잃었을 때'라 함은 손목관절(완관절)부터(손목관절 포함) 심장에 가까운 쪽에서 절단된 때를 말하며, 팔꿈치관절(주관절) 상부에서 절단된 경우도 포함한다.</p>
+  <div class="note">"손목 이상을 잃었다"는 건 "손목관절 그 자체 또는 그보다 몸통(심장) 쪽에서 절단된 경우"를 말해. 즉 손목보다 더 위쪽(팔꿈치, 팔뚝, 어깨 쪽)에서 잘렸다면 전부 다 "손목 이상을 잃은 것"으로 봐서 지급률 60(한 팔) 또는 100(두 팔)을 적용한다는 뜻이야.</div>
+
+  <h4>6) 관절기능장해의 평가 방법</h4>
+  <p>팔의 관절기능장해 평가는 팔의 3대 관절의 관절운동범위 제한 등으로 평가한다.</p>
+  <ol>
+    <li>각 관절의 운동범위 측정은 장해평가시점의 「산업재해보상보험법 시행규칙」 제47조 제1항 및 제3항의 정상인의 신체 각 관절에 대한 평균 운동가능영역을 기준으로 정상각도 및 측정방법 등을 따른다.</li>
+    <li>관절기능장해를 표시할 경우 장해부위의 장해각도와 정상부위의 측정치를 동시에 판단하여 장해상태를 명확히 한다. 단, 관절기능장해가 신경손상으로 인한 경우에는 운동범위 측정이 아닌 근력 및 근전도 검사를 기준으로 평가한다.</li>
+  </ol>
+
+  <h4>7)~10) 관절 기능장해의 단계별 판정기준</h4>
+  <table>
+    <tr><th>구분</th><th>판정기준</th></tr>
+    <tr>
+      <td><b>7) 완전히 잃었을 때 (30%)</b></td>
+      <td class="left">
+        가) 완전 강직(관절굳음)<br>
+        나) 근전도 검사상 <b>완전손상(complete injury)</b> + 도수근력검사(MMT) <b>0등급(zero)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>8) 심한 장해 (20%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>1/4 이하</b><br>
+        나) <b>인공관절</b> 또는 <b>인공골두</b>를 삽입한 경우<br>
+        다) 근전도 검사상 <b>완전손상</b> + MMT <b>1등급(trace)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>9) 뚜렷한 장해 (10%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>1/2 이하</b><br>
+        나) 근전도 검사상 <b>불완전한 손상(incomplete injury)</b> + MMT <b>2등급(poor)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>10) 약간의 장해 (5%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>3/4 이하</b><br>
+        나) 근전도 검사상 <b>불완전한 손상</b> + MMT <b>3등급(fair)</b>
+      </td>
+    </tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">📌 관절 기능장해 - 운동범위 ÷ 근전도·MMT 등급 한눈에</span>
+    <table style="margin:6px 0;">
+      <tr><th>장해 정도</th><th>운동범위</th><th>근전도</th><th>MMT 등급</th><th>기타</th></tr>
+      <tr><td>완전히(30%)</td><td>강직</td><td>완전손상</td><td>0등급(zero)</td><td>-</td></tr>
+      <tr><td>심한(20%)</td><td>1/4 이하</td><td>완전손상</td><td>1등급(trace)</td><td>인공관절·인공골두</td></tr>
+      <tr><td>뚜렷한(10%)</td><td>1/2 이하</td><td>불완전손상</td><td>2등급(poor)</td><td>-</td></tr>
+      <tr><td>약간의(5%)</td><td>3/4 이하</td><td>불완전손상</td><td>3등급(fair)</td><td>-</td></tr>
+    </table>
+    운동범위 분수(1/4→1/2→3/4)와 MMT 등급(0→1→2→3)이 함께 커질수록 장해는 가벼워진다(30→20→10→5)는 흐름! "완전손상"은 0·1등급, "불완전손상"은 2·3등급과 짝지어진다는 점도 기억해두자.
+  </div>
+
+  <h4>11)~12) 가관절의 판정기준</h4>
+  <p><b>11) '가관절이 남아 뚜렷한 장해를 남긴 때' (20%)</b>라 함은 상완골에 가관절이 남은 경우 또는 요골과 척골의 2개 뼈 모두에 가관절이 남은 경우를 말한다.</p>
+  <p><b>12) '가관절이 남아 약간의 장해를 남긴 때' (10%)</b>라 함은 요골과 척골 중 어느 한 뼈에 가관절이 남은 경우를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명 - 가관절(假關節)</span>
+    충분한 경과 및 골이식술 등 골유합을 얻는데 필요한 수술적 치료를 시행하였음에도 불구하고 골절부의 유합이 이루어지지 않는 <b>'불유합'</b> 상태를 말하며, 골유합이 <b>지연되는 '지연유합'은 제외</b>한다.
+  </div>
+  <div class="note">"가관절"은 한자 그대로 "가짜 관절" - 부러진 뼈가 원래대로 붙지 않고(불유합), 그 자리에 마치 관절처럼 움직이는 부위가 생긴 상태야. 11)·12)번을 구분하는 핵심은 "뼈 위치": 위팔뼈(상완골)는 1개 뼈라서 거기 가관절이 생기면 바로 "뚜렷한(20%)". 아래팔뼈(요골+척골)는 2개 뼈인데, "둘 다"면 뚜렷한(20%), "하나만"이면 약간의(10%)로 구분돼. 단순히 "수술해도 안 붙었다(불유합)"만 인정되고, "아직 붙는 중인데 좀 늦다(지연유합)"는 제외된다는 점도 체크!</div>
+
+  <h4>13) 뼈의 기형 (5%)</h4>
+  <p>'뼈에 기형을 남긴 때'라 함은 상완골 또는 요골과 척골에 변형이 남아 정상에 비해 부정유합된 각 변형이 15° 이상인 경우를 말한다.</p>
+
+  <h3>다. 지급률의 결정</h3>
+  <h4>1) 같은 팔의 여러 관절에 기능장해가 발생한 경우</h4>
+  <p>한 팔의 3대 관절 중 관절 하나에 기능장해가 생기고 다른 관절 하나에 기능장해가 발생한 경우 지급률은 각각 적용하여 합산한다.</p>
+
+  <h4>2) 1상지(팔+손가락) 합산 한도</h4>
+  <p>1상지(팔과 손가락)의 후유장해 지급률은 원칙적으로 각각 합산하되, 지급률은 <b>60% 한도</b>로 한다.</p>
+  <div class="note">팔(핵심08)과 손가락(핵심10)은 "같은 팔에 붙어있는 부위"이긴 하지만 신체부위 분류상 서로 다른 부위였지? 그래서 둘 다 장해가 생기면 합산하는 게 원칙인데, 그래도 "1상지(한쪽 팔 전체) = 최대 60%"까지만 인정한다는 한도가 있어. "동일부위는 높은 것만(핵심08 총칙)"과 "다른 부위는 합산"이라는 기본원칙에, "1상지 60% 캡(cap)"이라는 추가 제한이 붙는 구조야.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 팔의 장해 중요 키워드</span>
+    1. <b>신경손상으로 인한 기능장해</b>는 운동범위 측정 X, <b>근력(MMT)과 근전도</b>로만 평가<br>
+    2. 한 팔의 여러 관절 기능장해는 <b>합산</b><br>
+    3. <b>1상지(팔+손가락) 최대한도는 60%</b><br>
+    4-1. 완전히(30%) : 완전강직 또는 완전손상+0등급<br>
+    4-2. 심한(20%) : 운동범위 1/4 또는 완전손상+1등급 또는 인공관절·인공골두<br>
+    4-3. 뚜렷한(10%) : 운동범위 1/2 또는 불완전손상+2등급<br>
+    4-4. 약간의(5%) : 운동범위 3/4 또는 불완전손상+3등급<br>
+    5-1. 뚜렷한 가관절(20%) : 상완골 또는 요골+척골 둘다<br>
+    5-2. 약간의 가관절(10%) : 요골 또는 척골 둘 중 하나<br>
+    6. 뼈의 기형(5%) : 상완골 또는 요골+척골, 각변형 15° 이상
+  </div>
+</section>
+
+<section class="hscore" id="jh09">
+  <h2 class="hscore-title"><span class="tag">9</span> 다리의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 200 380" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 다리 윤곽 (엉덩이~발목) -->
+      <rect x="80" y="20" width="40" height="120" rx="18" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <rect x="84" y="145" width="32" height="130" rx="14" fill="#fdfdfb" stroke="#7a9a8c" stroke-width="2"/>
+      <ellipse cx="100" cy="305" rx="26" ry="22" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+
+      <!-- 관절 표시 -->
+      <circle cx="100" cy="35" r="14" fill="#2f6f4f"/>
+      <circle cx="100" cy="148" r="12" fill="#2f6f4f"/>
+      <circle cx="100" cy="280" r="12" fill="#2f6f4f"/>
+
+      <!-- 라벨 -->
+      <text x="100" y="14" text-anchor="middle" font-size="13" font-weight="900" fill="#2f6f4f">① 엉덩이관절(고관절)</text>
+
+      <text x="195" y="148" text-anchor="end" font-size="13" font-weight="900" fill="#2f6f4f">② 무릎관절(슬관절)</text>
+      <line x1="160" y1="148" x2="113" y2="148" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <text x="195" y="280" text-anchor="end" font-size="13" font-weight="900" fill="#2f6f4f">③ 발목관절(족관절)</text>
+      <line x1="160" y1="280" x2="113" y2="280" stroke="#2f6f4f" stroke-width="1.5"/>
+
+      <!-- 뼈 이름 -->
+      <text x="25" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#789">대퇴골</text>
+      <text x="25" y="111" text-anchor="middle" font-size="10" fill="#999">(허벅지뼈)</text>
+      <line x1="40" y1="95" x2="80" y2="95" stroke="#789" stroke-width="1.2"/>
+
+      <text x="25" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#789">경골</text>
+      <text x="25" y="226" text-anchor="middle" font-size="10" fill="#999">(정강이뼈)</text>
+      <text x="25" y="242" text-anchor="middle" font-size="11" fill="#999">+종아리뼈</text>
+      <line x1="42" y1="210" x2="84" y2="210" stroke="#789" stroke-width="1.2"/>
+
+      <text x="100" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#444">발</text>
+    </svg>
+    <div class="diagram-caption">'다리' = 엉덩이관절(고관절)부터 발목관절(족관절)까지. '다리의 3대 관절' = ①엉덩이관절 ②무릎관절(슬관절) ③발목관절(족관절)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 두 다리의 발목 이상을 잃었을 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">2) 한 다리의 발목 이상을 잃었을 때</td><td><span class="rate">60</span></td></tr>
+    <tr><td class="left">3) 한 다리의 3대 관절 중 관절 하나의 기능을 완전히 잃었을 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">4) 한 다리의 3대 관절 중 관절 하나의 기능에 심한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">5) 한 다리의 3대 관절 중 관절 하나의 기능에 뚜렷한 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">6) 한 다리의 3대 관절 중 관절 하나의 기능에 약간의 장해를 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">7) 한 다리에 가관절이 남아 뚜렷한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">8) 한 다리에 가관절이 남아 약간의 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">9) 한 다리의 뼈에 기형을 남긴 때</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">10) 한 다리가 5cm 이상 짧아지거나 길어진 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">11) 한 다리가 3cm 이상 짧아지거나 길어진 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">12) 한 다리가 1cm 이상 짧아지거나 길어진 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+  <div class="note">1)~9)번까지는 핵심08(팔의 장해)과 거의 똑같은 구조야! "손목→발목", "어깨·팔꿈치·손목→엉덩이·무릎·발목", "상완골/요골/척골→대퇴골/경골/종아리뼈"로 명칭만 바뀐 거지. 다리만의 <b>추가 항목</b>은 10)~12)번 "다리 길이의 단축·연장"이라는 점을 기억하자!</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 금속내고정물의 처리</h4>
+  <p>골절부에 금속내고정물 등을 사용하였기 때문에 그것이 기능장해의 원인이 되는 때에는 그 내고정물 등이 제거된 후 장해를 평가한다. 단, 제거가 불가능한 경우에는 고정물 등이 있는 상태에서 장해를 평가한다.</p>
+
+  <h4>2) 일시적 기능장해의 제외</h4>
+  <p>관절을 사용하지 않아 발생한 일시적인 기능장해(예를 들면 캐스트로 환부를 고정시켰기 때문에 치유 후의 관절에 기능장해가 발생한 경우)는 장해로 평가하지 않는다.</p>
+
+  <h4>3) '다리'의 범위</h4>
+  <p>'다리'라 함은 엉덩이관절(고관절)부터 발목관절(족관절)까지를 말한다.</p>
+
+  <h4>4) '다리의 3대 관절'</h4>
+  <p>'다리의 3대 관절'이라 함은 엉덩이관절(고관절), 무릎관절(슬관절), 발목관절(족관절)을 말한다.</p>
+
+  <h4>5) '한 다리의 발목 이상을 잃었을 때'의 정의</h4>
+  <p>'한 다리의 발목 이상을 잃었을 때'라 함은 발목관절(족관절)부터(발목관절 포함) 심장에 가까운 쪽에서 절단된 때를 말하며, 무릎관절(슬관절)의 상부에서 절단된 경우도 포함한다.</p>
+
+  <h4>6) 관절기능장해의 평가 방법</h4>
+  <p>다리의 관절기능장해 평가는 다리의 3대 관절의 관절운동범위 제한 및 무릎관절(슬관절)의 동요성 등으로 평가한다.</p>
+  <ol>
+    <li>각 관절의 운동범위 측정은 장해평가시점의 「산업재해보상보험법 시행규칙」 제47조 제1항 및 제3항의 정상인의 신체 각 관절에 대한 평균 운동가능영역을 기준으로 정상각도 및 측정방법 등을 따른다.</li>
+    <li>관절기능장해가 신경손상으로 인한 경우에는 운동범위 측정이 아닌 근력 및 근전도 검사를 기준으로 평가한다.</li>
+  </ol>
+  <div class="tip-box">
+    <span class="tip-label">📌 팔과 다른 점 - '동요성' 평가 추가</span>
+    팔의 관절기능장해는 "운동범위 제한"만으로 평가했지만, 다리(특히 무릎관절)는 "운동범위 제한" + <b>"동요성(관절이 흔들리는 정도)"</b>까지 추가로 평가해. 이게 7)~10)번 판정기준에서 "동요관절(○mm)" 항목으로 등장하는 이유야.
+  </div>
+
+  <h4>7)~10) 관절 기능장해의 단계별 판정기준</h4>
+  <table>
+    <tr><th>구분</th><th>판정기준</th></tr>
+    <tr>
+      <td><b>7) 완전히 잃었을 때 (30%)</b></td>
+      <td class="left">
+        가) 완전 강직(관절굳음)<br>
+        나) 근전도 검사상 <b>완전손상</b> + 도수근력검사(MMT) <b>0등급(zero)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>8) 심한 장해 (20%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>1/4 이하</b><br>
+        나) <b>인공관절</b> 또는 <b>인공골두</b>를 삽입한 경우<br>
+        다) 객관적 검사(스트레스 엑스선)상 <b>15mm 이상</b>의 동요관절(관절이 흔들리거나 움직이는 것)이 있는 경우<br>
+        라) 근전도 검사상 <b>완전손상</b> + MMT <b>1등급(trace)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>9) 뚜렷한 장해 (10%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>1/2 이하</b><br>
+        나) 객관적 검사(스트레스 엑스선)상 <b>10mm 이상</b>의 동요관절이 있는 경우<br>
+        다) 근전도 검사상 <b>불완전한 손상</b> + MMT <b>2등급(poor)</b>
+      </td>
+    </tr>
+    <tr>
+      <td><b>10) 약간의 장해 (5%)</b></td>
+      <td class="left">
+        가) 해당 관절의 운동범위 합계가 정상 운동범위의 <b>3/4 이하</b><br>
+        나) 객관적 검사(스트레스 엑스선)상 <b>5mm 이상</b>의 동요관절이 있는 경우<br>
+        다) 근전도 검사상 <b>불완전한 손상</b> + MMT <b>3등급(fair)</b>
+      </td>
+    </tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">📌 다리의 관절 기능장해 한눈에 정리 (팔 대비 동요관절 추가)</span>
+    <table style="margin:6px 0;">
+      <tr><th>장해 정도</th><th>운동범위</th><th>동요관절(mm)</th><th>근전도</th><th>MMT</th><th>기타</th></tr>
+      <tr><td>완전히(30%)</td><td>강직</td><td>-</td><td>완전손상</td><td>0등급</td><td>-</td></tr>
+      <tr><td>심한(20%)</td><td>1/4 이하</td><td><b>15mm 이상</b></td><td>완전손상</td><td>1등급</td><td>인공관절·인공골두</td></tr>
+      <tr><td>뚜렷한(10%)</td><td>1/2 이하</td><td><b>10mm 이상</b></td><td>불완전손상</td><td>2등급</td><td>-</td></tr>
+      <tr><td>약간의(5%)</td><td>3/4 이하</td><td><b>5mm 이상</b></td><td>불완전손상</td><td>3등급</td><td>-</td></tr>
+    </table>
+    동요관절은 "15-10-5mm"로 5mm씩 차이나는 패턴, 나머지(운동범위·근전도·MMT)는 팔의 장해(핵심08)와 완전히 동일!
+  </div>
+
+  <h4>11) 동요장해 평가 방법</h4>
+  <p>동요장해 평가 시에는 정상측과 환측을 비교하여 증가된 수치로 평가한다.</p>
+  <div class="note">"동요장해"는 한쪽 다리(환측)와 다른쪽 다리(정상측)를 비교해서, "정상측보다 얼마나 더 많이 흔들리는지(증가된 수치)"를 본다는 뜻이야. 즉 절대적인 mm 값이 아니라 "좌우 차이"가 기준이 되는 거지.</div>
+
+  <h4>12)~13) 가관절의 판정기준</h4>
+  <p><b>12) '가관절이 남아 뚜렷한 장해를 남긴 때' (20%)</b>라 함은 대퇴골에 가관절이 남은 경우 또는 경골과 종아리뼈의 2개 뼈 모두에 가관절이 남은 경우를 말한다.</p>
+  <p><b>13) '가관절이 남아 약간의 장해를 남긴 때' (10%)</b>라 함은 경골과 종아리뼈 중 어느 한 뼈에 가관절이 남은 경우를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명 - 가관절(假關節)</span>
+    충분한 경과 및 골이식술 등 골유합을 얻는데 필요한 수술적 치료를 시행하였음에도 불구하고 골절부의 유합이 이루어지지 않는 <b>'불유합'</b> 상태를 말하며, 골유합이 <b>지연되는 '지연유합'은 제외</b>한다.
+  </div>
+  <div class="note">팔에서 "상완골 / 요골+척골" 구조였다면, 다리에서는 "대퇴골 / 경골+종아리뼈" 구조로 그대로 대응돼. 큰 뼈(상완골·대퇴골) 1개에 가관절 → 뚜렷한(20%), 작은 뼈 2개(요골·척골 / 경골·종아리뼈) 모두 → 뚜렷한(20%), 작은 뼈 1개만 → 약간의(10%)로 동일한 논리야.</div>
+
+  <h4>14) 뼈의 기형 (5%)</h4>
+  <p>'뼈에 기형을 남긴 때'라 함은 대퇴골 또는 경골에 기형이 남아 정상에 비해 부정유합된 각 변형이 15° 이상인 경우를 말한다.</p>
+
+  <h4>15) 다리 길이 측정 방법</h4>
+  <p>다리 길이의 단축 또는 과신장은 스캐노그램(scanogram)을 통하여 측정한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 다리 길이 단축·연장 - "1·3·5cm = 5·15·30%"</span>
+    <b>5cm 이상</b> 짧아지거나 길어짐 → <b>30%</b><br>
+    <b>3cm 이상</b> 짧아지거나 길어짐 → <b>15%</b><br>
+    <b>1cm 이상</b> 짧아지거나 길어짐 → <b>5%</b><br>
+    → cm 숫자(1·3·5)와 지급률(5·15·30) 모두 "1-3-5" 패턴! "1cm→5%, 3cm→15%(=5×3), 5cm→30%(=5×6)"처럼 연결해서 외워도 좋아.
+  </div>
+
+  <h3>다. 지급률의 결정</h3>
+  <h4>1) 같은 다리의 여러 관절에 기능장해가 발생한 경우</h4>
+  <p>한 다리의 3대 관절 중 관절 하나에 기능장해가 생기고 다른 관절 하나에 기능장해가 발생한 경우 지급률은 각각 적용하여 합산한다.</p>
+
+  <h4>2) 1하지(다리+발가락) 합산 한도</h4>
+  <p>1하지(다리와 발가락)의 후유장해 지급률은 원칙적으로 각각 합산하되, 지급률은 <b>60% 한도</b>로 한다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 다리의 장해 중요 키워드</span>
+    1. <b>신경손상으로 인한 기능장해</b>는 운동범위 측정 X, <b>근력(MMT)과 근전도</b>로만 평가<br>
+    2. 한 다리의 여러 관절 기능장해는 <b>합산</b><br>
+    3. <b>1하지(다리+발가락) 최대한도는 60%</b><br>
+    4-1. 완전히(30%) : 완전강직 또는 완전손상+0등급<br>
+    4-2. 심한(20%) : 운동범위 1/4 또는 완전손상+1등급 또는 인공관절·인공골두 또는 동요 <b>15mm</b><br>
+    4-3. 뚜렷한(10%) : 운동범위 1/2 또는 불완전손상+2등급 또는 동요 <b>10mm</b><br>
+    4-4. 약간의(5%) : 운동범위 3/4 또는 불완전손상+3등급 또는 동요 <b>5mm</b><br>
+    5-1. 뚜렷한 가관절(20%) : 대퇴골 또는 경골+종아리뼈<br>
+    5-2. 약간의 가관절(10%) : 경골 또는 종아리뼈<br>
+    6. 뼈의 기형(5%) : 대퇴골 또는 경골<br>
+    7. 다리의 장단(길이변화) : <b>cm와 지급률 모두 "1-3-5" 조합</b> (1cm=5%, 3cm=15%, 5cm=30%)
+  </div>
+</section>
+
+<section class="hscore" id="jh10">
+  <h2 class="hscore-title"><span class="tag">10</span> 손가락의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 380 290" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 손바닥 -->
+      <rect x="110" y="160" width="150" height="110" rx="24" fill="#fdfdfb" stroke="#7a9a8c" stroke-width="2"/>
+      <!-- 둘째~다섯째 손가락 -->
+      <rect x="125" y="30"  width="24" height="135" rx="11" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <rect x="158" y="15"  width="24" height="150" rx="11" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <rect x="191" y="30"  width="24" height="135" rx="11" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <rect x="224" y="50"  width="22" height="115" rx="10" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <!-- 첫째 손가락(엄지) -->
+      <rect x="40" y="195" width="78" height="26" rx="12" fill="#dfeee6" stroke="#2f6f4f" stroke-width="2"/>
+
+      <!-- 둘째 손가락(대표) 관절 표시 -->
+      <circle cx="137" cy="158" r="6" fill="#2f6f4f"/>
+      <circle cx="137" cy="108" r="6" fill="#2f6f4f"/>
+      <circle cx="137" cy="58"  r="6" fill="#2f6f4f"/>
+
+      <text x="290" y="160" font-size="12" font-weight="900" fill="#2f6f4f">중수지관절</text>
+      <text x="290" y="174" font-size="10" fill="#999">(손바닥에 가까운 관절)</text>
+      <line x1="285" y1="158" x2="145" y2="158" stroke="#2f6f4f" stroke-width="1.2"/>
+
+      <text x="290" y="110" font-size="12" font-weight="900" fill="#2f6f4f">제1지관절(근위지관절)</text>
+      <line x1="285" y1="108" x2="145" y2="108" stroke="#2f6f4f" stroke-width="1.2"/>
+
+      <text x="290" y="60" font-size="12" font-weight="900" fill="#2f6f4f">제2지관절(원위지관절)</text>
+      <line x1="285" y1="58" x2="145" y2="58" stroke="#2f6f4f" stroke-width="1.2"/>
+
+      <!-- 첫째손가락(엄지) 관절 표시 -->
+      <circle cx="105" cy="208" r="6" fill="#a07800"/>
+      <circle cx="65"  cy="208" r="6" fill="#a07800"/>
+      <text x="100" y="250" text-anchor="middle" font-size="12" font-weight="900" fill="#a07800">중수지관절</text>
+      <line x1="105" y1="240" x2="105" y2="216" stroke="#a07800" stroke-width="1.2"/>
+      <text x="55" y="250" text-anchor="middle" font-size="12" font-weight="900" fill="#a07800">지관절</text>
+      <line x1="60" y1="240" x2="65" y2="216" stroke="#a07800" stroke-width="1.2"/>
+
+      <text x="100" y="265" text-anchor="middle" font-size="11" fill="#999">① 첫째 손가락(엄지) - 관절 2개</text>
+      <text x="200" y="285" text-anchor="middle" font-size="11" fill="#999">② 둘째~다섯째 손가락 - 관절 3개</text>
+    </svg>
+    <div class="diagram-caption">손가락의 관절 구조 - ① 첫째 손가락(엄지): 중수지관절·지관절 (2개) / ② 둘째~다섯째 손가락: 중수지관절·제1지관절(근위지관절)·제2지관절(원위지관절) (3개)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 한 손의 5개 손가락을 모두 잃었을 때</td><td><span class="rate">55</span></td></tr>
+    <tr><td class="left">2) 한 손의 첫째 손가락을 잃었을 때</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">3) 한 손의 첫째 손가락 이외의 손가락을 잃었을 때 (손가락 하나마다)</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">4) 한 손의 5개 손가락 모두의 손가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">5) 한 손의 첫째 손가락의 손가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">6) 한 손의 첫째 손가락 이외의 손가락의 손가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때 (손가락 하나마다)</td><td><span class="rate">5</span></td></tr>
+  </table>
+  <div class="note">표를 "잃었을 때(1~3번)"와 "일부를 잃었거나 뚜렷한 장해(4~6번)" 두 그룹으로 나눠서 보면 쉬워. 각 그룹에서 "첫째 손가락(엄지) > 나머지 손가락 하나"의 지급률이 항상 더 높아(15>10, 10>5) - 엄지가 손 기능에서 차지하는 비중이 크기 때문이야. "5개 모두"는 "하나마다"의 단순 합산이 아니라 별도 지급률(55, 30)이라는 점도 체크!</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 금속내고정물의 처리</h4>
+  <p>골절부에 금속내고정물 등을 사용하였기 때문에 그것이 기능장해의 원인이 되는 때에는 그 내고정물 등이 제거된 후에 장해를 평가한다. 단, 제거가 불가능한 경우에는 고정물 등이 있는 상태에서 장해를 평가한다.</p>
+
+  <h4>2) 일시적 기능장해의 제외</h4>
+  <p>관절을 사용하지 않아 발생한 일시적인 기능장해(예를 들면 캐스트로 환부를 고정시켰기 때문에 치유 후의 관절에 기능장해가 발생한 경우)는 장해로 평가하지 않는다.</p>
+
+  <h4>3) 첫째 손가락(엄지)의 관절</h4>
+  <p>손가락에는 첫째 손가락에 2개의 손가락관절이 있다. 그 중 심장에서 가까운 쪽부터 중수지관절, 지관절이라 한다.</p>
+
+  <h4>4) 다른 네 손가락의 관절</h4>
+  <p>다른 네 손가락에는 3개의 손가락관절이 있다. 그 중 심장에서 가까운 쪽부터 중수지관절, 제1지관절(근위지관절) 및 제2지관절(원위지관절)이라 부른다.</p>
+
+  <h4>5) '손가락을 잃었을 때'의 정의</h4>
+  <p>'손가락을 잃었을 때'라 함은 첫째 손가락에서는 지관절부터 심장에서 가까운 쪽에서, 다른 네 손가락에서는 제1지관절(근위지관절)부터(제1지관절 포함) 심장에서 가까운 쪽으로 손가락이 절단되었을 때를 말한다.</p>
+
+  <h4>6) '손가락뼈 일부를 잃었을 때'의 정의</h4>
+  <p>'손가락뼈 일부를 잃었을 때'라 함은 첫째 손가락의 지관절, 다른 네 손가락의 제1지관절(근위지관절)부터 심장에서 먼 쪽으로 손가락 뼈의 일부가 절단된 경우를 말하며, 뼈 단면이 불규칙해진 상태나 손가락 길이의 단축 없이 골편만 떨어진 상태는 해당하지 않는다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 '잃었을 때' vs '일부를 잃었을 때' - 절단 기준점은 같고 방향이 반대!</span>
+    <table style="margin:6px 0;">
+      <tr><th></th><th>기준 관절</th><th>'잃었을 때' (심장 <b>가까운</b> 쪽 절단)</th><th>'일부를 잃었을 때' (심장 <b>먼</b> 쪽 절단)</th></tr>
+      <tr><td>첫째 손가락(엄지)</td><td>지관절</td><td>지관절부터 심장쪽으로 절단</td><td>지관절부터 손끝쪽으로 일부 절단</td></tr>
+      <tr><td>둘째~다섯째 손가락</td><td>제1지관절(근위지관절)</td><td>제1지관절(포함)부터 심장쪽으로 절단</td><td>제1지관절부터 손끝쪽으로 일부 절단</td></tr>
+    </table>
+  </div>
+  <div class="note">기준이 되는 관절(엄지=지관절, 나머지=제1지관절/근위지관절)은 같은데, "그 관절을 포함해서 손목(심장) 쪽으로 잘렸으면 → 손가락을 잃은 것(완전 절단)", "그 관절보다 손끝(먼) 쪽 일부만 잘렸으면 → 손가락뼈 일부를 잃은 것"으로 구분돼. 그리고 "단순히 뼈 단면이 불규칙"하거나 "길이는 그대로인데 작은 골편만 떨어진 경우"는 일부 절단으로도 인정 안 된다는 점도 기억!</div>
+
+  <h4>7) '손가락에 뚜렷한 장해를 남긴 때'의 정의</h4>
+  <p>'손가락에 뚜렷한 장해를 남긴 때'라 함은 첫째 손가락의 경우 중수지관절 또는 지관절의 굴신(굽히고 펴기)운동영역이 정상 운동영역의 1/2 이하인 경우를 말하며, 다른 네 손가락에 있어서는 제1, 제2지관절의 굴신운동영역을 합산하여 정상운동영역의 1/2 이하이거나 중수지관절의 굴신(굽히고 펴기)운동영역이 정상운동영역의 1/2 이하인 경우를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 뚜렷한 장해 판정 - 첫째 손가락 vs 나머지 손가락</span>
+    <b>첫째 손가락(엄지)</b>: 중수지관절 <b>또는</b> 지관절의 굴신운동영역이 정상의 1/2 이하 (둘 중 하나라도 해당하면 인정, <b>합산 X</b>)<br>
+    <b>둘째~다섯째 손가락</b>: <b>제1·제2지관절의 굴신운동영역을 합산</b>하여 정상의 1/2 이하 <b>또는</b> 중수지관절의 굴신운동영역이 정상의 1/2 이하
+  </div>
+  <div class="note">엄지는 관절이 2개뿐이라 "각각 따로 본다"는 느낌이고, 나머지 손가락(3개 관절)은 "제1·제2지관절은 합산해서 본다"는 점이 다른 부분이야. 아래 키워드에 나오는 "발가락은 합산"이라는 주의사항과도 비교해서 봐야해 - 손가락은 "관절별로 비교적 세분화"되어 있지만, 발가락(핵심11)은 "중족지관절 신전으로만" 평가한다는 점에서 차이가 있어.</div>
+
+  <h4>8) 여러 손가락에 장해가 발생한 경우</h4>
+  <p>한 손가락에 장해가 생기고 다른 손가락에 장해가 발생한 경우, 지급률은 각각 적용하여 합산한다.</p>
+
+  <h4>9) 관절기능장해의 평가 방법</h4>
+  <p>손가락의 관절기능장해 평가는 손가락 관절의 관절운동범위 제한 등으로 평가한다. 각 관절의 운동범위 측정은 장해평가시점의 「산업재해보상보험법 시행규칙」 제47조 제1항 및 제3항의 정상인의 신체 각 관절에 대한 평균 운동가능영역을 기준으로 정상각도 및 측정방법 등을 따른다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 손가락의 장해 중요 키워드</span>
+    1-1. 첫째 손가락 잃었을 때 : <b>지관절</b>에서 심장에 <b>가까운</b> 쪽<br>
+    1-2. 나머지 손가락 잃었을 때 : <b>제1지관절</b>에서 심장에 <b>가까운</b> 쪽<br>
+    2-1. 첫째 손가락 일부 잃었을 때 : 지관절에서 심장에 <b>먼</b> 쪽<br>
+    2-2. 나머지 손가락 일부 잃었을 때 : 제1지관절에서 심장에 <b>먼</b> 쪽<br>
+    3-1. 첫째 손가락 뚜렷한 장해 : <b>중수지관절 또는 지관절</b> 굴신 1/2 (주의: <b>발가락은 합산</b>)<br>
+    3-2. 나머지 손가락 뚜렷한 장해 : <b>제1지관절+제2지관절</b> 굴신 1/2 또는 <b>중수지관절</b> 굴신 1/2 (주의: <b>발가락은 중족지관절 신전으로만</b> 평가)
+  </div>
+</section>
+
+<section class="hscore" id="jh11">
+  <h2 class="hscore-title"><span class="tag">11</span> 발가락의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 발 윤곽 -->
+      <path d="M340,110 C340,150 300,180 230,185 C160,190 90,180 60,160 C35,143 30,120 45,105 C60,90 100,85 150,85
+               L150,55 C150,40 165,30 180,40 L260,75 C310,95 340,95 340,110 Z"
+            fill="#fdfdfb" stroke="#7a9a8c" stroke-width="2.5"/>
+      <!-- 발가락 구분선 -->
+      <line x1="60" y1="105" x2="55" y2="160" stroke="#cfe3d8" stroke-width="1.5"/>
+      <line x1="85" y1="100" x2="82" y2="170" stroke="#cfe3d8" stroke-width="1.5"/>
+      <line x1="115" y1="97" x2="113" y2="178" stroke="#cfe3d8" stroke-width="1.5"/>
+      <line x1="145" y1="95" x2="144" y2="183" stroke="#cfe3d8" stroke-width="1.5"/>
+
+      <!-- 리스프랑 관절선 (족근-중족골간) -->
+      <path d="M215,40 C215,70 215,110 215,185" stroke="#a07800" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+      <text x="250" y="35" text-anchor="middle" font-size="13" font-weight="900" fill="#a07800">리스프랑관절</text>
+      <text x="250" y="50" text-anchor="middle" font-size="10" fill="#999">(족근-중족골간 관절)</text>
+
+      <!-- 첫째 발가락(엄지) 관절 -->
+      <circle cx="155" cy="78" r="6" fill="#2f6f4f"/>
+      <circle cx="135" cy="60" r="6" fill="#2f6f4f"/>
+      <text x="50" y="35" text-anchor="middle" font-size="12" font-weight="900" fill="#2f6f4f">중족지관절</text>
+      <line x1="60" y1="40" x2="148" y2="73" stroke="#2f6f4f" stroke-width="1.2"/>
+      <text x="50" y="65" text-anchor="middle" font-size="12" font-weight="900" fill="#2f6f4f">지관절</text>
+      <line x1="60" y1="68" x2="130" y2="60" stroke="#2f6f4f" stroke-width="1.2"/>
+
+      <text x="190" y="205" text-anchor="middle" font-size="11" fill="#999">첫째 발가락(엄지) - 중족지관절·지관절 (2개)</text>
+    </svg>
+    <div class="diagram-caption">발의 구조 - 리스프랑관절(족근-중족골간 관절)과 발가락 관절(첫째 발가락: 중족지관절·지관절 2개 / 나머지 네 발가락: 중족지관절·제1지관절·제2지관절 3개)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 한 발의 리스프랑관절 이상을 잃었을 때</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">2) 한 발의 5개 발가락을 모두 잃었을 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">3) 한 발의 첫째 발가락을 잃었을 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">4) 한 발의 첫째 발가락 이외의 발가락을 잃었을 때 (발가락 하나마다)</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">5) 한 발의 5개 발가락 모두의 발가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">6) 한 발의 첫째 발가락의 발가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때</td><td><span class="rate">8</span></td></tr>
+    <tr><td class="left">7) 한 발의 첫째 발가락 이외의 발가락의 발가락뼈 일부를 잃었을 때 또는 뚜렷한 장해를 남긴 때 (발가락 하나마다)</td><td><span class="rate">3</span></td></tr>
+  </table>
+  <div class="note">손가락(핵심10)과 거의 같은 구조인데 숫자가 좀 더 작아. 손가락은 "5개 모두=55, 첫째=15, 나머지하나=10"이었는데, 발가락은 "5개 모두=30, 첫째=10, 나머지하나=5"로 대략 절반 정도 수준이야. 그리고 발가락에만 있는 항목 - "1) 리스프랑관절 이상을 잃었을 때(40%)"가 가장 높다는 점도 체크! 발 전체를 잃는 셋이나 마찬가지인 큰 장해이기 때문이야.</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 금속내고정물의 처리</h4>
+  <p>골절부에 금속내고정물 등을 사용하였기 때문에 그것이 기능장해의 원인이 되는 때에는 그 내고정물 등이 제거된 후에 장해를 평가한다. 단, 제거가 불가능한 경우에는 고정물 등이 있는 상태에서 장해를 평가한다.</p>
+
+  <h4>2) 일시적 기능장해의 제외</h4>
+  <p>관절을 사용하지 않아 발생한 일시적인 기능장해(예를 들면 캐스트로 환부를 고정시켰기 때문에 치유 후의 관절에 기능장해가 발생한 경우)는 장해로 평가하지 않는다.</p>
+
+  <h4>3) '발가락을 잃었을 때'의 정의</h4>
+  <p>'발가락을 잃었을 때'라 함은 첫째 발가락에서는 지관절부터 심장에 가까운 쪽을, 나머지 네 발가락에서는 제1지관절(근위지관절)부터(제1지관절 포함) 심장에서 가까운 쪽을 잃었을 때를 말한다.</p>
+
+  <h4>4) '리스프랑관절 이상에서 잃은 때'의 정의</h4>
+  <p>리스프랑 관절 이상에서 잃은 때라 함은 족근-중족골간 관절 이상에서 절단된 경우를 말한다.</p>
+
+  <h4>5) '발가락뼈 일부를 잃었을 때'의 정의</h4>
+  <p>'발가락뼈 일부를 잃었을 때'라 함은 첫째 발가락의 지관절, 다른 네 발가락의 제1지관절(근위지관절)부터 심장에서 먼 쪽으로 발가락 뼈 일부가 절단된 경우를 말하며, 뼈 단면이 불규칙해진 상태나 발가락 길이의 단축 없이 골편만 떨어진 상태는 해당하지 않는다.</p>
+  <div class="note">3)~5)번까지는 손가락(핵심10)의 3)~6)번 구조와 동일해 - "잃었을 때 = 기준 관절부터 심장 가까운 쪽", "일부를 잃었을 때 = 기준 관절부터 심장 먼 쪽". 기준 관절도 똑같이 "첫째=지관절, 나머지=제1지관절(근위지관절)"이야. 다만 발가락에는 손가락에 없는 "리스프랑관절(발 전체를 잃는 수준)" 항목이 추가로 있다는 점만 다르지.</div>
+
+  <h4>6) '발가락에 뚜렷한 장해를 남긴 때'의 정의</h4>
+  <p>'발가락에 뚜렷한 장해를 남긴 때'라 함은 첫째 발가락의 경우에 중족지관절과 지관절의 굴신(굽히고 펴기)운동범위 합계가 정상 운동 가능영역의 1/2 이하가 된 경우를 말하며, 다른 네 발가락에 있어서는 중족지관절의 신전운동범위만을 평가하여 정상운동범위의 1/2 이하로 제한된 경우를 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 발가락의 뚜렷한 장해 판정 - 손가락과 절대 헷갈리지 말기!</span>
+    <b>첫째 발가락(엄지)</b>: 중족지관절 <b>+</b> 지관절의 굴신운동범위를 <b>합산</b>해서 정상의 1/2 이하 (손가락은 "또는"으로 어느 하나만 봤지만, 발가락은 <b>합산</b>)<br>
+    <b>둘째~다섯째 발가락</b>: <b>중족지관절의 "신전"운동범위만</b> 평가하여 정상의 1/2 이하 (손가락은 "굴신"+제1·제2지관절을 봤지만, 발가락은 <b>신전 + 중족지관절만</b>)
+  </div>
+  <div class="note">손가락과 발가락은 관절 이름이 비슷해서(중수지관절↔중족지관절, 지관절↔지관절) 헷갈리기 쉬운데, "뚜렷한 장해"를 보는 방식이 정반대야! 첫째(엄지)의 경우 손가락은 "중수지관절 <b>또는</b> 지관절 중 하나"만 봤지만, 발가락은 "중족지관절 <b>+</b> 지관절을 합산"해서 봐. 그리고 나머지 네 손가락은 "굴신(굽히고 펴기)"을 보는데, 나머지 네 발가락은 "신전(펴기)"만, 그것도 "중족지관절 하나만" 본다는 차이가 있어. 표 아래 키워드의 "주의" 문구를 꼭 같이 기억하자!</div>
+
+  <h4>7) 여러 발가락에 장해가 발생한 경우</h4>
+  <p>한 발가락에 장해가 생기고 다른 발가락에 장해가 발생한 경우, 지급률은 각각 적용하여 합산한다.</p>
+
+  <h4>8) 관절기능장해의 평가 방법</h4>
+  <p>발가락 관절의 운동범위 측정은 장해평가시점의 「산업재해보상보험법 시행규칙」 제47조 제1항 및 제3항의 정상인의 신체 각 관절에 대한 평균 운동가능영역을 기준으로 정상각도 및 측정방법 등을 따른다.</p>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 발가락의 장해 중요 키워드</span>
+    1-1. 첫째 발가락 잃었을 때 : <b>지관절</b>에서 심장에 <b>가까운</b> 쪽<br>
+    1-2. 나머지 발가락 잃었을 때 : <b>제1지관절</b>에서 심장에 <b>가까운</b> 쪽<br>
+    2-1. 첫째 발가락 일부 잃었을 때 : 지관절에서 심장에 <b>먼</b> 쪽<br>
+    2-2. 나머지 발가락 일부 잃었을 때 : 제1지관절에서 심장에 <b>먼</b> 쪽<br>
+    3-1. 첫째 발가락 뚜렷한 장해 : <b>중족지관절 + 지관절 굴신 1/2 (합산)</b> (주의: 손가락은 "또는")<br>
+    3-2. 나머지 발가락 뚜렷한 장해 : <b>중족지관절 신전 1/2</b> (주의: 손가락에는 제1·제2지관절도 있고, 손가락은 "굴신"으로 평가)
+  </div>
+</section>
+
+<section class="hscore" id="jh12">
+  <h2 class="hscore-title"><span class="tag">12</span> 흉ㆍ복부장기 및 비뇨생식기의 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 몸통 윤곽 -->
+      <rect x="60" y="20" width="200" height="320" rx="40" fill="#fdfdfb" stroke="#a9c7b8" stroke-width="2"/>
+      <!-- 폐 (좌우) -->
+      <ellipse cx="105" cy="80" rx="35" ry="50" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <ellipse cx="215" cy="80" rx="35" ry="50" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <text x="105" y="85" text-anchor="middle" font-size="13" font-weight="900" fill="#2f6f4f">폐</text>
+      <text x="215" y="85" text-anchor="middle" font-size="13" font-weight="900" fill="#2f6f4f">폐</text>
+      <!-- 심장 -->
+      <path d="M160,100 C145,85 120,95 122,115 C124,135 160,155 160,155 C160,155 196,135 198,115 C200,95 175,85 160,100 Z" fill="#fbe1e1" stroke="#c97c7c" stroke-width="2"/>
+      <text x="160" y="130" text-anchor="middle" font-size="11" font-weight="900" fill="#c97c7c">심장</text>
+      <!-- 간 -->
+      <path d="M85,150 C85,140 220,135 230,150 C235,165 220,185 180,185 C140,185 90,180 85,150 Z" fill="#fdeccb" stroke="#cda968" stroke-width="2"/>
+      <text x="160" y="168" text-anchor="middle" font-size="12" font-weight="900" fill="#a07800">간</text>
+      <!-- 위 -->
+      <ellipse cx="115" cy="200" rx="28" ry="22" fill="#e6f0ff" stroke="#7a9bbf" stroke-width="2"/>
+      <text x="115" y="204" text-anchor="middle" font-size="11" font-weight="900" fill="#5577aa">위</text>
+      <!-- 췌장 -->
+      <text x="195" y="200" text-anchor="middle" font-size="11" font-weight="900" fill="#888">췌장</text>
+      <!-- 신장 좌우 -->
+      <ellipse cx="80" cy="230" rx="18" ry="26" fill="#f4e3e8" stroke="#b98ba0" stroke-width="2"/>
+      <ellipse cx="240" cy="230" rx="18" ry="26" fill="#f4e3e8" stroke="#b98ba0" stroke-width="2"/>
+      <text x="80" y="234" text-anchor="middle" font-size="10" font-weight="900" fill="#996680">신장</text>
+      <text x="240" y="234" text-anchor="middle" font-size="10" font-weight="900" fill="#996680">신장</text>
+      <!-- 소장/대장 -->
+      <rect x="95" y="245" width="130" height="55" rx="20" fill="#eef6f1" stroke="#7a9a8c" stroke-width="2"/>
+      <text x="160" y="277" text-anchor="middle" font-size="12" font-weight="900" fill="#2f6f4f">소장 · 대장</text>
+      <!-- 방광 -->
+      <ellipse cx="160" cy="320" rx="35" ry="22" fill="#e6f0ff" stroke="#7a9bbf" stroke-width="2"/>
+      <text x="160" y="324" text-anchor="middle" font-size="11" font-weight="900" fill="#5577aa">방광</text>
+    </svg>
+    <div class="diagram-caption">흉·복부장기 및 비뇨생식기 위치 개요 - 폐·심장(흉부) / 간·위·췌장·소장·대장·신장·방광·생식기(복부 및 비뇨생식기)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 심장 기능을 잃었을 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">2) 흉복부장기 또는 비뇨생식기 기능을 잃었을 때</td><td><span class="rate">75</span></td></tr>
+    <tr><td class="left">3) 흉복부장기 또는 비뇨생식기 기능에 심한 장해를 남긴 때</td><td><span class="rate">50</span></td></tr>
+    <tr><td class="left">4) 흉복부장기 또는 비뇨생식기 기능에 뚜렷한 장해를 남긴 때</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">5) 흉복부장기 또는 비뇨생식기 기능에 약간의 장해를 남긴 때</td><td><span class="rate">15</span></td></tr>
+  </table>
+  <div class="note">이 부위는 "장기를 통째로 잃었는지(이식·전부절제)", "상당부분을 잃었는지(3/4 등)", "일부 기능이 떨어졌는지(50% 이하 저하 등)"로 단계가 나뉘어. 1)번 "심장 기능을 잃었을 때(100%)"가 유일하게 100%인 항목이라는 점이 눈에 띄지? 심장은 "이식 자체"가 곧 "심장 기능을 잃은 것"으로 본다는 의미야.</div>
+
+  <h3>나. 장해의 판정기준</h3>
+  <h4>1) '심장 기능을 잃었을 때'의 정의 (100%)</h4>
+  <p>'심장 기능을 잃었을 때'라 함은 심장 이식을 한 경우를 말한다.</p>
+
+  <h4>2) '기능을 잃었을 때'의 정의 (75%)</h4>
+  <p>'흉복부장기 또는 비뇨생식기 기능을 잃었을 때'라 함은 아래의 경우 중 하나에 해당하는 때를 말한다.</p>
+  <ol>
+    <li>폐, 신장, 또는 간장의 장기이식을 한 경우</li>
+    <li>장기이식을 하지 않고서는 생명유지가 불가능하여 혈액투석, 복막투석 등 의료처치를 평생토록 받아야 할 때</li>
+    <li>방광의 저장기능과 배뇨기능을 완전히 상실한 때</li>
+  </ol>
+
+  <h4>3) '심한 장해'의 정의 (50%)</h4>
+  <p>'흉복부장기 또는 비뇨생식기 기능에 심한 장해를 남긴 때'라 함은 아래의 경우 중 하나에 해당하는 때를 말한다.</p>
+  <ol>
+    <li>위, 대장(결장~직장) 또는 췌장의 전부를 잘라내었을 때</li>
+    <li>소장을 3/4 이상 잘라내었을 때 또는 잘라낸 소장의 길이가 3m 이상일 때</li>
+    <li>간장의 3/4 이상을 잘라내었을 때</li>
+    <li>양쪽 고환 또는 양쪽 난소를 모두 잃었을 때</li>
+  </ol>
+
+  <h4>4) '뚜렷한 장해'의 정의 (30%)</h4>
+  <p>'흉복부장기 또는 비뇨생식기 기능에 뚜렷한 장해를 남긴 때'라 함은 아래의 경우 중 하나에 해당하는 때를 말한다.</p>
+  <ol>
+    <li>한쪽 폐 또는 한쪽 신장을 전부 잘라내었을 때</li>
+    <li>방광 기능상실로 영구적인 요도루, 방광루, 요관 장문합 상태</li>
+    <li>위, 췌장을 50% 이상 잘라내었을 때</li>
+    <li>대장절제, 항문 괄약근 등의 기능장해로 영구적으로 장루, 인공항문을 설치한 경우 (치료과정에서 일시적으로 발생하는 경우는 제외)</li>
+    <li>심장기능 이상으로 인공심박동기를 영구적으로 삽입한 경우</li>
+    <li>요도괄약근 등의 기능장해로 영구적으로 인공요도괄약근을 설치한 경우</li>
+  </ol>
+
+  <h4>5) '약간의 장해'의 정의 (15%)</h4>
+  <p>'흉복부장기 또는 비뇨생식기 기능에 약간의 장해를 남긴 때'라 함은 아래의 경우 중 하나에 해당하는 때를 말한다.</p>
+  <ol>
+    <li>방광의 용량이 50cc 이하로 위축되었거나 요도협착, 배뇨기능 상실로 영구적인 간헐적 인공요도가 필요한 때</li>
+    <li>음경의 1/2 이상이 결손되었거나 질구 협착으로 성생활이 불가능한 때</li>
+    <li>폐질환 또는 폐 부분절제술 후 일상생활에서 호흡곤란으로 지속적인 산소치료가 필요하며, 폐기능 검사(PFT)상 폐환기 기능(1초간 노력성 호기량, FEV1)이 정상예측치의 40% 이하로 저하된 때</li>
+  </ol>
+
+  <h4>6) 장해 판정의 전제 - 질병·외상의 직접 결과</h4>
+  <p>흉복부, 비뇨생식기계 장해는 질병 또는 외상의 직접 결과로 인한 장해를 말하며, 노화에 의한 기능장해 또는 질병이나 외상이 없는 상태에서 예방적으로 장기를 절제, 적출한 경우는 장해로 보지 않는다.</p>
+  <div class="note">예를 들어 "유전성 질환 가족력 때문에 미리 예방적으로 장기를 절제"한 경우는 장해로 인정 안 돼. 어디까지나 "이미 발생한 질병이나 사고(외상)의 직접적인 결과"로 장기를 잃거나 기능이 떨어진 경우만 장해로 본다는 뜻이야.</div>
+
+  <h4>7) 명기되지 않은 기타 장해 - ADLs 준용</h4>
+  <p>상기 흉복부 및 비뇨생식기계 장해항목에 명기되지 않은 기타 장해상태에 대해서는 '&lt;붙임&gt; 일상생활 기본동작(ADLs) 제한 장해평가표'에 해당하는 장해가 있을 때 ADLs 장해 지급률을 준용한다.</p>
+
+  <h4>8) 장기간 간병이 필요한 만성질환의 처리</h4>
+  <p>상기 장해항목에 해당되지 않는 장기간의 간병이 필요한 만성질환(만성간질환, 만성폐쇄성폐질환 등)은 장해의 평가 대상으로 인정하지 않는다.</p>
+  <div class="note">"만성질환 자체"는 장해 평가 대상이 아니라는 점이 중요해. 다만 그 만성질환의 결과로 "장기를 일정 비율 이상 잘라냈다"거나 "장기이식·혈액투석이 필요"해진 경우라면, 위 1)~5)번의 구체적 기준에 따라 평가하면 돼. 즉 "질환명" 자체가 아니라 "장기에 남은 구체적인 손상·상실 정도"가 기준이라는 거지.</div>
+
+  <h3>장기별(臟器別) 지급률 한눈에 정리</h3>
+  <table>
+    <tr><th>장기</th><th>잃었을 때(75%, 심장은 100%)</th><th>심한 장해(50%)</th><th>뚜렷한 장해(30%)</th><th>약간의 장해(15%)</th></tr>
+    <tr><td>심장</td><td><b>이식 = 100%</b></td><td>-</td><td>인공심박동기 영구삽입</td><td>-</td></tr>
+    <tr><td>폐</td><td>이식</td><td>-</td><td>한쪽 폐 전부 절제</td><td>폐기능(FEV1) 40% 이하 저하 + 지속 산소치료</td></tr>
+    <tr><td>신장</td><td>이식 / 혈액투석·복막투석 평생 필요</td><td>-</td><td>한쪽 신장 전부 절제</td><td>-</td></tr>
+    <tr><td>간장</td><td>이식</td><td>3/4 이상 절제</td><td>-</td><td>-</td></tr>
+    <tr><td>위·췌장</td><td>-</td><td>전부 절제</td><td>50% 이상 절제</td><td>-</td></tr>
+    <tr><td>대장</td><td>-</td><td>전부 절제</td><td>장루·인공항문 영구설치</td><td>-</td></tr>
+    <tr><td>소장</td><td>-</td><td>3/4 이상 절제 또는 3m 이상</td><td>-</td><td>-</td></tr>
+    <tr><td>방광</td><td>저장·배뇨기능 완전상실</td><td>-</td><td>요도루·방광루·요관장문합</td><td>50cc 이하 위축 / 간헐적 인공요도</td></tr>
+    <tr><td>생식기</td><td>-</td><td>양쪽 고환 또는 양쪽 난소 모두 상실</td><td>-</td><td>음경 1/2 이상 결손 / 질구협착으로 성생활 불가</td></tr>
+    <tr><td>요도</td><td>-</td><td>-</td><td>인공요도괄약근 영구설치</td><td>-</td></tr>
+  </table>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 흉복부·비뇨생식기의 장해 중요 키워드</span>
+    1. 심장 : <b>이식(100%)</b>, 인공심박동기(<b>뚜렷한 30%</b>)<br>
+    2. 폐, 신장 : 이식(잃었을 때 <b>75%</b>), 한쪽(<b>뚜렷한 30%</b>), 폐기능 40% 저하(<b>약간의 15%</b>)<br>
+    3. 간장 : 이식(잃었을 때 <b>75%</b>), 3/4(<b>심한 50%</b>)<br>
+    4. 방광 : 완전 상실(잃었을 때 <b>75%</b>), 루 상태(<b>뚜렷한 30%</b>), 간헐적 인공요도(<b>약간의 15%</b>)<br>
+    5. 위, 췌장 : 전부 잘라낸 것(<b>심한 50%</b>), 1/2(<b>뚜렷한 30%</b>)<br>
+    6. 대장 : 전부 잘라낸 것(<b>심한 50%</b>), 루 상태(<b>뚜렷한 30%</b>)<br>
+    7. 소장 : 3/4 또는 3m(<b>심한 50%</b>)<br>
+    8. 생식기 : 양측 고환 또는 난소(<b>심한 50%</b>), 음경 1/2 또는 질구 협착(<b>약간의 15%</b>)<br>
+    9. 요도 : 인공요도괄약근(<b>뚜렷한 30%</b>)
+  </div>
+  <div class="note">위 키워드를 보면 "이식·완전상실 = 75%(심장만 100%)" → "전부 절제·3/4 이상 = 50%" → "한쪽만·루(인공통로) 설치 = 30%" → "기능 일부저하·부분결손 = 15%"로, 장기를 잃은 정도가 클수록 지급률도 단계적으로 낮아지는 큰 흐름이 보이지? 장기 이름을 다 외우기보다, "이 장기를 통째로 잃었나 / 절반 이상 잃었나 / 한쪽만 잃었나 / 일부 기능만 떨어졌나"라는 4단계 프레임으로 접근하면 새로운 장기가 나와도 지급률을 추론할 수 있어.</div>
+</section>
+
+<section class="hscore" id="jh13">
+  <h2 class="hscore-title"><span class="tag">13</span> 신경계ㆍ정신행동 장해</h2>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+      <!-- 뇌 -->
+      <path d="M120,30 C70,30 50,70 60,100 C45,110 45,135 65,145 C70,165 100,180 140,178 C175,200 230,195 250,170
+               C290,170 305,140 295,115 C310,95 295,65 270,55 C255,30 180,15 120,30 Z"
+            fill="#eef6f1" stroke="#2f6f4f" stroke-width="2.5"/>
+      <text x="175" y="105" text-anchor="middle" font-size="14" font-weight="900" fill="#2f6f4f">뇌</text>
+
+      <!-- 척수 -->
+      <rect x="183" y="178" width="10" height="35" fill="#dfeee6" stroke="#7a9a8c" stroke-width="2"/>
+      <text x="220" y="200" font-size="13" font-weight="900" fill="#7a9a8c">척수</text>
+      <line x1="215" y1="197" x2="195" y2="195" stroke="#7a9a8c" stroke-width="1.2"/>
+
+      <!-- 말초신경 -->
+      <path d="M193,200 C220,210 250,205 270,215" stroke="#a9c7b8" stroke-width="2" fill="none"/>
+      <path d="M193,210 C215,225 245,222 265,218" stroke="#a9c7b8" stroke-width="2" fill="none"/>
+      <text x="300" y="218" font-size="13" font-weight="900" fill="#a9c7b8">말초신경계</text>
+    </svg>
+    <div class="diagram-caption">'신경계'를 구성하는 3가지 - 뇌, 척수, 말초신경계 (이 중 하나라도 손상되면 ADLs 평가를 통해 장해 판정)</div>
+  </div>
+
+  <h3>가. 장해의 분류</h3>
+  <table>
+    <tr><th>장해의 분류</th><th>지급률</th></tr>
+    <tr><td class="left">1) 신경계에 장해가 남아 일상생활 기본동작에 제한을 남긴 때</td><td><span class="rate">10~100</span></td></tr>
+    <tr><td class="left">2) 정신행동에 극심한 장해를 남긴 때</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">3) 정신행동에 심한 장해를 남긴 때</td><td><span class="rate">75</span></td></tr>
+    <tr><td class="left">4) 정신행동에 뚜렷한 장해를 남긴 때</td><td><span class="rate">50</span></td></tr>
+    <tr><td class="left">5) 정신행동에 약간의 장해를 남긴 때</td><td><span class="rate">25</span></td></tr>
+    <tr><td class="left">6) 정신행동에 경미한 장해를 남긴 때</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">7) 극심한 치매 : CDR척도 5점</td><td><span class="rate">100</span></td></tr>
+    <tr><td class="left">8) 심한 치매 : CDR척도 4점</td><td><span class="rate">80</span></td></tr>
+    <tr><td class="left">9) 뚜렷한 치매 : CDR척도 3점</td><td><span class="rate">60</span></td></tr>
+    <tr><td class="left">10) 약간의 치매 : CDR척도 2점</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">11) 심한 뇌전증 발작이 남았을 때</td><td><span class="rate">70</span></td></tr>
+    <tr><td class="left">12) 뚜렷한 뇌전증 발작이 남았을 때</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">13) 약간의 뇌전증 발작이 남았을 때</td><td><span class="rate">10</span></td></tr>
+  </table>
+  <div class="note">13개 항목이 한꺼번에 나오지만, 사실 "<b>신경계(ADLs)</b> - <b>정신행동</b> - <b>치매</b> - <b>뇌전증</b>" 4개 그룹으로 나뉘어. 각 그룹마다 별도의 평가척도(ADLs / GAF·능력장애 / CDR / 발작빈도)가 있다는 게 핵심이야. 아래에서 그룹별로 하나씩 정리해볼게.</div>
+
+  <h3>나. 장해판정기준</h3>
+  <h4>1) 신경계</h4>
+  <p><b>가)</b> "신경계에 장해를 남긴 때"라 함은 뇌, 척수 및 말초신경계 손상으로 "&lt;붙임&gt;일상생활 기본동작(ADLs) 제한 장해평가표"의 5가지 기본동작 중 하나 이상의 동작이 제한되었을 때를 말한다.</p>
+  <p><b>나)</b> 위 가)의 경우 "&lt;붙임&gt;일상생활 기본동작(ADLs) 제한 장해평가표" 상 지급률이 10% 미만인 경우에는 보장대상이 되는 장해로 인정하지 않는다.</p>
+  <p><b>다)</b> 신경계의 장해로 발생하는 다른 신체부위의 장해(눈, 귀, 코, 팔, 다리 등)는 해당 장해로도 평가하고 그 중 높은 지급률을 적용한다.</p>
+  <p><b>라)</b> 뇌졸중, 뇌손상, 척수 및 신경계의 질환 등은 발병 또는 외상 후 12개월 동안 지속적으로 치료한 후에 장해를 평가한다. 그러나, 12개월이 지났다고 하더라도 뚜렷하게 기능 향상이 진행되고 있는 경우 또는 단기간내에 사망이 예상되는 경우는 6개월의 범위에서 장해 평가를 유보한다.</p>
+  <p><b>마)</b> 장해진단 전문의는 재활의학과, 신경외과 또는 신경과 전문의로 한다.</p>
+  <div class="note">다)번은 핵심04(씹어먹거나 말하는 장해)의 11)번에서 본 "뇌·중추신경계 손상으로 인한 말하는 기능 장해는 신경계·정신행동 장해와 비교하여 높은 지급률 하나만 인정"과는 다른 규정이야! 거기서는 "둘 중 높은 것 하나만"이었는데, 여기 다)번은 "신경계 장해 + 다른부위 장해를 각각 평가하고 그 중 높은 지급률 적용"이라고 되어있어 - 결국 결론(높은 지급률 적용)은 비슷하지만, "신경계 장해 자체"와 "그로 인해 파생된 다른 부위 장해"를 비교한다는 맥락의 차이가 있으니 헷갈리지 않게 주의!</div>
+
+  <h4>2) 정신행동</h4>
+  <p><b>가)</b> 정신행동장해는 보험기간 중에 발생한 뇌의 질병 또는 상해를 입은 후 18개월이 지난 후에 판정함을 원칙으로 한다. 단, 질병발생 또는 상해를 입은 후 의식상실이 1개월 이상 지속된 경우에는 질병발생 또는 상해를 입은 후 12개월이 지난 후에 판정할 수 있다.</p>
+  <p><b>나)</b> 정신행동장해는 장해판정 직전 1년 이상 충분한 정신건강의학과의 전문적 치료를 받은 후 치료에도 불구하고 장해가 고착되었을 때 판정하여야 하며, 그렇지 않은 경우에는 그로써 고정되거나 중하게 된 장해에 대해서는 인정하지 않는다.</p>
+
+  <table>
+    <tr><th>구분</th><th>판정기준</th><th>지급률</th></tr>
+    <tr><td><b>다) 극심한 장해</b></td><td class="left">1년 이상 지속치료 + <b>GAF 30점 이하</b></td><td><span class="rate">100</span></td></tr>
+    <tr><td><b>라) 심한 장해</b></td><td class="left">1년 이상 지속치료 + <b>GAF 40점 이하</b></td><td><span class="rate">75</span></td></tr>
+    <tr><td><b>마) 뚜렷한 장해</b></td><td class="left">1년 이상 지속치료 + 능력장애측정기준 6개 항목 중 <b>3개 이상</b> 독립수행불가 + <b>GAF 50점 이하</b></td><td><span class="rate">50</span></td></tr>
+    <tr><td><b>바) 약간의 장해</b></td><td class="left">1년 이상 지속치료 + 능력장애측정기준 6개 항목 중 <b>2개 이상</b> 독립수행불가 + <b>GAF 60점 이하</b></td><td><span class="rate">25</span></td></tr>
+    <tr><td><b>사) 경미한 장해</b></td><td class="left">1년 이상 지속치료 + 능력장애측정기준 6개 항목 중 <b>2개 이상</b> 독립수행불가 + <b>GAF 70점 이하</b></td><td><span class="rate">10</span></td></tr>
+  </table>
+  <div class="tip-box">
+    <span class="tip-label">☞ 용어 설명 - 능력장애측정기준 6개 항목</span>
+    ㉮ 적절한 음식섭취 / ㉯ 대소변관리·세면·목욕·청소 등의 청결 유지 / ㉰ 적절한 대화기술 및 협조적인 대인관계 / ㉱ 규칙적인 통원·약물 복용 / ㉲ 소지품 및 금전관리나 적절한 구매행위 / ㉳ 대중교통이나 일반공공시설의 이용
+  </div>
+  <p><b>아)</b> 지속적인 정신건강의학과의 치료란 3개월 이상 약물치료가 중단되지 않았음을 의미한다.</p>
+  <p><b>자)</b> 심리학적 평가보고서는 정신건강의학과 의료기관에서 실시되어져야 하며, 자격을 갖춘 임상심리전문가가 시행하고 작성하여야 한다.</p>
+  <p><b>차)</b> 정신행동장해 진단 전문의는 정신건강의학과 전문의를 말한다.</p>
+  <p><b>카)</b> 정신행동장해는 뇌의 기능 및 결손을 입증할 수 있는 뇌자기공명촬영, 뇌전산화촬영, 뇌파 등 객관적 근거를 기초로 평가한다. 다만, 보호자나 환자의 진술, 감정의의 추정 혹은 인정, 한국표준화가 이루어지지 않고 신빙성이 적은 검사들(뇌 SPECT 등)은 객관적 근거로 인정하지 않는다.</p>
+  <p><b>타)</b> 각종 기질성 정신장해와 외상 후 간질에 한하여 보상한다.</p>
+  <p><b>파)</b> 외상 후 스트레스장애, 우울증(반응성) 등의 질환, 정신분열증(조현병), 편집증, 조울증(양극성장애), 불안장애, 전환장애, 공포장애, 강박장애 등 각종 신경증 및 각종 인격장애는 보상의 대상이 되지 않는다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 정신행동장해 - 보상되는 것 vs 안되는 것</span>
+    <b>보상 O</b>: 각종 <b>기질성</b> 정신장해, 외상 후 <b>간질</b><br>
+    <b>보상 X</b>: PTSD(외상후스트레스장애), 우울증(반응성), 조현병, 편집증, 조울증(양극성장애), 불안장애, 전환장애, 공포장애, 강박장애 등 신경증·인격장애
+  </div>
+  <div class="note">핵심은 "<b>기질성(器質性)</b>"이라는 단어야 - 즉 "뇌 자체에 물리적·구조적 손상(MRI·CT·뇌파로 객관적으로 보이는 손상)이 있는 경우"만 보상돼. 반면 우울증, 조현병, 불안장애 같은 "신경증·인격장애"는 뇌 영상검사로 명확한 손상이 잘 안 보이는 경우가 많고, 진단이 주관적일 수 있어서 보상대상에서 제외하는 거야. 카)번에서 "객관적 근거(MRI·CT·뇌파)"를 강조하고, 환자·보호자 진술이나 SPECT처럼 표준화 안 된 검사는 인정 안 한다는 것도 같은 맥락!</div>
+
+  <h4>3) 치매</h4>
+  <p><b>가)</b> "치매"라 함은 정상적으로 성숙한 뇌가 질병이나 외상 후 기질성 손상으로 파괴되어 한번 획득한 지적기능이 지속적 또는 전반적으로 저하되는 것을 말한다.</p>
+  <p><b>나)</b> 치매의 장해평가는 임상적인 증상 뿐 아니라 뇌영상검사(CT 및 MRI, SPECT 등)를 기초로 진단되어져야 하며, 18개월 이상 지속적인 치료 후 평가한다. 다만, 진단시점에 이미 극심한 치매 또는 심한 치매로 진행된 경우에는 6개월간 지속적인 치료 후 평가한다.</p>
+  <p><b>다)</b> 치매의 장해평가는 전문의(정신건강의학과, 신경과)에 의한 임상치매척도(한국판 Expanded Clinical Dementia Rating) 검사결과에 따른다.</p>
+  <table>
+    <tr><th>CDR 척도</th><th>장해 정도</th><th>지급률</th></tr>
+    <tr><td>5점</td><td>극심한 치매</td><td><span class="rate">100</span></td></tr>
+    <tr><td>4점</td><td>심한 치매</td><td><span class="rate">80</span></td></tr>
+    <tr><td>3점</td><td>뚜렷한 치매</td><td><span class="rate">60</span></td></tr>
+    <tr><td>2점</td><td>약간의 치매</td><td><span class="rate">40</span></td></tr>
+  </table>
+  <div class="note">치매는 "CDR(임상치매척도) 점수가 높을수록 지급률도 높다"는 단순한 비례관계야 - 5점=100%, 4점=80%, 3점=60%, 2점=40%로 CDR점수 1점당 지급률 약 20%씩 차이난다고 보면 외우기 쉬워. 그리고 치료기간은 "18개월"이 기본인데, "진단시점에 이미 극심하거나 심한 치매(CDR 4~5점)"라면 "6개월"로 단축된다는 예외도 체크 - 이미 너무 심각한 상태라면 굳이 18개월을 기다릴 필요가 없다는 취지야.</div>
+
+  <h4>4) 뇌전증</h4>
+  <p><b>가)</b> "뇌전증"이라 함은 돌발적 뇌파이상을 나타내는 뇌질환으로 발작(경련, 의식장해 등)을 반복하는 것을 말한다.</p>
+  <p><b>나)</b> 뇌전증 발작의 빈도 및 양상은 지속적인 항뇌전증제(항경련제) 약물로도 조절되지 않는 뇌전증을 말하며, 진료기록에 기재되어 객관적으로 확인되는 뇌전증 발작의 빈도 및 양상을 기준으로 한다.</p>
+  <table>
+    <tr><th>구분</th><th>판정기준 (모두 연 6개월 이상 발생)</th><th>지급률</th></tr>
+    <tr><td><b>다) 심한 뇌전증 발작</b></td><td class="left"><b>월 8회 이상</b>의 중증발작 + 발작시 호흡장애·흡인성폐렴·심한탈진·구역질·두통·인지장해 등으로 요양관리 필요</td><td><span class="rate">70</span></td></tr>
+    <tr><td><b>라) 뚜렷한 뇌전증 발작</b></td><td class="left"><b>월 5회 이상</b>의 중증발작 또는 <b>월 10회 이상</b>의 경증발작</td><td><span class="rate">40</span></td></tr>
+    <tr><td><b>마) 약간의 뇌전증 발작</b></td><td class="left"><b>월 1회 이상</b>의 중증발작 또는 <b>월 2회 이상</b>의 경증발작</td><td><span class="rate">10</span></td></tr>
+  </table>
+  <p><b>바)</b> "중증발작"이라 함은 전신경련을 동반하는 발작으로써 신체의 균형을 유지하지 못하고 쓰러지는 발작 또는 의식장해가 <b>3분 이상</b> 지속되는 발작을 말한다.</p>
+  <p><b>사)</b> "경증발작"이라 함은 운동장해가 발생하나 스스로 신체의 균형을 유지할 수 있는 발작 또는 <b>3분 이내</b>에 정상으로 회복되는 발작을 말한다.</p>
+  <div class="tip-box">
+    <span class="tip-label">📌 중증발작 vs 경증발작 - 3분 기준</span>
+    <b>중증발작</b>: 균형을 못 잡고 쓰러짐 또는 의식장해 <b>3분 이상</b><br>
+    <b>경증발작</b>: 스스로 균형 유지 가능, <b>3분 이내</b> 정상회복
+  </div>
+  <div class="note">뇌전증 발작 횟수를 보면 "중증발작 횟수"가 항상 "경증발작 횟수의 절반" 관계야: 뚜렷한(40%)은 중증5회=경증10회, 약간의(10%)는 중증1회=경증2회. "경증은 중증보다 2배 더 자주 일어나야 같은 등급"이라고 기억하면 돼. 그리고 "심한(70%)"에는 경증발작 기준이 따로 없다는 점도 체크 - 심한 단계는 "중증발작 월8회 이상"만으로 판정해.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 장해진단 전문의 정리</span>
+    1. <b>신경계</b> 장해 진단 전문의 → <b>재활의학과, 신경외과, 신경과</b><br>
+    2. <b>정신행동</b> 장해 진단 전문의 → <b>정신건강의학과</b><br>
+    3. <b>치매</b>의 장해 평가 전문의 → <b>정신건강의학과, 신경과</b>
+  </div>
+
+  <h3>다. &lt;붙임&gt; 일상생활 기본동작(ADLs) 제한 장해평가표</h3>
+  <p>신경계 장해(가.의 1번 항목, 지급률 10~100%)는 아래 5가지 유형별로 해당하는 제한 정도의 지급률을 적용한다. 한 유형 내에서 여러 항목에 해당하면 더 높은 지급률 하나를 적용하며, 여러 유형에서 동시에 장해가 있는 경우에는 각 유형의 지급률을 합산한다 (단, 전체 지급률은 100%를 넘지 않음).</p>
+
+  <h4>① 이동동작</h4>
+  <table>
+    <tr><th>제한 정도</th><th>지급률</th></tr>
+    <tr><td class="left">특별한 보조기구를 사용함에도 불구하고 다른 사람의 계속적인 도움이 없이는 방밖을 나올 수 없는 상태, 또는 침대에서 휠체어로 옮기기를 포함하여 휠체어 이동시 다른 사람의 계속적인 도움이 필요한 상태</td><td><span class="rate">40</span></td></tr>
+    <tr><td class="left">휠체어 또는 다른 사람의 도움 없이는 방밖을 나올 수 없는 상태, 또는 보행이 불가능하나 스스로 휠체어를 밀어 이동이 가능한 상태</td><td><span class="rate">30</span></td></tr>
+    <tr><td class="left">목발 또는 보행기(walker)를 사용하지 않으면 독립적인 보행이 불가능한 상태</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">보조기구 없이 독립적인 보행은 가능하나 보행시 파행(절뚝거림)이 있으며, 난간을 잡지 않고는 계단을 오르내리기가 불가능한 상태 또는 평지에서 100m 이상을 걷지 못하는 상태</td><td><span class="rate">10</span></td></tr>
+  </table>
+
+  <h4>② 음식물 섭취</h4>
+  <table>
+    <tr><th>제한 정도</th><th>지급률</th></tr>
+    <tr><td class="left">입으로 식사를 전혀 할 수 없어 계속적으로 튜브(비위관 또는 위루관)나 경정맥 수액을 통해 부분 혹은 전적인 영양공급을 받는 상태</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">수저 사용이 불가능하여 다른 사람의 계속적인 도움이 없이는 식사를 전혀 할 수 없는 상태</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">숟가락 사용은 가능하나 젓가락 사용이 불가능하여 음식물 섭취에 있어 부분적으로 다른 사람의 도움이 필요한 상태</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">독립적인 음식물 섭취는 가능하나 젓가락을 이용하여 생선을 바르거나 음식물을 자르지는 못하는 상태</td><td><span class="rate">5</span></td></tr>
+  </table>
+
+  <h4>③ 배변·배뇨</h4>
+  <table>
+    <tr><th>제한 정도</th><th>지급률</th></tr>
+    <tr><td class="left">배설을 돕기 위해 설치한 의료장치나 외과적 시술물을 사용함에 있어 타인의 계속적인 도움이 필요한 상태, 또는 지속적인 유치도뇨관 삽입상태, 방광루, 요도루, 장루상태</td><td><span class="rate">20</span></td></tr>
+    <tr><td class="left">화장실에 가서 변기위에 앉는 일(요강을 사용하는 일 포함)과 대소변 후에 뒤처리시 다른 사람의 계속적인 도움이 필요한 상태, 또는 간헐적으로 자가 인공도뇨가 가능한 상태(CIC), 기저귀를 이용한 배뇨, 배변 상태</td><td><span class="rate">15</span></td></tr>
+    <tr><td class="left">화장실에 가는 일, 배변, 배뇨는 독립적으로 가능하나 대소변후 뒤처리에 있어 다른 사람의 도움이 필요한 상태</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">빈번하고 불규칙한 배변으로 인해 2시간 이상 계속되는 업무를 수행하는 것이 어려운 상태, 또는 배변, 배뇨는 독립적으로 가능하나 요실금, 변실금이 있는 때</td><td><span class="rate">5</span></td></tr>
+  </table>
+
+  <h4>④ 목욕</h4>
+  <table>
+    <tr><th>제한 정도</th><th>지급률</th></tr>
+    <tr><td class="left">세안, 양치, 샤워, 목욕 등 모든 개인위생 관리시 타인의 지속적인 도움이 필요한 상태</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">세안, 양치시 부분적인 도움 하에 혼자서 가능하나 목욕이나 샤워시 타인의 도움이 필요한 상태</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">세안, 양치와 같은 개인위생관리를 독립적으로 시행 가능하나 목욕이나 샤워시 부분적으로 타인의 도움이 필요한 상태</td><td><span class="rate">3</span></td></tr>
+  </table>
+
+  <h4>⑤ 옷 입고 벗기</h4>
+  <table>
+    <tr><th>제한 정도</th><th>지급률</th></tr>
+    <tr><td class="left">상·하의 의복 착탈시 다른 사람의 계속적인 도움이 필요한 상태</td><td><span class="rate">10</span></td></tr>
+    <tr><td class="left">상·하의 의복 착탈시 부분적으로 다른 사람의 도움이 필요한 상태, 또는 상의 또는 하의 중 하나만 혼자서 착탈의가 가능한 상태</td><td><span class="rate">5</span></td></tr>
+    <tr><td class="left">상·하의 의복착탈시 혼자서 가능하나 미세동작(단추 잠그고 풀기, 지퍼 올리고 내리기, 끈 묶고 풀기 등)이 필요한 마무리는 타인의 도움이 필요한 상태</td><td><span class="rate">3</span></td></tr>
+  </table>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 ADLs 5가지 유형 - 최고 지급률 순서로 외우기</span>
+    ① 이동동작 (최고 40%) → ② 음식물섭취 / ③ 배변배뇨 (최고 20%) → ④ 목욕 / ⑤ 옷입고벗기 (최고 10%)<br>
+    "이동(40) - 섭취·배변(20) - 목욕·옷(10)"으로 최고치를 묶어서 기억하면, 5개 유형의 상대적 중요도를 파악하기 쉬워.
+  </div>
+  <div class="note">ADLs 표는 양이 많지만, 패턴은 "타인의 도움이 '계속적으로(지속적으로)' 필요할수록 지급률이 높고, '부분적·간헐적'일수록 지급률이 낮다"는 흐름이야. 예를 들어 ④목욕에서 "모든 위생관리에 지속적 도움(10%)" > "목욕만 도움(5%)" > "목욕시 부분적 도움(3%)" 순으로 도움의 정도가 줄어들면서 지급률도 낮아지지. 시험에서는 정확한 %를 다 외우기보다, "이 사람이 얼마나 스스로 할 수 있는가"를 기준으로 상대적인 순서를 판단하는 연습이 더 중요해.</div>
+
+  <div class="tip-box">
+    <span class="tip-label">📌 신경계·정신행동 장해 중요 키워드</span>
+    1. <b>ADLs 10% 미만</b>은 장해평가 제외<br>
+    2. 신경계는 <b>12개월</b> 치료 후 평가. 다만 기능향상 또는 단기간 사망 예상되면 <b>6개월</b> 범위 내에서 장해평가 유보<br>
+    3. 정신행동은 사고 <b>18개월</b> 후 장해평가. 다만 의식상실 1개월 이상이라면 <b>12개월</b> 후 평가 가능. 정신행동은 <b>1년간 치료 후</b> 평가<br>
+    4-1. GAF 30점 : 극심한 100%<br>
+    4-2. GAF 40점 : 심한 75%<br>
+    4-3. GAF 50점 + 능력장애 3개 : 뚜렷한 50%<br>
+    4-4. GAF 60점 + 능력장애 2개 : 약간의 25%<br>
+    4-5. GAF 70점 + 능력장애 2개 : 경미한 10%<br>
+    5. 치매는 <b>18개월</b> 치료 후 평가. 다만 극심한 치매 또는 심한 치매는 <b>6개월</b> 치료 후 평가<br>
+    6-1. CDR 5점 : 극심한 100%<br>
+    6-2. CDR 4점 : 심한 80%<br>
+    6-3. CDR 3점 : 뚜렷한 60%<br>
+    6-4. CDR 2점 : 약간의 40%<br>
+    7. 중증발작 : <b>3분 이상</b> / 경증발작 : <b>3분 이내</b><br>
+    8-1. 중증 월8회 : 심한 70%<br>
+    8-2. 중증 월5회 또는 경증 월10회 : 뚜렷한 40%<br>
+    8-3. 중증 월1회 또는 경증 월2회 : 약간의 10%
+  </div>
+</section>
+
+<!--SECTIONS-->
+
+</div>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('toggleSidebar');
+  const main = document.getElementById('main');
+
+  toggleBtn.addEventListener('click', function(){
+    sidebar.classList.toggle('hidden');
+    main.classList.toggle('expanded');
+    toggleBtn.classList.toggle('collapsed');
+  });
+
+  // 사이드바 메뉴 클릭 시 해당 섹션으로 스크롤 이동 (해시 네비게이션 대신 JS 스크롤 사용)
+  document.getElementById('tocList').addEventListener('click', function(e){
+    const link = e.target.closest('a[data-target]');
+    if(!link) return;
+    e.preventDefault();
+    const target = document.getElementById(link.getAttribute('data-target'));
+    if(target){
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    // 모바일에서 메뉴 클릭 후 사이드바 자동 숨김
+    if(window.innerWidth <= 768){
+      sidebar.classList.add('hidden');
+      main.classList.add('expanded');
+      toggleBtn.classList.add('collapsed');
+    }
+  });
+
+  // 스크롤 시 현재 위치한 섹션 사이드바에서 강조
+  const links = document.querySelectorAll('#tocList a');
+  const sections = document.querySelectorAll('section.hscore');
+
+  function onScroll(){
+    let current = '';
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if(rect.top <= 120){
+        current = sec.id;
+      }
+    });
+    links.forEach(link => {
+      link.classList.remove('active');
+      if(link.getAttribute('data-target') === current){
+        link.classList.add('active');
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+</script>
+
+</body>
+</html>
